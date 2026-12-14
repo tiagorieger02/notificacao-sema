@@ -1,0 +1,24 @@
+NOTIFICAÇÃO AMBIENTAL – SEMA (app instalável / PWA)
+
+Arquivos: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+Todos devem ficar juntos na mesma pasta do site.
+
+HOSPEDAR NO GITHUB PAGES (gratuito)
+1. Entre em github.com > New repository > nome: notificacao-sema > Public > Create.
+2. "uploading an existing file": arraste os 5 arquivos > Commit changes.
+3. Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+4. Em 1-2 minutos o endereço aparece: https://SEU-USUARIO.github.io/notificacao-sema/
+5. (Opcional) Domínio próprio: em Pages > Custom domain, ex.: notificacao.feriasfiscsema.com.br,
+   e no painel do domínio crie um registro CNAME "notificacao" apontando para SEU-USUARIO.github.io
+
+INSTALAR NO CELULAR / TABLET
+- Android: abra o endereço no Chrome > menu ⋮ > "Instalar app" (ou "Adicionar à tela inicial").
+- iPhone/iPad: abra no Safari > botão Compartilhar > "Adicionar à Tela de Início".
+Abra o app uma vez com internet; depois ele funciona offline em campo.
+
+ATUALIZAR
+Suba o index.html novo no GitHub e, no sw.js, troque 'notif-sema-v1' por 'notif-sema-v2'.
+O aparelho pega a versão nova na próxima abertura com internet.
+
+DADOS
+As notificações ficam só no aparelho de cada fiscal. Use Configurações > Exportar backup com frequência.

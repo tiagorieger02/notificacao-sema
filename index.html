@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notificação Ambiental SEMA</title>
+<meta name="claude:search" content="Aplicativo de campo para emitir notificações de fiscalização ambiental pelo celular ou tablet. O fiscal preenche denúncia, endereço e notificado, escolhe itens com prazos, colhe as assinaturas na tela e gera o PDF para baixar, enviar por e-mail ou WhatsApp. Visual verde, em etapas, parecido com um formulário de talão digital.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notificação">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE: ferramenta de campo, calma e silenciosa; o conteúdo manda.
+   IDEA: um formulário de bolso: folhas brancas sobre um fundo claro, uma etapa por vez.
+   PICTURE: a própria ficha; no fim, a folha A4 pronta.
+   COLOUR and TYPE: verde-menta #1CCB9B com preto e branco; botões menta com texto preto, campos brancos de contorno firme, rótulos em versalete verde; Nunito (28/17/15/13).
+   LAYOUT: barra translúcida, progresso em traços, coluna única de 720px, ações flutuando embaixo. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#FFFFFF,#0E1110);--panel:light-dark(#FFFFFF,#161A18);--fill:light-dark(#F4F6F5,#1D2220);--fill2:light-dark(#E6EAE8,#2A302D);
+ --ink:light-dark(#111412,#F3F5F4);--muted:light-dark(#666C69,#979D9A);--line:light-dark(#E6E9E7,#262B29);
+ --field:light-dark(#BFC6C2,#46504B);
+ --warn:light-dark(#8A5A00,#E8B04A);--warn2:light-dark(#FFF4DB,#33290F);--bad:light-dark(#B4261A,#F07462);
+ --acc:#1CCB9B;--accInk:#0B1712;--mint:#1CCB9B;--acc2:light-dark(#DDF8EE,#123328);--mintInk:light-dark(#08866A,#45E2B6);--accText:light-dark(#08866A,#45E2B6);
+ --sh:none;
+ --f:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);letter-spacing:-.005em;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.bar .row{display:flex;align-items:flex-start;gap:2px;max-width:720px;margin:0 auto}
+.bar h1{font:800 28px/1.1 var(--f);color:var(--ink);margin:0;flex:1;letter-spacing:-.03em}
+.bar h1 small{display:block;font:500 14px/1.3 var(--f);color:var(--muted);margin-top:4px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border:1.5px solid var(--field);border-radius:50%;background:var(--panel);margin-left:4px;color:var(--acc);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.ib:hover,.ib:focus-visible{background:var(--fill)}.ib svg{width:21px;height:21px;stroke-width:1.7}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:720px;margin:12px auto 0;padding-bottom:12px}
+.steps button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps button::before{content:"";display:block;height:4px;border-radius:4px;background:var(--fill2);margin-bottom:7px;transition:background .2s}
+.steps button.done::before,.steps button[aria-current=true]::before{background:var(--mint)}
+.steps button[aria-current=true]{color:var(--ink);font-weight:600}
+.steps b{display:none}
+
+main{max-width:720px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left)) 130px}
+.card{background:var(--panel);border-radius:22px;padding:22px 20px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{font:700 19px/1.25 var(--f);margin:0 0 16px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+label.f{display:block}label.f>span,.f>span{display:block;font-size:12px;font-weight:800;color:var(--accText);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em}
+.in,select.in,textarea.in{width:100%;min-height:52px;border:1.5px solid var(--field);border-radius:12px;background:var(--panel);padding:13px 16px;font-size:17px;font-weight:500;transition:border-color .15s,background .15s;-webkit-appearance:none;appearance:none}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236B736F' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+textarea.in{min-height:104px;resize:vertical;line-height:1.5}
+.in::placeholder{color:var(--muted);opacity:.7}
+.in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.btn:focus-visible,.seg button:focus-visible,.ib:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;padding:4px;border-radius:999px;background:var(--panel);border:1.5px solid var(--field);gap:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:800}
+.seg button:disabled{cursor:default;opacity:.7}
+.btn{min-height:52px;border-radius:999px;border:2px solid var(--acc);background:var(--panel);color:var(--ink);font-weight:800;padding:0 22px;font-size:17px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}.btn:hover{background:var(--acc2)}
+.btn.p{background:var(--acc);color:var(--accInk);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--acc) 60%,transparent)}.btn.p:hover{background:color-mix(in srgb,var(--acc) 90%,#000)}
+.btn.g{background:#25D366;border-color:#25D366;color:#fff}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.btn svg{width:19px;height:19px;stroke-width:1.8}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:15px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.full{grid-column:1/-1}
+input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
+
+.it{border-radius:20px;padding:14px;margin-bottom:10px;background:var(--fill)}
+.it header{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.it .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);color:var(--mintInk);display:grid;place-items:center;font-size:14px;font-weight:700}
+.it .t{flex:1}
+.it .in{background:var(--panel)}.it{border:1px solid var(--line)}
+.it .mini{width:36px;height:36px;border:0;background:transparent;color:var(--muted);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.it .mini:hover{background:var(--fill2);color:var(--ink)}.it .mini svg{width:17px;height:17px}
+.pz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:10px;margin-top:10px;align-items:end}
+.due{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--warn);background:var(--warn2);border-radius:20px;padding:4px 12px;justify-self:start}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;border-radius:16px;background:var(--fill);font-size:14.5px}
+
+.sig{border:1.5px dashed var(--fill2);border-radius:16px;background:#fff;height:160px;display:grid;place-items:center;cursor:pointer;overflow:hidden;width:100%;transition:border-color .15s}
+.sig:hover{border-color:var(--mint)}
+.sig img{max-width:88%;max-height:128px}
+.sig .ph{color:#7a807b;font-size:16px;font-weight:600}
+.sig.ok{border-style:solid;border-color:var(--line)}
+.signame{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+
+.list .li{display:flex;gap:6px;align-items:center;padding:14px 4px 14px 2px;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:0}
+.list .li .x{flex:1;cursor:pointer}
+.list .li b{font-weight:700;font-size:17px}
+.list .li small{display:block;color:var(--muted);font-size:15px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--warn2);color:var(--warn);margin-left:8px;vertical-align:2px}
+.tag.ok{background:var(--acc2);color:var(--mintInk)}
+
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.foot .row2{max-width:720px;margin:0 auto;flex-wrap:nowrap;gap:8px}
+.foot{background:linear-gradient(to top,var(--bg) 70%,transparent)}.foot .btn{flex:1}
+.modal{position:fixed;inset:0;z-index:50;background:rgb(10 14 12/.4);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);width:100%;max-width:720px;max-height:88vh;border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet::before{content:"";width:36px;height:4px;border-radius:4px;background:var(--fill2);margin:8px auto 0}
+.sheet .sh{padding:12px 20px;display:flex;gap:10px;align-items:center}
+.sheet .sh h3{margin:0;flex:1;font:800 22px var(--f);letter-spacing:-.02em}
+.sheet .sb{overflow:auto;padding:4px 20px 12px}
+.sheet .sf{padding:12px 20px 16px;display:flex;gap:10px}
+.sheet .sf .btn{flex:1}
+.ci{display:flex;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start;font-size:17px}
+.ci input{width:20px;height:20px;flex:none;margin-top:2px}
+.ci b{font-weight:600}.ci small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.pad{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;color:#121614}
+.pad .ph{padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;display:flex;align-items:baseline;gap:10px}
+.pad .ph b{flex:1;font:800 22px var(--f);letter-spacing:-.02em}
+.pad canvas{flex:1;touch-action:none;width:100%;display:block;background:linear-gradient(transparent calc(78% - 1px),#c9d2cd calc(78% - 1px),#c9d2cd 78%,transparent 78%)}
+.pad .pf{display:flex;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.pad .pf .btn{flex:1;background:#fff;color:#111412;border-color:#1CCB9B}.pad .pf .btn.p{background:#1CCB9B;color:#0B1712}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:24px;max-width:calc(100vw - 32px);font-size:15px;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.paperwrap{border-radius:4px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 28px -12px rgb(30 58 51/.25)}
+</style>
+</head>
+<body>
+
+<header class="bar">
+ <div class="row">
+  <h1 id="ttl">Dados<small id="sub">Nova notificação</small></h1>
+  <button class="ib" id="bNew" title="Nova notificação" aria-label="Nova notificação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ib" id="bHist" title="Notificações salvas" aria-label="Notificações salvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="ib" id="bCfg" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
+ <nav class="steps" id="steps" aria-label="Etapas">
+  <button data-s="0"><b>1</b>Dados</button><button data-s="1"><b>2</b>Itens</button><button data-s="2"><b>3</b>Assinaturas</button><button data-s="3"><b>4</b>Documento</button>
+ </nav>
+</header>
+
+<main id="main">
+
+<section id="s0" class="step">
+ <div class="card">
+  <h2>Identificação</h2>
+  <div class="grid">
+   <div class="f full"><span style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px">Numeração da notificação</span>
+    <div class="seg" id="segNum" role="group" aria-label="Tipo de numeração"><button data-v="auto">Sequência do app</button><button data-v="manual">Manual</button></div>
+    <div id="numAuto" class="hint" style="font-size:15px"></div>
+    <input class="in" id="numMan" data-k="numero" placeholder="ex.: 125/2026" style="margin-top:8px">
+   </div>
+   <label class="f"><span>Denúncia nº</span><input class="in" data-k="denuncia" placeholder="ex.: 1234/2026"></label>
+   <label class="f"><span>Data</span><input class="in" type="date" data-k="data"></label>
+   <label class="f"><span>Hora</span><input class="in" type="time" data-k="hora"></label>
+   <label class="f full"><span>Fiscal responsável</span><select class="in" data-k="fiscalId" id="selFiscal"></select></label>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Local da fiscalização</h2>
+  <div class="grid">
+   <label class="f full"><span>Endereço da ocorrência</span><input class="in" data-k="endFisc" placeholder="Rua, número, bairro"></label>
+   <label class="f"><span>Coordenadas (WGS 84)</span><input class="in" data-k="coord" placeholder="-29.94, -50.99"></label>
+   <div class="f" style="align-self:end"><button class="btn" id="bGps" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Notificado</h2>
+  <div class="seg" id="segTipo" role="group" aria-label="Tipo de pessoa"><button data-v="pf">Pessoa física</button><button data-v="pj">Pessoa jurídica</button></div>
+  <div class="grid" style="margin-top:12px">
+   <label class="f full"><span id="lbNome">Nome</span><input class="in" data-k="nome" autocomplete="off"></label>
+   <label class="f"><span id="lbDoc">CPF</span><input class="in" data-k="doc" inputmode="numeric"></label>
+   <label class="f"><span>Telefone / WhatsApp</span><input class="in" data-k="fone" inputmode="tel" placeholder="(51) 9 9999-9999"></label>
+   <label class="f full"><span>E-mail</span><input class="in" type="email" data-k="email" inputmode="email"></label>
+   <label class="f full"><span>Endereço do notificado (se diferente da ocorrência)</span><input class="in" data-k="endNot"></label>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Texto da notificação</h2>
+  <p class="hint" style="margin:0 0 10px">Texto padrão da SEMA, já preenchido com os dados acima. Pode ajustar só para esta notificação.</p>
+  <textarea class="in" id="intro" style="min-height:130px"></textarea>
+  <div class="row2" style="margin-top:8px"><button class="btn sm" id="bIntroReset">Voltar ao texto padrão</button></div>
+  <label class="f" style="margin-top:12px"><span>Observações do fiscal (opcional, sai no documento)</span><textarea class="in" data-k="obs" placeholder="Constatações no local"></textarea></label>
+ </div>
+</section>
+
+<section id="s1" class="step" hidden>
+ <div class="card">
+  <h2>Providências exigidas</h2>
+  <div class="row2" style="margin-bottom:14px">
+   <button class="btn p" id="bAddCat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Item do catálogo</button>
+   <button class="btn" id="bAddBlank">Item em branco</button>
+  </div>
+  <div id="itens"></div>
+ </div>
+ <div class="card">
+  <h2>Comparecimento na SEMA</h2>
+  <label class="row2" style="font-weight:600;cursor:pointer"><input type="checkbox" id="compOn" style="width:22px;height:22px">Agendar comparecimento</label>
+  <div class="grid" id="compBox" style="margin-top:12px">
+   <label class="f"><span>Data</span><input class="in" type="date" data-k="compData"></label>
+   <label class="f"><span>Hora</span><input class="in" type="time" data-k="compHora"></label>
+  </div>
+ </div>
+</section>
+
+<section id="s2" class="step" hidden>
+ <div class="card">
+  <h2>Assinatura do fiscal</h2>
+  <button class="sig" id="sigF" aria-label="Colher assinatura do fiscal"></button>
+  <div class="signame" id="sigFName"></div>
+  <label class="row2" style="margin-top:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="saveSig" style="width:20px;height:20px">Guardar como minha assinatura padrão neste aparelho</label>
+ </div>
+ <div class="card">
+  <h2>Ciência do notificado</h2>
+  <div class="grid" style="margin-bottom:12px">
+   <label class="f"><span>Recebido por (nome)</span><input class="in" data-k="recNome" placeholder="Se vazio, usa o nome do notificado"></label>
+   <label class="f"><span>Documento de quem recebeu</span><input class="in" data-k="recDoc" placeholder="CPF ou RG"></label>
+  </div>
+  <button class="sig" id="sigN" aria-label="Colher assinatura do notificado"></button>
+  <label class="row2" style="margin-top:12px;font-weight:600;cursor:pointer"><input type="checkbox" id="recusa" style="width:22px;height:22px">Notificado recusou-se a assinar</label>
+  <label class="f" id="testBox" style="margin-top:10px"><span>Testemunha (nome e documento)</span><input class="in" data-k="testemunha"></label>
+  <div class="grid" style="margin-top:12px"><label class="f"><span id="lbCien">Data da ciência</span><input class="in" type="date" data-k="cienData"></label><label class="f"><span>Hora</span><input class="in" type="time" data-k="cienHora"></label></div>
+  <p class="hint">Preenchida sozinha quando o notificado assina ou recusa; pode ajustar.</p>
+ </div>
+</section>
+
+<style>
+.paper{background:#fff;color:#111;font:13px/1.45 "Times New Roman",Times,serif;padding:30px 36px 22px}
+.paper .hd{display:flex;gap:14px;align-items:center;border-bottom:1.5px solid #333;padding-bottom:8px}
+.paper .hd img{width:64px;height:64px;object-fit:contain}
+.paper .hd div{flex:1;font-size:11px;line-height:1.3}.paper .hd span{display:block}
+.paper .hd b{display:block;font-size:19px;line-height:1.15;margin-bottom:2px}
+.paper .tt{margin:22px 0 12px;text-align:center;font-weight:700;font-size:14.5px}
+.paper p{margin:0 0 6px;text-align:justify;text-indent:2.6em}
+.paper p.ni,.paper .id p{text-indent:0}.paper p.pz{margin-top:-3px;text-align:left}
+.paper .dt{text-align:right;margin-bottom:14px}
+.paper .id{margin-bottom:14px}.paper .id p{margin:0;text-align:left}
+.paper .ref{margin-bottom:12px}
+.paper .sgs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;text-align:center;font-size:12px}
+.paper .sgs .im{height:58px;display:flex;align-items:flex-end;justify-content:center}
+.paper .sgs img{max-height:56px;max-width:100%}
+.paper .sgs .ln{border-top:1px solid #111;padding-top:3px}
+.paper .cien{margin-top:16px}
+.paper .ft{border-top:1px solid #999;margin-top:18px;padding-top:6px;text-align:center;font:10px/1.3 Arial,sans-serif;color:#444;white-space:pre-line}
+.paper .small{font-size:11.5px;white-space:pre-line}
+.paper .nota{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;background:#F1F1EF;border:1px solid #B9B9B2;padding:8px 10px 9px 8px;margin:8px 0;font-size:11.5px;line-height:1.4;white-space:pre-line}
+.paper .nota .ic{width:22px;height:22px;border:1.3px solid #505050;border-radius:50%;display:grid;place-items:center;font:italic 700 14px/1 "Times New Roman",Times,serif;color:#3c3c3c;margin-top:1px}
+.paper .nota b{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#3c3c3c;margin-bottom:2px;white-space:normal}
+@media(max-width:600px){.paper{padding:18px 14px;font-size:12px}.paper .hd img{width:44px;height:44px}.paper .hd b{font-size:15px}}
+</style>
+<section id="s3" class="step" hidden>
+ <p class="hint" style="margin:0 0 10px">Prévia do documento. O PDF sai em folha A4 com este conteúdo.</p>
+ <div class="paperwrap"><div class="paper" id="paper"></div></div>
+ <div class="card" style="margin-top:14px" id="sendCard">
+  <h2>Enviar</h2>
+  <p class="hint" style="margin:0" id="sendHint"></p>
+ </div>
+</section>
+
+<section id="sHist" class="step" hidden>
+ <div class="card">
+  <h2>Notificações salvas neste aparelho</h2>
+  <input class="in" id="q" placeholder="Buscar por nome, número, denúncia ou endereço" style="margin-bottom:12px">
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+<section id="sCfg" class="step" hidden>
+ <div class="card">
+  <h2>Cabeçalho do documento</h2>
+  <div class="grid">
+   <label class="f full"><span>Linha 1</span><input class="in" data-c="cab1"></label>
+   <label class="f full"><span>Linha 2</span><input class="in" data-c="cab2"></label>
+   <label class="f full"><span>Linha 3</span><input class="in" data-c="cab3"></label>
+   <label class="f full"><span>Linha 4</span><input class="in" data-c="cab4"></label>
+   <label class="f"><span>Cidade (para a data)</span><input class="in" data-c="cidade"></label>
+   <label class="f"><span>Prefixo das notificações de campo</span><input class="in" data-c="prefixo" placeholder="NC"></label>
+   <label class="f"><span>Próximo nº da sequência do app</span><input class="in" data-c="proxNum" inputmode="numeric"></label>
+   <p class="hint full" style="margin:0">A sequência do app reinicia em 1 a cada ano. Notificações com numeração manual não mudam essa sequência.</p>
+   <div class="f full"><span style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px">Brasão / logotipo (PNG ou JPG)</span>
+    <div class="row2"><input type="file" id="logoIn" accept="image/png,image/jpeg"><button class="btn sm" id="logoDel">Remover</button><img id="logoPrev" alt="" style="height:44px"></div></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Fiscais</h2>
+  <div id="fiscais"></div>
+  <button class="btn sm" id="bAddFiscal">Adicionar fiscal</button>
+ </div>
+ <div class="card">
+  <h2>Textos padrão</h2>
+  <p class="hint" style="margin:0 0 10px">Campos entre chaves são preenchidos sozinhos: {orgao} {tratamento} {NOME} {inscricao} {sede} {endereco}; no comparecimento, {data} {hora} {local}.</p>
+  <div class="grid">
+   <label class="f full"><span>Órgão (como aparece no texto)</span><input class="in" data-t="orgao"></label>
+   <label class="f full"><span>Saudação</span><input class="in" data-t="saudacao"></label>
+   <label class="f full"><span>Abertura</span><textarea class="in" data-t="intro"></textarea></label>
+   <label class="f full"><span>Comparecimento</span><textarea class="in" data-t="comp"></textarea></label>
+   <label class="f full"><span>Local de comparecimento</span><input class="in" data-t="local"></label>
+   <label class="f full"><span>Fechamento (advertência)</span><textarea class="in" data-t="fechamento"></textarea></label>
+   <label class="f full"><span>Como cumprir</span><textarea class="in" data-t="cumprimento"></textarea></label>
+   <label class="f full"><span>Observações sobre documentos</span><textarea class="in" data-t="obsDoc"></textarea></label>
+   <label class="f full"><span>Rodapé</span><textarea class="in" data-t="rodape" style="min-height:60px"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Catálogo de itens</h2>
+  <div id="cat"></div>
+  <button class="btn sm" id="bCatAdd">Novo item no catálogo</button>
+ </div>
+ <div class="card">
+  <h2>Cópia de segurança</h2>
+  <p class="hint" style="margin:0 0 10px">Os dados ficam só neste aparelho. Exporte de vez em quando para não perder.</p>
+  <div class="row2"><button class="btn" id="bExp">Exportar backup</button><label class="btn">Importar backup<input type="file" id="impIn" accept=".json,application/json" hidden></label><button class="btn" id="bReset">Restaurar padrões</button></div>
+ </div>
+</section>
+</main>
+
+<div class="foot"><div class="row2" id="foot"></div></div>
+
+<div class="modal" id="mCat" hidden><div class="sheet">
+ <div class="sh"><h3>Catálogo de itens</h3><button class="btn sm" data-close>Fechar</button></div>
+ <div class="sb"><input class="in" id="catQ" placeholder="Buscar item" style="margin-bottom:6px"><div id="catList"></div></div>
+ <div class="sf"><button class="btn p" id="bCatOk">Adicionar selecionados</button></div>
+</div></div>
+
+<div class="modal" id="mAsk" hidden><div class="sheet">
+ <div class="sh"><h3 id="askT"></h3></div>
+ <div class="sb"><p id="askM" style="margin:4px 0 8px"></p></div>
+ <div class="sf"><button class="btn" id="askNo">Cancelar</button><button class="btn p" id="askYes">Confirmar</button></div>
+</div></div>
+
+<div class="pad" id="pad" hidden>
+ <div class="ph"><b id="padT">Assinatura</b><span style="font-size:13px;color:#56665E">Gire o aparelho para mais espaço</span></div>
+ <canvas id="cv"></canvas>
+ <div class="pf"><button class="btn" id="padClr">Limpar</button><button class="btn" id="padNo">Cancelar</button><button class="btn p" id="padOk">Confirmar</button></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Sem espaço para salvar neste aparelho.');return false}};
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+const nowHM=()=>{const d=new Date();return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+const parseD=s=>{const [y,m,d]=(s||'').split('-').map(Number);return y?new Date(y,m-1,d):null};
+const br=d=>d?`${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`:'';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+const ext=n=>{n=+n;if(n<20)return U[n];if(n<100)return DZ[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return CT[Math.floor(n/100)]+(n%100?' e '+ext(n%100):'');return String(n)};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3800)};
+const ask=(t,m)=>new Promise(r=>{$('#askT').textContent=t;$('#askM').textContent=m;$('#mAsk').hidden=false;const done=v=>{$('#mAsk').hidden=true;r(v)};$('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)});
+
+/* ---------- Textos e catálogo padrão (vindos do SEMA Doc Ambiental) ---------- */
+const CAT0=[
+ {id:'i-comp',titulo:'Comparecer à SEMA',prazo:5,modo:'dias',texto:'comparecer à Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal – SEMA, munido(a) de documento de identificação, para prestar esclarecimentos acerca dos fatos apurados.'},
+ {id:'i-lic-reg',titulo:'Protocolo da licença ambiental de regularização',prazo:60,modo:'dias',texto:'apresentar à Divisão de Fiscalização desta SEMA o protocolo de encaminhamento da licença ambiental de regularização da atividade. A solicitação da Licença Ambiental deve ser feita online pelo seguinte caminho eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Licenciamento Ambiental → Solicitar licença ambiental → Login/Cadastro.\nTipo de solicitação: [tipo de licença] – Atividade: [atividade]'},
+ {id:'i-lo',titulo:'Apresentar licença ambiental vigente',prazo:15,modo:'dias',texto:'apresentar cópia da Licença Ambiental vigente do empreendimento/atividade, emitida pelo órgão ambiental competente, ou o comprovante de protocolo do respectivo pedido de licenciamento ambiental.'},
+ {id:'i-cessar',titulo:'Cessar atividade sem licença',prazo:0,modo:'imediato',texto:'O notificado deverá cessar a atividade desenvolvida no local até a obtenção do devido licenciamento ambiental junto ao órgão ambiental competente.'},
+ {id:'i-ctf',titulo:'Certificado de Regularidade do CTF/APP',prazo:15,modo:'dias',texto:'apresentar o Certificado de Regularidade do Cadastro Técnico Federal de Atividades Potencialmente Poluidoras e/ou Utilizadoras de Recursos Ambientais – CTF/APP, válido e atualizado perante o IBAMA, considerando que, durante a apuração, foi constatada a ausência de regularidade do cadastro.'},
+ {id:'i-res',titulo:'Remover e destinar resíduos',prazo:30,modo:'dias',texto:'promover a remoção dos resíduos depositados irregularmente no local e realizar sua destinação final ambientalmente adequada, apresentando os comprovantes de destinação (Manifesto de Transporte de Resíduos – MTR, notas fiscais ou recibos emitidos por receptor licenciado), acompanhados de relatório fotográfico.'},
+ {id:'i-queima',titulo:'Abster-se de queimar resíduos',prazo:0,modo:'continuo',texto:'O notificado deverá abster-se de realizar a queima de resíduos de qualquer natureza a céu aberto, dando-lhes destinação ambientalmente adequada.'},
+ {id:'i-efl',titulo:'Destinação de efluentes',prazo:30,modo:'dias',texto:'apresentar comprovação da destinação adequada dos efluentes líquidos gerados, contendo descrição do sistema de tratamento existente e comprovantes de limpeza/esgotamento e destinação final emitidos por empresa licenciada.'},
+ {id:'i-laudo-ruido',titulo:'Laudo de ruído (NBR 10.151)',prazo:30,modo:'dias',texto:'apresentar laudo de avaliação de ruído ambiental, elaborado conforme a ABNT NBR 10.151, por profissional legalmente habilitado, acompanhado da respectiva Anotação de Responsabilidade Técnica – ART, bem como as medidas de controle adotadas para atendimento aos limites aplicáveis.'},
+ {id:'i-ruido',titulo:'Ruído: NBR 10.151:2019 e Resolução CONAMA nº 01/1990',prazo:0,modo:'continuo',texto:'As atividades deverão ser realizadas de modo a não causar incômodo à vizinhança, devendo atender aos níveis de pressão sonora estabelecidos pela ABNT NBR 10.151:2019, conforme disposto na Resolução CONAMA nº 01/1990.'},
+ {id:'i-ruido-horario',titulo:'Limitação de horário das atividades geradoras de ruído (Lei 1.528/2000, art. 104, IV)',prazo:0,modo:'continuo',texto:'Fica determinado que as atividades potencialmente geradoras de ruídos deverão ter seu funcionamento limitado ao horário compreendido entre as 08h e as 21h, de segunda-feira a sábado, e entre as 09h e as 21h aos domingos e feriados, em razão da ausência de licença ambiental específica e da necessidade de resguardar o sossego da vizinhança, conforme previsto no art. 104, inciso IV, da Lei Municipal nº 1.528/2000.'},
+ {id:'i-ruido-relig',titulo:'Ruído – instituição religiosa (CONAMA 01/1990, NBR 10.151, Lei 1.528/2000)',prazo:0,modo:'continuo',texto:'No exercício do poder de polícia administrativa ambiental, esta Secretaria NOTIFICA V.Sa. para que a atividade desenvolvida no endereço em referência, consistente em instituição religiosa, observe rigorosamente os limites de emissão de ruído estabelecidos na legislação vigente.\nNos termos da Resolução CONAMA nº 01/1990, os níveis de pressão sonora fora dos limites do empreendimento devem atender aos padrões estabelecidos para a zona de uso residencial, não podendo ultrapassar os limites fixados pela norma técnica vigente:\n- 55 dB(A) no período diurno;\n- 50 dB(A) no período noturno, compreendido entre as 22h e 08h do dia seguinte.\nRessalta-se que a medição para o autocontrole deverá ser realizada conforme os critérios técnicos estabelecidos pela ABNT NBR 10.151/2019, aplicáveis à avaliação de ruído em áreas habitadas.\nA presente notificação fundamenta-se na Lei Municipal nº 1.528/2000, art. 104, que atribui à Fundação Municipal de Meio Ambiente competência para controlar e fiscalizar fontes de poluição sonora. Compete-lhe, ainda, aplicar sanções, exigir medições e relatórios técnicos, limitar horários de funcionamento e promover ações de conscientização sobre controle de ruídos.\nNos termos do art. 107 da Lei Municipal nº 1.528/2000, fica proibido o uso ou operação, inclusive por estabelecimentos religiosos, de instrumentos e/ou equipamentos de modo que o som emitido provoque incômodo à comunidade circunvizinha.\nCaso os níveis de ruído ultrapassem os limites estabelecidos, deverão ser adotadas medidas imediatas de controle acústico. Eventuais adequações estruturais deverão observar a legislação urbanística, com verificação da necessidade de Alvará de Construção junto à SMDUR.'},
+ {id:'i-odor',titulo:'Vedação de odores (Lei 1.528/2000, art. 72, IV)',prazo:0,modo:'continuo',texto:'Conforme o art. 72, inciso IV, da Lei Municipal nº 1.528/2000, fica vedada a emissão de odores que possam causar incômodo à população.'},
+ {id:'i-emis',titulo:'Esclarecimentos sobre emissões atmosféricas',prazo:15,modo:'dias',texto:'apresentar esclarecimentos quanto às emissões atmosféricas observadas durante a operação, especialmente em relação à emissão visível de vapor/fumaça constatada durante a vistoria, informando sua origem, as características do processo que lhe dá causa e as medidas de controle atualmente adotadas. Deverá, ainda, informar as medidas já adotadas ou previstas para prevenir, controlar e minimizar eventuais emissões de substâncias odoríferas.'},
+ {id:'i-prad',titulo:'PRAD — recuperação de área degradada',prazo:60,modo:'dias',texto:'apresentar Projeto de Recuperação de Área Degradada – PRAD, elaborado por profissional legalmente habilitado, acompanhado da respectiva ART, contendo cronograma de execução das medidas de recuperação da área afetada.'},
+ {id:'i-arb',titulo:'Autorização de manejo arbóreo',prazo:15,modo:'dias',texto:'apresentar a autorização de manejo de vegetação arbórea emitida pelo órgão ambiental municipal para a intervenção constatada ou, na sua ausência, protocolar pedido de regularização, com indicação das medidas compensatórias cabíveis.'},
+ {id:'i-relfoto',titulo:'Relatório técnico fotográfico anual (condicionante)',prazo:30,modo:'dias',texto:'apresentar relatório técnico fotográfico das condições do empreendimento, contendo, no mínimo, informações sobre a eficiência de funcionamento do sistema de controle das emissões atmosféricas e as manutenções realizadas, acompanhado de ART do responsável técnico, conforme condicionante da Licença de Operação.'}
+];
+const CFG0=()=>({v:1,
+ cab1:'PREFEITURA MUNICIPAL DE GRAVATAÍ',
+ cab2:'Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal – SEMA',
+ cab3:'Avenida Itacolomi, 3600 – Parque Res. São Vicente – CEP 94155-052 – Gravataí/RS',
+ cab4:'Fone (51) 3191-5161 / 3191-5163 · sema.fiscalizacao@gravatai.rs.gov.br',
+ cidade:'Gravataí/RS',prefixo:'NC',proxNum:1,ano:new Date().getFullYear(),logo:'',
+ fiscais:[{id:'f1',nome:'Tiago Joel Rieger',cargo:'Fiscal Ambiental / Eng. Sanitarista e Ambiental',mat:'',sig:null},{id:'f2',nome:'Marcia Grala Leal',cargo:'Fiscal Ambiental',mat:'',sig:null},{id:'f3',nome:'Evandro Augusto Rufatto',cargo:'Fiscal Ambiental',mat:'',sig:null}],
+ fiscalPadrao:'f1',
+ t:{orgao:'Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal – SEMA',
+  saudacao:'Prezado(a) Senhor(a):',
+  intro:'A {orgao}, no uso de suas atribuições, notifica {tratamento} {NOME}, {inscricao}, {sede} {endereco}, para que, a contar da ciência desta, execute as seguintes providências:',
+  comp:'Deverá comparecer na SEMA, no dia {data}, às {hora}, no endereço {local}, pessoalmente ou por representante legal portando procuração simples e cópia de ambos os documentos pessoais, para instrução processual referente à presente Notificação. Alterações no agendamento devem ser solicitadas pelos telefones (51) 3191-5161 / 3191-5163 ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br.',
+  local:'Rua Carlos Annibal Kessler, nº 152, Moradas do Sobrado, P. 92 da RS 030, Gravataí/RS, CEP 94.180-590',
+  fechamento:'O descumprimento desta notificação acarretará em auto de infração conforme os artigos 80 e 81 do Decreto Federal 6514, de 22 de julho de 2008.',
+  cumprimento:'O cumprimento da notificação poderá ser realizado no seguinte endereço eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Fiscalização Ambiental → Consultar Notificação → Login/Cadastro, presencial digitalizado ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br',
+  obsDoc:'Todo e qualquer documento juntado deverá estar digitalizado e deverá constar:\n- Documento de identificação em que conste o nº do CPF;\n- Procuração simples se representado por terceiros, com respectivo documento de identificação de ambas as partes em que conste nº do CPF.',
+  rodape:'NOTIFICAÇÃO DE FISCALIZAÇÃO Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'},
+ cat:CAT0.map(x=>({...x}))});
+
+let C=get('ns.cfg',null)||CFG0();
+if(C.ano!==new Date().getFullYear()){C.ano=new Date().getFullYear();C.proxNum=1}
+let L=get('ns.list',[]);
+const blank=()=>({id:'n'+Date.now().toString(36),numero:'',modo:'auto',ano:C.ano,denuncia:'',data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,
+ tipo:'pf',nome:'',doc:'',fone:'',email:'',endFisc:'',endNot:'',coord:'',intro:null,obs:'',itens:[],compOn:false,compData:'',compHora:'09:00',
+ sigF:null,sigN:null,recNome:'',recDoc:'',recusa:false,testemunha:'',cienData:'',cienHora:'',status:'rascunho',salvo:''});
+let N=get('ns.draft',null)||blank();if(!N.modo)N.modo='auto';L.forEach(n=>{if(!n.modo)n.modo='auto'});
+let step=0,view='form';
+const saveCfg=()=>put('ns.cfg',C);
+let dT;const saveDraft=()=>{clearTimeout(dT);dT=setTimeout(()=>put('ns.draft',N),300)};
+const fiscal=()=>C.fiscais.find(f=>f.id===N.fiscalId)||C.fiscais[0]||{nome:'',cargo:''};
+const numOf=n=>{if(n.modo==='manual'){const v=(n.numero||'').trim();return v?(v.includes('/')?v:`${v}/${n.ano}`):`—/${n.ano}`}
+ const k=n.status==='finalizada'&&n.numero?+n.numero:C.proxNum;return `${C.prefixo||'NC'} ${String(k).padStart(3,'0')}/${n.ano}`};
+const numTxt=()=>numOf(N);
+const numLock=()=>N.status==='finalizada'&&N.modo!=='manual';
+
+const introAuto=()=>{const pj=N.tipo==='pj';const m={orgao:C.t.orgao,tratamento:pj?'a empresa':'o(a) Sr(a).',NOME:(N.nome||'__________').toUpperCase(),
+ inscricao:N.doc?(pj?'inscrita no CNPJ sob o nº ':'inscrito(a) no CPF sob o nº ')+N.doc:'',sede:pj?'com sede na':'residente na',endereco:N.endNot||N.endFisc||'__________'};
+ return C.t.intro.replace(/\{(\w+)\}/g,(a,k)=>k in m?m[k]:a).replace(/,\s*,/g,',').replace(/\s{2,}/g,' ')};
+const introTxt=()=>N.intro??introAuto();
+const compTxt=()=>{const d=parseD(N.compData);return C.t.comp.replace('{data}',d?br(d):'___/___/____').replace('{hora}',N.compHora||'__:__').replace('{local}',C.t.local)};
+const prazoTxt=it=>{if(it.modo==='imediato')return['Imediato',''];if(it.modo==='continuo')return['Permanente',''];
+ const n=+it.prazo||0;const d=parseD(N.data);const fim=d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;return[`${n} (${ext(n)}) dia${n===1?'':'s'}`,fim?'até '+br(fim):'']};
+const dataExt=()=>{const d=parseD(N.data)||new Date();return `${C.cidade}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}.`};
+
+/* ---------- Navegação ---------- */
+const show=()=>{
+ $$('.step').forEach(s=>s.hidden=true);
+ const isForm=view==='form';$('#steps').hidden=!isForm;
+ if(isForm){$('#s'+step).hidden=false;$$('#steps button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.s===step);b.classList.toggle('done',+b.dataset.s<step)})}
+ else $(view==='hist'?'#sHist':'#sCfg').hidden=false;
+ $('#ttl').firstChild.nodeValue=isForm?['Dados','Itens e prazos','Assinaturas','Documento'][step]:view==='hist'?'Salvas':'Ajustes';
+ $('#sub').textContent=isForm?`Nº ${numTxt()}${N.nome?' · '+N.nome:''}`:'SEMA · Fiscalização Ambiental';
+ renderFoot();
+ if(isForm)[r0,r1,r2,r3][step]();else if(view==='hist')rHist();else rCfg();
+ scrollTo(0,0);
+};
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b){step=+b.dataset.s;show()}};
+$('#bHist').onclick=()=>{view=view==='hist'?'form':'hist';show()};
+$('#bCfg').onclick=()=>{view=view==='cfg'?'form':'cfg';show()};
+$('#bNew').onclick=async()=>{if((N.nome||N.itens.length)&&N.status!=='finalizada'&&!await ask('Nova notificação','O rascunho atual será guardado na lista de salvas. Começar outra?'))return;
+ if(N.nome||N.itens.length)storeN();N=blank();put('ns.draft',N);view='form';step=0;show()};
+
+const ico={back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',pdf:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wa:'<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
+const renderFoot=()=>{const f=$('#foot');
+ if(view!=='form'){f.innerHTML=`<button class="btn p" id="fBack">${svg('back')}Voltar à notificação</button>`;$('#fBack').onclick=()=>{view='form';show()};return}
+ if(step<3){f.innerHTML=`${step?`<button class="btn" id="fPrev">${svg('back')}Voltar</button>`:''}<button class="btn p" id="fNext">${step===2?'Ver documento':'Próximo'}${svg('next')}</button>`;
+  if($('#fPrev'))$('#fPrev').onclick=()=>{step--;show()};$('#fNext').onclick=()=>{step++;show()};return}
+ f.innerHTML=`<button class="btn" id="fPdf">${svg('pdf')}PDF</button><button class="btn g" id="fWa">${svg('wa')}WhatsApp</button><button class="btn p" id="fMail">${svg('mail')}E-mail</button>`;
+ $('#fPdf').onclick=()=>out('baixar');$('#fWa').onclick=()=>out('whats');$('#fMail').onclick=()=>out('email');
+};
+
+/* ---------- Etapa 1: dados ---------- */
+const bind=root=>{root.querySelectorAll('[data-k]').forEach(el=>{el.value=N[el.dataset.k]??'';el.oninput=()=>{N[el.dataset.k]=el.value;saveDraft();
+ if(['nome','doc','endFisc','endNot'].includes(el.dataset.k)&&N.intro===null)$('#intro').value=introAuto();
+ if(['numero','nome'].includes(el.dataset.k))$('#sub').textContent=`Nº ${numTxt()}${N.nome?' · '+N.nome:''}`}})};
+function r0(){
+ $('#selFiscal').innerHTML=C.fiscais.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+ bind($('#s0'));
+ $$('#segTipo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===N.tipo);b.onclick=()=>{N.tipo=b.dataset.v;saveDraft();r0()}});
+ $$('#segNum button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===(N.modo||'auto'));b.disabled=N.status==='finalizada';b.onclick=()=>{N.modo=b.dataset.v;if(N.modo==='auto')N.numero='';saveDraft();r0();$('#sub').textContent=`Nº ${numTxt()}`}});
+ const man=N.modo==='manual';$('#numMan').hidden=!man;$('#numMan').disabled=N.status==='finalizada';
+ $('#numAuto').innerHTML=man?'Número digitado à mão. Não altera a sequência do app.':(numLock()?`<b>${esc(numTxt())}</b> · número definitivo`:`<b>${esc(numTxt())}</b> · provisório, confirmado ao gerar o PDF`);
+ $('#lbNome').textContent=N.tipo==='pj'?'Razão social':'Nome completo';$('#lbDoc').textContent=N.tipo==='pj'?'CNPJ':'CPF';
+ const ti=$('#intro');ti.value=introTxt();ti.oninput=()=>{N.intro=ti.value;saveDraft()};
+}
+$('#bIntroReset').onclick=()=>{N.intro=null;$('#intro').value=introAuto();saveDraft()};
+$('#bGps').onclick=()=>{if(!navigator.geolocation)return toast('GPS indisponível neste aparelho.');toast('Buscando localização…');
+ navigator.geolocation.getCurrentPosition(p=>{N.coord=`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`;$('[data-k=coord]').value=N.coord;saveDraft();toast(`Localização obtida (±${Math.round(p.coords.accuracy)} m).`)},
+ ()=>toast('Não foi possível obter o GPS. Verifique a permissão de localização.'),{enableHighAccuracy:true,timeout:15000})};
+
+/* ---------- Etapa 2: itens ---------- */
+function r1(){
+ const box=$('#itens');
+ box.innerHTML=N.itens.length?N.itens.map((it,i)=>{const [a,b]=prazoTxt(it);return `<div class="it" data-i="${i}">
+  <header><span class="n">${i+1}</span><input class="in t" data-f="titulo" value="${esc(it.titulo)}" style="min-height:38px;padding:6px 10px;font-size:15px" aria-label="Título do item">
+  <button class="mini" data-a="up" aria-label="Subir">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>'}</button>
+  <button class="mini" data-a="del" aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <textarea class="in" data-f="texto" placeholder="Descreva a providência exigida">${esc(it.texto)}</textarea>
+  <div class="pz"><label class="f"><span>Prazo</span><select class="in" data-f="modo"><option value="dias">Em dias</option><option value="imediato">Imediato</option><option value="continuo">Permanente (determinação)</option></select></label>
+  <label class="f"${it.modo==='dias'?'':' hidden'}><span>Dias</span><input class="in" type="number" min="0" inputmode="numeric" data-f="prazo" value="${esc(it.prazo)}"></label>
+  <span class="due">${esc(a)}${b?' · '+esc(b):''}</span></div></div>`}).join('')
+  :'<div class="empty">Nenhum item ainda. Escolha do catálogo ou crie um item em branco.</div>';
+ box.querySelectorAll('.it').forEach(el=>{const it=N.itens[+el.dataset.i];el.querySelector('[data-f=modo]').value=it.modo;
+  el.querySelectorAll('[data-f]').forEach(f=>{f.oninput=()=>{it[f.dataset.f]=f.value;saveDraft();if(f.dataset.f!=='texto'&&f.dataset.f!=='titulo'){if(f.dataset.f==='modo')r1();else{const [a,b]=prazoTxt(it);el.querySelector('.due').textContent=a+(b?' · '+b:'')}}}});
+  el.querySelector('[data-a=up]').onclick=()=>{const i=+el.dataset.i;if(i){[N.itens[i-1],N.itens[i]]=[N.itens[i],N.itens[i-1]];saveDraft();r1()}};
+  el.querySelector('[data-a=del]').onclick=()=>{N.itens.splice(+el.dataset.i,1);saveDraft();r1()}});
+ $('#compOn').checked=N.compOn;$('#compBox').hidden=!N.compOn;bind($('#compBox'));
+}
+$('#compOn').onchange=e=>{N.compOn=e.target.checked;saveDraft();r1()};
+$('#bAddBlank').onclick=()=>{N.itens.push({titulo:'Item livre',texto:'',prazo:15,modo:'dias'});saveDraft();r1();const t=$$('#itens textarea').pop();t&&t.focus()};
+const catRender=()=>{const q=$('#catQ').value.toLowerCase();$('#catList').innerHTML=C.cat.filter(c=>(c.titulo+' '+c.texto).toLowerCase().includes(q)).map(c=>{
+ const p=c.modo==='dias'?`${c.prazo} dias`:c.modo==='imediato'?'Imediato':'Permanente';
+ return `<label class="ci"><input type="checkbox" value="${esc(c.id)}"><span><b>${esc(c.titulo)}</b><small>${esc(p)} · ${esc(c.texto.slice(0,110))}…</small></span></label>`}).join('')||'<p class="hint">Nada encontrado.</p>'};
+$('#bAddCat').onclick=()=>{$('#catQ').value='';catRender();$('#mCat').hidden=false};
+$('#catQ').oninput=catRender;
+$('#bCatOk').onclick=()=>{const ids=$$('#catList input:checked').map(i=>i.value);C.cat.filter(c=>ids.includes(c.id)).forEach(c=>N.itens.push({titulo:c.titulo,texto:c.texto,prazo:c.prazo,modo:c.modo}));
+ $('#mCat').hidden=true;saveDraft();r1();if(ids.length)toast(`${ids.length} item(ns) adicionado(s).`)};
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').hidden=true);
+
+/* ---------- Etapa 3: assinaturas ---------- */
+const stampCien=()=>{if(!N.cienData){N.cienData=today();N.cienHora=nowHM()}};
+const sigBox=(el,s,ph)=>{el.classList.toggle('ok',!!s);el.innerHTML=s?`<img src="${s.src}" alt="Assinatura">`:`<span class="ph">${ph}</span>`};
+function r2(){const f=fiscal();
+ if(!N.sigF&&f.sig){N.sigF=f.sig;saveDraft()}
+ sigBox($('#sigF'),N.sigF,'Toque para assinar (fiscal)');$('#sigFName').textContent=`${f.nome} – ${f.cargo}`;
+ sigBox($('#sigN'),N.sigN,N.recusa?'Recusou-se a assinar':'Toque para o notificado assinar');
+ $('#saveSig').checked=!!(f.sig&&N.sigF&&f.sig.src===N.sigF.src);
+ $('#recusa').checked=N.recusa;$('#testBox').hidden=!N.recusa;$('#lbCien').textContent=N.recusa?'Data da recusa':'Data da ciência';bind($('#s2'));
+}
+$('#saveSig').onchange=e=>{const f=C.fiscais.find(x=>x.id===N.fiscalId);if(!f)return;f.sig=e.target.checked&&N.sigF?N.sigF:null;saveCfg();toast(e.target.checked?'Assinatura padrão guardada neste aparelho.':'Assinatura padrão removida.')};
+$('#recusa').onchange=e=>{N.recusa=e.target.checked;if(N.recusa){N.sigN=null;stampCien()}saveDraft();r2()};
+$('#sigF').onclick=()=>openPad('Assinatura do fiscal',s=>{N.sigF=s;saveDraft();r2()});
+$('#sigN').onclick=()=>{if(N.recusa)return;openPad('Assinatura do notificado',s=>{N.sigN=s;stampCien();saveDraft();r2()})};
+
+const cv=$('#cv');let ctx,drawing=false,last=null,bb,empty=true,padCb;
+const sizeCv=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx=cv.getContext('2d');ctx.scale(d,d);
+ ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a63';empty=true;bb={x0:1e9,y0:1e9,x1:-1,y1:-1}};
+function openPad(t,cb){padCb=cb;$('#padT').textContent=t;$('#pad').hidden=false;requestAnimationFrame(sizeCv)}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const grow=p=>{bb.x0=Math.min(bb.x0,p.x);bb.y0=Math.min(bb.y0,p.y);bb.x1=Math.max(bb.x1,p.x);bb.y1=Math.max(bb.y1,p.y)};
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);last=pt(e);grow(last);ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#0b2a63';ctx.fill();empty=false});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])){const p=pt(ev);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;grow(p)}});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+addEventListener('resize',()=>{if(!$('#pad').hidden&&empty)sizeCv()});
+$('#padClr').onclick=sizeCv;$('#padNo').onclick=()=>$('#pad').hidden=true;
+$('#padOk').onclick=()=>{if(empty)return toast('Assine no espaço em branco.');const d=devicePixelRatio||1,m=8;
+ const x=Math.max(0,bb.x0-m),y=Math.max(0,bb.y0-m),w=Math.min(cv.width/d,bb.x1+m)-x,h=Math.min(cv.height/d,bb.y1+m)-y;
+ const o=document.createElement('canvas');const sc=Math.min(1,600/w);o.width=w*d*sc;o.height=h*d*sc;
+ o.getContext('2d').drawImage(cv,x*d,y*d,w*d,h*d,0,0,o.width,o.height);
+ $('#pad').hidden=true;padCb({src:o.toDataURL('image/png'),w:o.width,h:o.height})};
+
+/* ---------- Etapa 4: documento ---------- */
+const nota=(t,x)=>`<div class="nota"><span class="ic" aria-hidden="true">i</span><div><b>${esc(t)}</b><div>${esc(x)}</div></div></div>`;
+function docHTML(){const f=fiscal(),pj=N.tipo==='pj',d=parseD(N.cienData);
+ const ref=[N.denuncia?'Denúncia nº '+N.denuncia:'',N.endFisc?'Endereço da ocorrência: '+N.endFisc:'',N.coord?'Coordenadas (WGS 84): '+N.coord:''].filter(Boolean).join(' – ');
+ const itens=N.itens.map((it,i)=>{const [a,b]=prazoTxt(it);const t=cap(it.texto||it.titulo).split('\n');
+  return `<p>${i+1}. ${esc(t[0])}</p>${t.slice(1).map(x=>`<p class="${x.trim().startsWith('-')?'ni':''}">${esc(x)}</p>`).join('')}<p class="pz"><b>Prazo: ${esc(a)}${b?', '+esc(b):''}.</b></p>`}).join('');
+ return `<div class="hd">${C.logo?`<img src="${C.logo}" alt="">`:''}<div><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><span>${esc(C.cab3)}</span><span>${esc(C.cab4)}</span></div></div>
+ <div class="tt">NOTIFICAÇÃO DE FISCALIZAÇÃO AMBIENTAL Nº ${esc(numTxt())}</div>
+ <p class="ni dt">${esc(dataExt())}</p>
+ <div class="id"><p>${pj?'À empresa':'Ao(À) Sr(a).'} <b>${esc((N.nome||'').toUpperCase()||'____________________')}</b></p>
+ <p>${pj?'CNPJ':'CPF'} nº: ${esc(N.doc)}</p>${N.email?`<p>Endereço eletrônico: ${esc(N.email)}</p>`:''}${N.fone?`<p>Telefone: ${esc(N.fone)}</p>`:''}
+ <p>Endereço: ${esc(N.endNot||N.endFisc)}</p><p>(“<b>NOTIFICADO(A)</b>”)</p></div>
+ <p class="ni ref"><b>Ref.:</b> ${esc(ref||'—')}</p>
+ <p class="ni">${esc(C.t.saudacao)}</p><p>${esc(introTxt())}</p>
+ ${itens||'<p><i>Nenhum item adicionado.</i></p>'}
+ ${N.compOn?`<p>${esc(compTxt())}</p>`:''}${N.obs?`<p>Observações: ${esc(N.obs)}</p>`:''}
+ <p><b>${esc(C.t.fechamento)}</b></p>${nota('Como cumprir esta notificação',C.t.cumprimento)}${nota('Documentos a juntar',C.t.obsDoc)}
+ <div class="sgs"><div><div class="im">${N.sigF?`<img src="${N.sigF.src}" alt="">`:''}</div><div class="ln"><b>${esc(f.nome)}</b><br>${esc(f.cargo)}${f.mat?'<br>Matrícula '+esc(f.mat):''}</div></div>
+ <div><div class="im">${N.sigN?`<img src="${N.sigN.src}" alt="">`:''}</div><div class="ln">${N.recusa?'<b>Recusou-se a assinar</b>':'<b>'+esc(N.recNome||N.nome||'')+'</b>'}<br>${N.recusa?(N.testemunha?'Testemunha: '+esc(N.testemunha):''):'Notificado(a)'+(N.recDoc?' · Doc. '+esc(N.recDoc):'')}</div></div></div>
+ <p class="ni cien"><b>${N.recusa?'Data da recusa':'Data da ciência'}:</b> ${d?esc(br(d)):'____/____/________'} às ${esc(N.cienHora||'____:____')}</p>
+ <div class="ft">${esc(C.t.rodape.replace('{numero}',numTxt()))}</div>`}
+const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
+function r3(){$('#paper').innerHTML=docHTML();
+ const miss=[];if(!N.nome)miss.push('nome do notificado');if(!N.itens.length)miss.push('itens');if(!N.sigF)miss.push('assinatura do fiscal');if(!N.sigN&&!N.recusa)miss.push('ciência do notificado');
+ $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+
+  (canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.')}
+
+/* ---------- PDF ---------- */
+const clean=s=>String(s??'').replace(/→/g,'->').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—•€]/g,'');
+function buildPDF(){
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=20,CW=W-2*M,BOT=H-24,IND=12.5;let y=14;
+ const lh=sz=>sz*0.3528*1.38;
+ const font=(sz,b)=>{doc.setFont('times',b?'bold':'normal');doc.setFontSize(sz)};
+ const need=h=>{if(y+h>BOT){doc.addPage();y=18;return true}return false};
+ const jl=(s,x,yy,w,just)=>{const ws=s.split(' ').filter(Boolean);if(!just||ws.length<2){doc.text(s,x,yy);return}
+  const tw=ws.reduce((a,b)=>a+doc.getTextWidth(b),0),g=(w-tw)/(ws.length-1);if(g>doc.getTextWidth(' ')*5){doc.text(s,x,yy);return}
+  let xx=x;ws.forEach(wd=>{doc.text(wd,xx,yy);xx+=doc.getTextWidth(wd)+g})};
+ const para=(t,{sz=12,b=false,al='justify',ind=IND,label='',gap=1.8}={})=>{const l=lh(sz);
+  clean(t).split('\n').forEach((p,k)=>{p=p.trim();font(sz,true);const lw=k===0&&label?doc.getTextWidth(label+' '):0;font(sz,b);
+   const off=lw||(p.startsWith('-')||al!=='justify'?0:ind),fw=CW-off;
+   const fl=p?doc.splitTextToSize(p,fw)[0]:'',rest=p.slice(fl.length).trim();
+   const lines=[{s:fl,x:M+off,w:fw},...(rest?doc.splitTextToSize(rest,CW):[]).map(s=>({s,x:M,w:CW}))];
+   lines.forEach((ln,i)=>{need(l);const yy=y+l*.78;
+    if(k===0&&i===0&&label){font(sz,true);doc.text(label,M,yy);font(sz,b)}
+    if(al==='right')doc.text(ln.s,W-M,yy,{align:'right'});else if(al==='center')doc.text(ln.s,W/2,yy,{align:'center'});
+    else jl(ln.s,ln.x,yy,ln.w,al==='justify'&&i<lines.length-1);y+=l})});y+=gap};
+ // cabeçalho com brasão
+ const tx=C.logo?M+27:M;
+ if(C.logo){try{doc.addImage(C.logo,'PNG',M,y,22,22)}catch(e){}}
+ doc.setFont('times','bold');doc.setFontSize(16);doc.text(clean(C.cab1),tx,y+6);
+ let hy=y+11;doc.setFont('times','normal');doc.setFontSize(9.5);
+ for(const t of [C.cab2,C.cab3,C.cab4]){const ls=doc.splitTextToSize(clean(t),W-M-tx);doc.text(ls,tx,hy);hy+=ls.length*3.9}
+ y=Math.max(hy,y+23)+1;doc.setDrawColor(60);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=9;
+ // título, local e data
+ para('NOTIFICAÇÃO DE FISCALIZAÇÃO AMBIENTAL Nº '+numTxt(),{sz:13,b:true,al:'center',gap:4});
+ para(dataExt(),{al:'right',gap:5});
+ // identificação
+ const pj=N.tipo==='pj',l=lh(12),line=(lab,val,bold)=>{need(l);font(12);doc.text(clean(lab),M,y+l*.78);if(val){const x=M+doc.getTextWidth(clean(lab)+' ');font(12,bold);doc.text(doc.splitTextToSize(clean(val),W-M-x)[0],x,y+l*.78)}y+=l};
+ line(pj?'À empresa':'Ao(À) Sr(a).',(N.nome||'').toUpperCase()||'____________________',true);
+ line((pj?'CNPJ':'CPF')+' nº:',N.doc);if(N.email)line('Endereço eletrônico:',N.email);if(N.fone)line('Telefone:',N.fone);
+ font(12);doc.text('Endereço:',M,y+l*.78);{const x=M+doc.getTextWidth('Endereço: ');const ls=doc.splitTextToSize(clean(N.endNot||N.endFisc||''),W-M-x);ls.forEach(s=>{need(l);doc.text(s,x,y+l*.78);y+=l});if(!ls.length)y+=l}
+ need(l);font(12);doc.text('("',M,y+l*.78);let x=M+doc.getTextWidth('("');font(12,true);doc.text('NOTIFICADO(A)',x,y+l*.78);x+=doc.getTextWidth('NOTIFICADO(A)');font(12);doc.text('")',x,y+l*.78);y+=l+5;
+ const ref=[N.denuncia?'Denúncia nº '+N.denuncia:'',N.endFisc?'Endereço da ocorrência: '+N.endFisc:'',N.coord?'Coordenadas (WGS 84): '+N.coord:''].filter(Boolean).join(' – ');
+ para(ref||'—',{label:'Ref.:',gap:4});
+ // corpo
+ para(C.t.saudacao,{al:'left'});para(introTxt());
+ N.itens.forEach((it,i)=>{const [a,b]=prazoTxt(it);para(`${i+1}. ${cap(it.texto||it.titulo)}`,{gap:.6});para(`Prazo: ${a}${b?', '+b:''}.`,{b:true,gap:2.4})});
+ if(N.compOn)para(compTxt());
+ if(N.obs)para('Observações: '+N.obs);
+ para(C.t.fechamento,{b:true});const box=(tit,txt)=>{const iw=12,tw=CW-iw-4;doc.setFont('times','normal');doc.setFontSize(10);
+  const ls=[];clean(txt).split('\n').forEach(p=>ls.push(...doc.splitTextToSize(p||' ',tw)));const h=9+ls.length*lh(10)+2.5;need(h+3);
+  doc.setFillColor(241,241,239);doc.setDrawColor(185,185,178);doc.setLineWidth(.3);doc.rect(M,y,CW,h,'FD');
+  doc.setDrawColor(80);doc.setLineWidth(.35);doc.circle(M+6,y+6.2,3.1,'S');doc.setFont('times','bolditalic');doc.setFontSize(11);doc.setTextColor(60);doc.text('i',M+6,y+7.5,{align:'center'});
+  doc.setFont('times','bold');doc.setFontSize(9);doc.text(clean(tit.toUpperCase()),M+iw,y+5.4,{charSpace:.3});doc.setTextColor(0);
+  doc.setFont('times','normal');doc.setFontSize(10);doc.text(ls,M+iw,y+10,{lineHeightFactor:1.38});y+=h+3};
+ box('Como cumprir esta notificação',C.t.cumprimento);box('Documentos a juntar',C.t.obsDoc);y+=2;
+ // assinaturas
+ need(52);const f=fiscal(),cw=CW/2-8,put=(s,x)=>{if(!s)return;const r=Math.min(cw/(s.w/10),20/(s.h/10));const w=s.w/10*r,h=s.h/10*r;try{doc.addImage(s.src,'PNG',x+(cw-w)/2,y+21-h,w,h)}catch(e){}};
+ y+=4;put(N.sigF,M);put(N.sigN,M+CW/2+8);y+=22;doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(M,y,M+cw,y);doc.line(M+CW/2+8,y,W-M,y);
+ const col=(x,ls)=>{let yy=y+4.6;ls.forEach(([t,b])=>{font(10.5,b);const s=doc.splitTextToSize(clean(t),cw);doc.text(s,x+cw/2,yy,{align:'center'});yy+=s.length*4.4});return yy};
+ const y1=col(M,[[f.nome,true],[f.cargo],...(f.mat?[['Matrícula '+f.mat]]:[])]);
+ const y2=col(M+CW/2+8,N.recusa?[['Recusou-se a assinar',true],...(N.testemunha?[['Testemunha: '+N.testemunha]]:[])]:[[N.recNome||N.nome||'',true],['Notificado(a)'+(N.recDoc?' · Doc. '+N.recDoc:'')]]);
+ y=Math.max(y1,y2)+4;const cd=parseD(N.cienData);
+ para((cd?br(cd):'____/____/________')+' às '+(N.cienHora||'____:____'),{label:N.recusa?'Data da recusa:':'Data da ciência:',al:'left'});
+ // rodapé
+ const n=doc.getNumberOfPages(),rod=clean(C.t.rodape.replace('{numero}',numTxt())).split('\n');
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(150);doc.setLineWidth(.2);doc.line(M,H-17,W-M,H-17);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(70);
+  rod.forEach((t,k)=>doc.text(t,W/2,H-13+k*3.6,{align:'center'}));doc.text(`Página ${i} de ${n}`,W-M,H-6,{align:'right'});doc.setTextColor(0)}
+ return doc}
+
+const fname=()=>`Notificacao_${numTxt().replace(/[^A-Za-z0-9]+/g,'-')}${N.nome?'_'+N.nome.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,30):''}.pdf`;
+function storeN(final){if(final&&N.status!=='finalizada'){if(N.modo!=='manual'){N.numero=String(C.proxNum);C.proxNum++;saveCfg()}N.status='finalizada'}
+ N.salvo=new Date().toLocaleString('pt-BR');const i=L.findIndex(x=>x.id===N.id);i>=0?L[i]=N:L.unshift(N);put('ns.list',L);put('ns.draft',N)}
+const dl=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+async function out(kind){
+ if(!window.jspdf)return toast('Gerador de PDF ainda carregando. Tente de novo em instantes.');
+ if(!N.sigN&&!N.recusa&&!await ask('Sem ciência do notificado','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?'))return;
+ let doc;try{doc=buildPDF()}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
+ storeN(true);$('#sub').textContent=`Nº ${numTxt()} · finalizada`;
+ const blob=doc.output('blob'),name=fname(),file=new File([blob],name,{type:'application/pdf'});
+ const msg=`${C.t.orgao}\nNotificação de Fiscalização Ambiental nº ${numTxt()}${N.denuncia?' (Denúncia nº '+N.denuncia+')':''}.\nSegue a notificação em PDF. Atenciosamente, ${fiscal().nome}.`;
+ if(kind!=='baixar'&&canShare()){try{await navigator.share({files:[file],title:`Notificação nº ${numTxt()}`,text:msg});return}catch(e){if(e.name==='AbortError')return}}
+ try{dl(blob,name)}catch(e){return toast('Este navegador bloqueou o download. Abra o app instalado.')}
+ if(kind==='whats'){const f=(N.fone||'').replace(/\D/g,'');location.href=`https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(msg+'\n(Anexe o PDF baixado.)')}`}
+ else if(kind==='email'){location.href=`mailto:${encodeURIComponent(N.email||'')}?subject=${encodeURIComponent('Notificação de Fiscalização Ambiental nº '+numTxt())}&body=${encodeURIComponent(msg+'\n\n(Anexe o PDF baixado: '+name+')')}`}
+ else toast('PDF salvo em Downloads: '+name)}
+
+/* ---------- Lista ---------- */
+function rHist(){const q=$('#q').value.toLowerCase();const it=L.filter(n=>[n.nome,n.numero,n.denuncia,n.endFisc].join(' ').toLowerCase().includes(q));
+ $('#list').innerHTML=it.length?it.map(n=>`<div class="li"><div class="x" data-o="${esc(n.id)}"><b>Nº ${esc(n.status==='finalizada'||n.modo==='manual'?numOf(n):'(provisório)')}</b><span class="tag ${n.status==='finalizada'?'ok':''}">${n.status==='finalizada'?'Finalizada':'Rascunho'}</span>
+ <small>${esc(n.nome||'Sem nome')} · ${esc(br(parseD(n.data)))}${n.denuncia?' · Den. '+esc(n.denuncia):''}</small><small>${esc(n.endFisc||'')}</small></div>
+ <button class="btn sm" data-dup="${esc(n.id)}">Duplicar</button><button class="btn sm" data-del="${esc(n.id)}" aria-label="Excluir">Excluir</button></div>`).join(''):'<div class="empty">Nenhuma notificação salva neste aparelho.</div>'}
+$('#q').oninput=rHist;
+$('#list').onclick=async e=>{const o=e.target.closest('[data-o]'),du=e.target.closest('[data-dup]'),de=e.target.closest('[data-del]');
+ if(o){N=JSON.parse(JSON.stringify(L.find(x=>x.id===o.dataset.o)));put('ns.draft',N);view='form';step=N.status==='finalizada'?3:0;show()}
+ if(du){const s=L.find(x=>x.id===du.dataset.dup);N={...blank(),...JSON.parse(JSON.stringify(s)),id:blank().id,numero:'',modo:'auto',ano:C.ano,data:today(),hora:nowHM(),sigN:null,recNome:'',recDoc:'',recusa:false,testemunha:'',cienData:'',cienHora:'',status:'rascunho'};put('ns.draft',N);view='form';step=0;show();toast('Cópia criada com novo número.')}
+ if(de&&await ask('Excluir notificação','Excluir esta notificação deste aparelho? Não dá para desfazer.')){L=L.filter(x=>x.id!==de.dataset.del);put('ns.list',L);rHist()}};
+
+/* ---------- Configurações ---------- */
+function rCfg(){
+ $$('#sCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=el.dataset.c==='proxNum'?(parseInt(el.value)||1):el.value;saveCfg()}});
+ $$('#sCfg [data-t]').forEach(el=>{el.value=C.t[el.dataset.t]??'';el.oninput=()=>{C.t[el.dataset.t]=el.value;saveCfg()}});
+ $('#logoPrev').src=C.logo||'';$('#logoPrev').hidden=!C.logo;
+ $('#fiscais').innerHTML=C.fiscais.map((f,i)=>`<div class="it" data-i="${i}"><div class="grid"><label class="f"><span>Nome</span><input class="in" data-ff="nome" value="${esc(f.nome)}"></label><label class="f"><span>Cargo</span><input class="in" data-ff="cargo" value="${esc(f.cargo)}"></label><label class="f"><span>Matrícula</span><input class="in" data-ff="mat" value="${esc(f.mat)}"></label></div>
+ <div class="row2" style="margin-top:8px"><label class="row2" style="cursor:pointer"><input type="radio" name="fp" ${C.fiscalPadrao===f.id?'checked':''} style="width:20px;height:20px">Fiscal padrão</label>${f.sig?'<button class="btn sm" data-a="sig">Apagar assinatura guardada</button>':''}<button class="btn sm" data-a="del">Remover</button></div></div>`).join('');
+ $$('#fiscais .it').forEach(el=>{const f=C.fiscais[+el.dataset.i];el.querySelectorAll('[data-ff]').forEach(i=>i.oninput=()=>{f[i.dataset.ff]=i.value;saveCfg()});
+  el.querySelector('[name=fp]').onchange=()=>{C.fiscalPadrao=f.id;saveCfg()};
+  const s=el.querySelector('[data-a=sig]');if(s)s.onclick=()=>{f.sig=null;saveCfg();rCfg()};
+  el.querySelector('[data-a=del]').onclick=async()=>{if(C.fiscais.length>1&&await ask('Remover fiscal',`Remover ${f.nome}?`)){C.fiscais.splice(+el.dataset.i,1);saveCfg();rCfg()}}});
+ $('#cat').innerHTML=C.cat.map((c,i)=>`<details class="it" data-i="${i}"><summary style="cursor:pointer;font-weight:600;min-height:32px">${esc(c.titulo)}</summary><div class="grid" style="margin-top:10px">
+ <label class="f full"><span>Título</span><input class="in" data-cf="titulo" value="${esc(c.titulo)}"></label>
+ <label class="f"><span>Prazo</span><select class="in" data-cf="modo"><option value="dias">Em dias</option><option value="imediato">Imediato</option><option value="continuo">Permanente</option></select></label>
+ <label class="f"><span>Dias</span><input class="in" type="number" min="0" data-cf="prazo" value="${esc(c.prazo)}"></label>
+ <label class="f full"><span>Texto</span><textarea class="in" data-cf="texto">${esc(c.texto)}</textarea></label></div><button class="btn sm" data-a="del" style="margin-top:8px">Remover do catálogo</button></details>`).join('');
+ $$('#cat .it').forEach(el=>{const c=C.cat[+el.dataset.i];el.querySelector('[data-cf=modo]').value=c.modo;
+  el.querySelectorAll('[data-cf]').forEach(i=>i.oninput=()=>{c[i.dataset.cf]=i.dataset.cf==='prazo'?(+i.value||0):i.value;saveCfg();if(i.dataset.cf==='titulo')el.querySelector('summary').textContent=i.value});
+  el.querySelector('[data-a=del]').onclick=()=>{C.cat.splice(+el.dataset.i,1);saveCfg();rCfg()}});
+}
+$('#bAddFiscal').onclick=()=>{C.fiscais.push({id:'f'+Date.now().toString(36),nome:'Novo fiscal',cargo:'Fiscal Ambiental',mat:'',sig:null});saveCfg();rCfg()};
+$('#bCatAdd').onclick=()=>{C.cat.unshift({id:'c'+Date.now().toString(36),titulo:'Novo item',prazo:15,modo:'dias',texto:''});saveCfg();rCfg();$('#cat details').open=true};
+$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,300/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);C.logo=c.toDataURL('image/png');saveCfg();rCfg()};img.src=r.result};r.readAsDataURL(f)};
+$('#logoDel').onclick=()=>{C.logo='';saveCfg();rCfg()};
+$('#bExp').onclick=()=>{try{dl(new Blob([JSON.stringify({cfg:C,list:L},null,1)],{type:'application/json'}),`backup_notificacoes_${today()}.json`)}catch(e){toast('Download bloqueado neste navegador.')}};
+$('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.cfg)C=d.cfg;if(Array.isArray(d.list)){const ids=new Set(L.map(x=>x.id));L=[...L,...d.list.filter(x=>!ids.has(x.id))]}saveCfg();put('ns.list',L);rCfg();toast('Backup importado.')}).catch(()=>toast('Arquivo inválido.'))};
+$('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçalho, textos, fiscais e catálogo ao padrão. As notificações salvas continuam.')){const p=C.proxNum;C=CFG0();C.proxNum=p;saveCfg();rCfg()}};
+
+show();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
