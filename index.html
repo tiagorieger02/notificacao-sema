@@ -161,6 +161,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .maptools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .mapinfo{font-weight:700;font-size:15px;margin:4px 0 0}
 .leaflet-container{font:inherit}
+.chips.lay button{font-size:13.5px;padding:6px 12px;border:1.5px solid var(--field);background:var(--panel);color:var(--muted);cursor:pointer}.chips.lay button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .pinico{background:none;border:0}.pinico svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 </style>
 <style>
@@ -214,7 +215,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .tchk{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:6px 0 8px}.paper .tchk div{padding:5px 7px;font-size:11px}.paper .tchk .on{background:#E5ECF7;font-weight:700}.paper .tchk small{display:block;font-weight:400;color:#777;font-size:9px}
 .paper .tlbl{font-size:8.5px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
 .paper .tadv{background:#FFF7E8;border-left:4px solid #B07610;padding:6px 9px;font-size:11px}.paper .tadv b{color:#B07610;font-size:10px}
-.paper.med .croqui img{width:62%;border:1px solid #999;margin-top:4px}.paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
+.paper.med .croqui img{width:100%;border:1px solid #999;margin-top:6px}.paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
 .paper.med .fs,.paper.med .dt2,.paper.med .ci,.paper.med .fn{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.paper .tchk{grid-template-columns:1fr}.paper .tband b{font-size:11.5px}}
 
@@ -320,7 +321,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <div id="map"></div>
  <div class="maptools"><button class="btn sm" id="mUndo">Desfazer</button><button class="btn sm" id="mClear">Limpar</button><button class="btn sm" id="mGps">Minha posição</button></div>
  <p class="mapinfo" id="mapInfo"></p>
- <p class="hint">Imagens de satélite: Esri World Imagery. O mapa precisa de internet; a marcação fica salva no aparelho.</p>
+ <div class="card" id="layCard" style="margin-top:12px"><h2>Camadas</h2><div class="chips lay" id="layChips"><button data-l="lim">Limite municipal</button><button data-l="hid">Hidrografia</button><button data-l="mas">Massas d’água</button><button data-l="app">APP</button></div><p class="hint">Hidrografia e massas d’água aparecem ao aproximar o mapa.</p></div>
+ <div class="card" id="appCard"><h2>APP – faixa de proteção</h2>
+  <div class="grid g2"><label class="f"><span>Largura (m)</span><input class="in" id="appM" type="number" min="1" inputmode="numeric" value="30"></label>
+  <div class="f"><span>Gerar a partir de</span><div class="seg" id="segApp"><button data-v="view">Área visível</button><button data-v="sel">Trechos</button></div></div></div>
+  <div id="appSelBox" style="margin-top:10px"><button class="btn sm" id="bSel">Selecionar trechos no mapa</button> <span class="hint" id="appSelN"></span></div>
+  <label class="row2" style="margin-top:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="appMas" checked style="width:20px;height:20px">Incluir massas d’água (área visível)</label>
+  <label class="row2" style="margin-top:6px;font-size:15px;cursor:pointer"><input type="checkbox" id="appSeco" style="width:20px;height:20px">Incluir canais pluviais/secos (área visível)</label>
+  <div class="row2" style="margin-top:12px"><button class="btn sm p" id="bApp">Gerar APP</button><button class="btn sm" id="bAppClr">Limpar APP</button></div>
+  <p class="mapinfo" id="appInfo"></p>
+ </div>
+ <p class="hint">Imagens de satélite: Esri World Imagery. Camadas: limite municipal revisado; hidrografia e massas d’água (IEDE-RS). O mapa precisa de internet; a marcação fica salva no aparelho.</p>
 </section>
 
 <!-- Comuns -->
@@ -440,23 +451,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 
 <div class="foot" id="footWrap"><div class="row2" id="foot"></div></div>
 
+<style>
+#mDen .sh{padding:10px 18px 4px}#mDen .sh h3{font-size:20px}#mDen .sb{padding:6px 18px 14px}
+.drow{display:grid;grid-template-columns:38px minmax(0,1fr) auto 38px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.drow .ic{width:38px;height:38px;border-radius:11px;background:var(--acc2);color:var(--mintInk);display:grid;place-items:center}.drow .ic svg{width:21px;height:21px}
+.drow b{font-size:16px;font-weight:800;display:block}.drow small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.mini2{width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}.mini2:hover{background:var(--fill);color:var(--bad)}.mini2 svg{width:19px;height:19px}.mini2[hidden]{display:none}
+.sendbox{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:16px}
+.sbt{font-weight:800;font-size:15px;margin-bottom:6px}.sbt span{font-weight:500;color:var(--muted);font-size:13px}
+.chkrow{gap:16px;margin-bottom:10px}.chkrow label{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;cursor:pointer}.chkrow input{width:20px;height:20px}.chkrow small{color:var(--muted);font-weight:500;font-size:12.5px}
+.lnks{justify-content:space-between;margin-top:10px}.lnks button{border:0;background:none;color:var(--accText);font-weight:700;font-size:14px;padding:8px 2px;cursor:pointer}.lnks .red{color:var(--bad)}
+</style>
 <div class="modal" id="mDen" hidden><div class="sheet">
- <div class="sh"><h3 id="mdT"></h3><button class="btn sm" data-close>Fechar</button></div>
- <div class="sb"><p class="hint" id="mdS" style="margin:0 0 12px"></p>
-
-  <div class="doccard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
-   <div><h3>Notificação</h3><p id="stNot"></p><div class="row2"><button class="btn sm p" id="bOpenNot"></button><button class="btn sm" id="bDelNot" hidden>Excluir</button></div></div></div>
-  <div class="doccard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
-   <div><h3>Medida administrativa cautelar</h3><p id="stMed"></p><div class="row2"><button class="btn sm p" id="bOpenMed"></button><button class="btn sm" id="bDelMed" hidden>Excluir</button></div></div></div>
-  <div class="card" id="allCard" style="padding:16px">
-   <h2>Baixar ou enviar</h2>
-   <p class="hint" style="margin:0 0 6px">Cada documento sai em um PDF separado.</p>
-   <label class="ci"><input type="checkbox" id="selNot" checked><span><b>Notificação</b><small id="selNotN"></small></span></label>
-   <label class="ci" style="margin-bottom:12px"><input type="checkbox" id="selMed" checked><span><b>Termo de medida cautelar</b><small id="selMedN"></small></span></label>
-   <div class="row2" style="flex-wrap:nowrap"><button class="btn sm" id="allPdf" style="flex:1">PDF</button><button class="btn sm g" id="allWa" style="flex:1">WhatsApp</button><button class="btn sm p" id="allMail" style="flex:1">E-mail</button></div>
+ <div class="sh"><div style="flex:1;min-width:0"><h3 id="mdT"></h3><p class="hint" id="mdS" style="margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p></div><button class="btn sm" data-close>Fechar</button></div>
+ <div class="sb">
+  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div class="dt"><b>Notificação</b><small id="stNot"></small></div><button class="btn sm p" id="bOpenNot"></button><button class="mini2" id="bDelNot" aria-label="Excluir notificação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><div class="dt"><b>Medida cautelar</b><small id="stMed"></small></div><button class="btn sm p" id="bOpenMed"></button><button class="mini2" id="bDelMed" aria-label="Excluir termo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+  <div id="allCard" class="sendbox">
+   <div class="sbt">Baixar ou enviar <span>(PDFs separados)</span></div>
+   <div class="row2 chkrow"><label><input type="checkbox" id="selNot" checked><span>Notificação <small id="selNotN"></small></span></label><label><input type="checkbox" id="selMed" checked><span>Termo <small id="selMedN"></small></span></label></div>
+   <div class="row2" style="flex-wrap:nowrap;gap:8px"><button class="btn sm" id="allPdf" style="flex:1">PDF</button><button class="btn sm g" id="allWa" style="flex:1">WhatsApp</button><button class="btn sm p" id="allMail" style="flex:1">E-mail</button></div>
   </div>
-  <div class="row2" style="margin-top:4px"><button class="btn sm" id="bEditDen">Editar dados da denúncia</button><button class="btn sm" id="bDelDen">Excluir denúncia</button></div>
- 
+  <div class="row2 lnks"><button id="bEditDen">Editar dados da denúncia</button><button id="bDelDen" class="red">Excluir denúncia</button></div>
  </div></div></div>
 <div class="modal" id="mCat" hidden><div class="sheet">
  <div class="sh"><h3>Catálogo de itens</h3><button class="btn sm" data-close>Fechar</button></div>
@@ -501,6 +518,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -768,25 +786,102 @@ const geoOk=g=>!!g&&g.modo!=='nada'&&(g.modo==='ponto'?g.pts.length===1:g.pts.le
 const geoInfo=g=>{if(!g||g.modo==='nada')return '';if(!g.pts.length)return 'Nada marcado ainda.';if(g.modo==='ponto')return 'Ponto: '+dmsPair(g.pts[0]);
  if(g.pts.length<3)return `${g.pts.length} vértice(s) – marque pelo menos 3.`;return `Área: ${fmtArea(areaM2(g.pts))} · ${g.pts.length} vértices · perímetro ${fmtN(perim(g.pts))} m`};
 const coordMed=()=>{const g=D.med&&D.med.geo;if(geoOk(g))return (g.modo==='area'?'centro da área: ':'')+dmsPair(g.modo==='area'?centroid(g.pts):g.pts[0]);return D.coord||''};
+const appRow=()=>{const a=D.med&&D.med.app;if(!a)return null;return [`APP (faixa de ${a.m} m)`,fmtArea(a.area),a.inter!=null?fmtArea(a.inter):'—']};
 const prazoDef=()=>{const m=D.med,b=parseD((m&&m.autoCien)||(D.auto?D.sig.cienData:''));if(!b)return 'Prazo final para defesa: 20 (vinte) dias após a ciência do Auto de Infração.';const f=new Date(b.getFullYear(),b.getMonth(),b.getDate()+20);return `Prazo final para defesa: ${br(f)} (20 dias contados de ${br(b)}).`};
 const areaTxt=()=>{const g=D.med&&D.med.geo;return g&&g.modo==='area'&&g.pts.length>2?fmtArea(areaM2(g.pts)):''};
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-async function mapSnap(g,noTiles){if(!geoOk(g))return null;const W=1000,H=620,pts=g.pts;
+async function mapSnap(g,noTiles){if(!geoOk(g))return null;const c=await camadas(),m=D.med,app=m&&m.app;
+ const W=1600,H=1000,MX=86,MY=34,MW=1010,MH=900;const pts=g.pts;
  const X=(lon,z)=>(lon+180)/360*256*2**z,Y=(lat,z)=>{const s=Math.sin(lat*rad);return (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
- let z=18;if(g.modo==='area'){for(z=19;z>3;z--){const xs=pts.map(p=>X(p[1],z)),ys=pts.map(p=>Y(p[0],z));if(Math.max(...xs)-Math.min(...xs)<W*.62&&Math.max(...ys)-Math.min(...ys)<H*.62)break}}
- const xs=pts.map(p=>X(p[1],z)),ys=pts.map(p=>Y(p[0],z)),ox=(Math.max(...xs)+Math.min(...xs))/2-W/2,oy=(Math.max(...ys)+Math.min(...ys))/2-H/2;
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#dfe5e2';x.fillRect(0,0,W,H);let ok=0;
- if(!noTiles){const tl=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++)tl.push([tx,ty]);
-  await Promise.all(tl.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,9000);im.onload=()=>{clearTimeout(t);x.drawImage(im,tx*256-ox,ty*256-oy);ok++;res()};im.onerror=()=>{clearTimeout(t);res()};im.src=ESRI.replace('{z}',z).replace('{y}',ty).replace('{x}',tx)})))}
- const P=p=>[X(p[1],z)-ox,Y(p[0],z)-oy];
- if(g.modo==='area'){x.beginPath();pts.forEach((p,i)=>{const [a,b]=P(p);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fillStyle='rgba(255,59,48,.24)';x.fill();x.lineWidth=4;x.strokeStyle='#FF3B30';x.stroke();
-  x.font='bold 20px Arial';pts.forEach((p,i)=>{const [a,b]=P(p);x.beginPath();x.arc(a,b,6,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle='#FF3B30';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText('P'+(i+1),a+9,b-9);x.fillStyle='#fff';x.fillText('P'+(i+1),a+9,b-9)})}
- else{const [a,b]=P(pts[0]),k=1.5;x.save();x.translate(a-17*k,b-45*k);x.scale(k,k);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;const pth=new Path2D('M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z');x.fillStyle='#FF3B30';x.fill(pth);x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#fff';x.stroke(pth);x.beginPath();x.arc(17,16.5,6,0,7);x.fillStyle='#fff';x.fill();x.restore()}
- const la=centroid(pts)[0],mpp=156543.03392*Math.cos(la*rad)/2**z;let len=mpp*160;const e10=10**Math.floor(Math.log10(len)),f=len/e10;len=(f<2?1:f<5?2:5)*e10;const px=len/mpp;
- x.fillStyle='rgba(255,255,255,.88)';x.fillRect(14,H-50,px+24,36);x.fillStyle='#111';x.fillRect(26,H-24,px,5);x.font='bold 16px Arial';x.fillText(len>=1000?fmtN(len/1000,1)+' km':fmtN(len)+' m',26,H-30);
- x.fillStyle='rgba(255,255,255,.88)';x.beginPath();x.arc(W-40,42,26,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(W-40,22);x.lineTo(W-50,50);x.lineTo(W-40,44);x.lineTo(W-30,50);x.closePath();x.fill();x.font='bold 14px Arial';x.fillText('N',W-45,64);
- const at=ok?'Imagem: Esri World Imagery':'Sem imagem de satélite (sem internet)';x.font='13px Arial';const aw=x.measureText(at).width;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(W-aw-18,H-24,aw+12,20);x.fillStyle='#333';x.fillText(at,W-aw-12,H-9);
- try{return c.toDataURL('image/jpeg',.8)}catch(e){return noTiles?null:mapSnap(g,true)}}
+ const iX=(x,z)=>x/(256*2**z)*360-180,iY=(y,z)=>{const n=Math.PI-2*Math.PI*y/(256*2**z);return Math.atan(Math.sinh(n))/rad};
+ // extensão: geometria + APP
+ let ext=pts.map(p=>[p[1],p[0]]);if(app&&app.geom){const flat=a=>Array.isArray(a[0])?a.flatMap(flat):[a];ext=ext.concat(flat(app.geom.coordinates).filter((p,i)=>i%5===0))}
+ let z=17;if(g.modo==='area'||(app&&app.geom)){for(z=19;z>3;z--){const xs=ext.map(p=>X(p[0],z)),ys=ext.map(p=>Y(p[1],z));if(Math.max(...xs)-Math.min(...xs)<MW*.6&&Math.max(...ys)-Math.min(...ys)<MH*.6)break}}
+ const xs=ext.map(p=>X(p[0],z)),ys=ext.map(p=>Y(p[1],z)),ox=(Math.max(...xs)+Math.min(...xs))/2-MW/2,oy=(Math.max(...ys)+Math.min(...ys))/2-MH/2;
+ const vb=[iX(ox,z),iY(oy+MH,z),iX(ox+MW,z),iY(oy,z)];
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ // área do mapa (recortada)
+ x.save();x.beginPath();x.rect(MX,MY,MW,MH);x.clip();x.fillStyle='#dfe5e2';x.fillRect(MX,MY,MW,MH);let ok=0;
+ if(!noTiles){const tl=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+MW)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+MH)/256);ty++)tl.push([tx,ty]);
+  await Promise.all(tl.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,9000);im.onload=()=>{clearTimeout(t);x.drawImage(im,MX+tx*256-ox,MY+ty*256-oy);ok++;res()};im.onerror=()=>{clearTimeout(t);res()};im.src=ESRI.replace('{z}',z).replace('{y}',ty).replace('{x}',tx)})))}
+ const P=(lon,lat)=>[MX+X(lon,z)-ox,MY+Y(lat,z)-oy];
+ const path=(ring,close)=>{ring.forEach((p,i)=>{const [a,b]=P(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)});if(close)x.closePath()};
+ // camadas salvas
+ c.mas.forEach(ms=>{if(!bbHit(bbOf(ms[2]),vb))return;x.beginPath();ms[2].forEach(r=>path(r,true));x.fillStyle='rgba(66,165,245,.45)';x.fill('evenodd');x.lineWidth=1.5;x.strokeStyle='#1565c0';x.stroke()});
+ c.hid.forEach(h=>{if(!bbHit(bbOf(h[1]),vb))return;x.beginPath();h[1].forEach(l=>path(l,false));x.lineWidth=h[0]==='P'?3.2:2.2;x.strokeStyle=h[0]==='S'?'#90caf9':'#1e88e5';x.setLineDash(h[0]==='S'?[6,5]:[]);x.stroke();x.setLineDash([])});
+ // APP com hachura
+ if(app&&app.geom){const pc=document.createElement('canvas');pc.width=pc.height=14;const pg=pc.getContext('2d');pg.strokeStyle='rgba(27,94,32,.85)';pg.lineWidth=1.6;pg.beginPath();pg.moveTo(0,14);pg.lineTo(14,0);pg.stroke();
+  const polys=app.geom.type==='Polygon'?[app.geom.coordinates]:app.geom.coordinates;x.beginPath();polys.forEach(pl=>pl.forEach(r=>path(r,true)));x.fillStyle='rgba(76,175,80,.22)';x.fill('evenodd');x.fillStyle=x.createPattern(pc,'repeat');x.fill('evenodd');x.lineWidth=2;x.strokeStyle='#1b5e20';x.stroke()}
+ // limite municipal
+ if(c.lim.length){x.beginPath();c.lim.forEach(r=>path(r,true));x.lineWidth=3;x.strokeStyle='#111';x.setLineDash([14,8]);x.stroke();x.setLineDash([])}
+ // embargo
+ if(g.modo==='area'){x.beginPath();pts.forEach((p,i)=>{const [a,b]=P(p[1],p[0]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fillStyle='rgba(255,59,48,.26)';x.fill();x.lineWidth=4;x.strokeStyle='#FF3B30';x.stroke();
+  x.font='bold 19px Arial';pts.forEach((p,i)=>{const [a,b]=P(p[1],p[0]);x.beginPath();x.arc(a,b,6,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle='#FF3B30';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText('P'+(i+1),a+9,b-9);x.fillStyle='#fff';x.fillText('P'+(i+1),a+9,b-9)})}
+ else drawPin(x,...P(pts[0][1],pts[0][0]),1.5);
+ // grade UTM
+ const zn=utmZone(centroid(pts)[1]),cs=[[vb[1],vb[0]],[vb[1],vb[2]],[vb[3],vb[0]],[vb[3],vb[2]]].map(p=>ll2utm(p[0],p[1],zn)),e0=Math.min(...cs.map(q=>q[0])),e1=Math.max(...cs.map(q=>q[0])),n0=Math.min(...cs.map(q=>q[1])),n1=Math.max(...cs.map(q=>q[1]));
+ const nice=v=>{const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<1.5?1:f<3.5?2.5:f<7.5?5:10)*e},step=nice(Math.max(e1-e0,n1-n0)/5);
+ const PU=(E,N)=>{const [la,lo]=utm2ll(E,N,zn);return P(lo,la)};const lab=[];
+ x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([2,4]);
+ for(let E=Math.ceil(e0/step)*step;E<=e1;E+=step){const a=PU(E,n0-step),b=PU(E,n1+step);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();const t=a[0]+(b[0]-a[0])*((MY+MH)-a[1])/(b[1]-a[1]);lab.push(['E',E,t])}
+ for(let N=Math.ceil(n0/step)*step;N<=n1;N+=step){const a=PU(e0-step,N),b=PU(e1+step,N);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();const t=a[1]+(b[1]-a[1])*(MX-a[0])/(b[0]-a[0]);lab.push(['N',N,t])}
+ x.setLineDash([]);
+ // seta do norte e escala
+ x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(MX+MW-46,MY+50,32,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(MX+MW-46,MY+24);x.lineTo(MX+MW-60,MY+64);x.lineTo(MX+MW-46,MY+55);x.closePath();x.fill();x.fillStyle='#777';x.beginPath();x.moveTo(MX+MW-46,MY+24);x.lineTo(MX+MW-32,MY+64);x.lineTo(MX+MW-46,MY+55);x.closePath();x.fill();x.font='bold 18px Arial';x.fillStyle='#111';x.fillText('N',MX+MW-51,MY+80);
+ const la=centroid(pts)[0],mpp=156543.03392*Math.cos(la*rad)/2**z,sm=nice(mpp*220),spx=sm/mpp;
+ x.fillStyle='rgba(255,255,255,.9)';x.fillRect(MX+14,MY+MH-62,spx+44,50);for(let k=0;k<4;k++){x.fillStyle=k%2?'#fff':'#111';x.fillRect(MX+30+k*spx/4,MY+MH-30,spx/4,8)}x.strokeStyle='#111';x.lineWidth=1;x.strokeRect(MX+30,MY+MH-30,spx,8);
+ x.fillStyle='#111';x.font='17px Arial';x.textAlign='center';[0,sm/2,sm].forEach((v,k)=>x.fillText(fmtN(v)+(k===2?' m':''),MX+30+spx*k/2,MY+MH-36));x.textAlign='left';
+ x.font='15px Arial';const at=ok?'Imagem: Esri World Imagery':'Sem imagem de satélite (sem internet)',aw=x.measureText(at).width;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(MX+MW-aw-14,MY+MH-22,aw+10,22);x.fillStyle='#333';x.fillText(at,MX+MW-aw-9,MY+MH-6);
+ x.restore();
+ // moldura e rótulos da grade
+ x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(MX,MY,MW,MH);x.fillStyle='#111';x.font='18px Arial';
+ lab.forEach(([k,v,t])=>{const s=fmtN(v);if(k==='E'){if(t<MX+30||t>MX+MW-30)return;x.textAlign='center';x.fillText(s,t,MY+MH+24);x.fillText(s,t,MY-10)}else{if(t<MY+30||t>MY+MH-30)return;x.save();x.translate(MX-14,t);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText(s,0,0);x.restore();x.save();x.translate(MX+MW+27,t);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText(s,0,0);x.restore()}});x.textAlign='left';
+ // painel lateral
+ const PX=MX+MW+48,PW=W-PX-18;const box=(y0,h,t)=>{x.strokeStyle='#111';x.lineWidth=1.5;x.strokeRect(PX,y0,PW,h);if(t){x.fillStyle='#1F3864';x.fillRect(PX,y0,PW,40);x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(t,PX+12,y0+27)}};
+ // 1) localização em Gravataí
+ const IH=320;box(MY,IH,'Localização – Gravataí/RS');if(c.lim.length){const lb=bbOf(c.lim),k=Math.cos(((lb[1]+lb[3])/2)*rad),sx=(PW-30)/((lb[2]-lb[0])*k),sy=(IH-60)/(lb[3]-lb[1]),sc=Math.min(sx,sy),cx0=PX+PW/2-((lb[2]-lb[0])*k*sc)/2,cy0=MY+40+(IH-40)/2+((lb[3]-lb[1])*sc)/2;
+  const Q=(lon,lat)=>[cx0+(lon-lb[0])*k*sc,cy0-(lat-lb[1])*sc];x.beginPath();c.lim.forEach(r=>r.forEach((p,i)=>{const [a,b]=Q(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)}));x.closePath();x.fillStyle='#EEF3EC';x.fill();
+  x.save();x.clip();x.lineWidth=.8;x.strokeStyle='#90b8e0';c.hid.forEach(h=>{if(h[0]!=='P')return;x.beginPath();h[1].forEach(l=>l.forEach((p,i)=>{const [a,b]=Q(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)}));x.stroke()});c.mas.forEach(ms=>{x.beginPath();ms[2].forEach(r=>r.forEach((p,i)=>{const [a,b]=Q(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)}));x.fillStyle='#9cc8ef';x.fill()});x.restore();
+  x.beginPath();c.lim.forEach(r=>r.forEach((p,i)=>{const [a,b]=Q(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)}));x.closePath();x.lineWidth=2;x.strokeStyle='#333';x.stroke();
+  const ct=centroid(pts);drawPin(x,...Q(ct[1],ct[0]),.9)}
+ // 2) convenções
+ const leg=[[g.modo==='area'?'Área embargada':'Local da medida',g.modo==='area'?'poly':'pin']];if(app&&app.geom)leg.push([`APP (faixa de ${app.m} m)`,'app']);leg.push(['Curso d’água','hid'],['Massa d’água','mas'],['Limite municipal','lim'],['Grade UTM','grid']);
+ const LY=MY+IH+14,LH=56+leg.length*40;box(LY,LH,'Convenções');x.font='18px Arial';
+ leg.forEach(([t,k],i)=>{const yy=LY+54+i*40,sx0=PX+12;x.lineWidth=2;
+  if(k==='poly'){x.fillStyle='rgba(255,59,48,.3)';x.fillRect(sx0,yy,34,20);x.strokeStyle='#FF3B30';x.lineWidth=3;x.strokeRect(sx0,yy,34,20)}
+  else if(k==='pin')drawPin(x,sx0+17,yy+22,.5);
+  else if(k==='app'){x.fillStyle='rgba(76,175,80,.3)';x.fillRect(sx0,yy,34,20);x.strokeStyle='#1b5e20';x.lineWidth=1.4;for(let q=-20;q<34;q+=7){x.beginPath();x.moveTo(sx0+Math.max(0,q),yy+20-Math.max(0,-q));x.lineTo(sx0+Math.min(34,q+20),yy+Math.max(0,q+20-34));x.stroke()}x.lineWidth=2;x.strokeRect(sx0,yy,34,20)}
+  else if(k==='hid'){x.strokeStyle='#1e88e5';x.lineWidth=3;x.beginPath();x.moveTo(sx0,yy+14);x.bezierCurveTo(sx0+12,yy,sx0+22,yy+20,sx0+34,yy+6);x.stroke()}
+  else if(k==='mas'){x.fillStyle='rgba(66,165,245,.5)';x.fillRect(sx0,yy,34,20);x.strokeStyle='#1565c0';x.lineWidth=1.5;x.strokeRect(sx0,yy,34,20)}
+  else if(k==='lim'){x.strokeStyle='#111';x.lineWidth=3;x.setLineDash([9,5]);x.beginPath();x.moveTo(sx0,yy+10);x.lineTo(sx0+34,yy+10);x.stroke();x.setLineDash([])}
+  else{x.strokeStyle='#888';x.lineWidth=1;x.setLineDash([2,3]);x.strokeRect(sx0,yy,34,20);x.beginPath();x.moveTo(sx0+17,yy);x.lineTo(sx0+17,yy+20);x.moveTo(sx0,yy+10);x.lineTo(sx0+34,yy+10);x.stroke();x.setLineDash([])}
+  x.fillStyle='#111';x.fillText(t,sx0+46,yy+16)});
+ // 3) informações
+ const IY=LY+LH+16,IHH=MY+MH-IY;box(IY,IHH,'Informações');x.font='17px Arial';x.fillStyle='#111';
+ const inf=[`Termo nº ${numOf(m,'med')}`,D.denuncia?`Denúncia nº ${D.denuncia}`:'',g.modo==='area'?`Área: ${fmtArea(areaM2(pts))}`:'',app&&app.inter!=null?`Área em APP: ${fmtArea(app.inter)}`:'',`Sistema: UTM SIRGAS 2000 – Zona ${zn}S`,`Elaborado por: ${fiscal().nome}`,`Data: ${br(parseD(D.data))}`].filter(Boolean);
+ let yy=IY+64;inf.forEach(t=>{const words=t.split(' ');let line='';words.forEach(w=>{const tt=line?line+' '+w:w;if(x.measureText(tt).width>PW-24){x.fillText(line,PX+12,yy);yy+=22;line=w}else line=tt});x.fillText(line,PX+12,yy);yy+=26});
+ try{return cv.toDataURL('image/jpeg',.82)}catch(e){return noTiles?null:mapSnap(g,true)}}
+function drawPin(x,a,b,k){x.save();x.translate(a-17*k,b-45*k);x.scale(k,k);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;const p=new Path2D('M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z');x.fillStyle='#FF3B30';x.fill(p);x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#fff';x.stroke(p);x.beginPath();x.arc(17,16.5,6,0,7);x.fillStyle='#fff';x.fill();x.restore()}
+
+/* ---------- UTM (SIRGAS 2000) ---------- */
+const UA=6378137,GF=1/298.257222101,UE2=GF*(2-GF),UEP2=UE2/(1-UE2),K0=0.9996;
+const utmZone=lon=>Math.floor((lon+180)/6)+1;
+const ll2utm=(lat,lon,zone=utmZone(lon))=>{const l0=(zone*6-183)*rad,p=lat*rad,N=UA/Math.sqrt(1-UE2*Math.sin(p)**2),T=Math.tan(p)**2,C=UEP2*Math.cos(p)**2,A=Math.cos(p)*(lon*rad-l0),e2=UE2;
+ const M=UA*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+ const E=K0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*UEP2)*A**5/120)+500000;let No=K0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*UEP2)*A**6/720));if(lat<0)No+=1e7;return [E,No]};
+const utm2ll=(E,No,zone)=>{const e2=UE2,e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),x=E-500000,y=No-1e7,mu=y/K0/(UA*(1-e2/4-3*e2**2/64-5*e2**3/256));
+ const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const N1=UA/Math.sqrt(1-e2*Math.sin(p1)**2),T1=Math.tan(p1)**2,C1=UEP2*Math.cos(p1)**2,R1=UA*(1-e2)/Math.pow(1-e2*Math.sin(p1)**2,1.5),D=x/(N1*K0);
+ const lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*UEP2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*UEP2-3*C1*C1)*D**6/720);
+ const lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*UEP2+24*T1*T1)*D**5/120)/Math.cos(p1);return [lat/rad,(zone*6-183)+lon/rad]};
+const utmTxt=p=>{const z=utmZone(p[1]),[e,n]=ll2utm(p[0],p[1],z);return `E ${fmtN(e)} m · N ${fmtN(n)} m (UTM ${z}S)`};
+
+/* ---------- Camadas salvas ---------- */
+let CAM=null;
+async function camadas(){if(CAM)return CAM;try{const r=await fetch('camadas.json');if(!r.ok)throw 0;CAM=await r.json()}catch(e){return {lim:[],mas:[],hid:[]}}return CAM}
+const bbOf=rings=>{let a=[1e9,1e9,-1e9,-1e9];rings.forEach(r=>r.forEach(p=>{if(p[0]<a[0])a[0]=p[0];if(p[1]<a[1])a[1]=p[1];if(p[0]>a[2])a[2]=p[0];if(p[1]>a[3])a[3]=p[1]}));return a};
+const bbHit=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+C.layVis??={lim:true,hid:true,mas:true,app:true};
 
 /* ---------- Navegação ---------- */
 const EDIT={not:['#sItens','#sTexto','#sSig','#sDoc'],med:['#sMedidas','#sArea','#sSig','#sDoc']};
@@ -843,9 +938,9 @@ function openMenu(){$('#mdT').textContent=D.denuncia?'Denúncia '+D.denuncia:'De
 function rDocs(){const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='finalizada'?'gerado':'rascunho'}${n?' · '+n:''}`:'Ainda não criado.';
  $('#stNot').textContent=st(D.not,'not',D.not?`${D.not.itens.length+(D.not.compOn?1:0)} item(ns)`:'');
  $('#stMed').textContent=st(D.med,'med',D.med?(D.med.medidas.map(id=>MEDS.find(m=>m.id===id).nome.split(' ')[0]).join(', ')||'nenhuma medida marcada'):'');
- $('#bOpenNot').textContent=D.not?'Abrir':'Incluir notificação';$('#bOpenMed').textContent=D.med?'Abrir':'Incluir termo';
- $('#bDelNot').hidden=!D.not;$('#bDelMed').hidden=!D.med;$('#allCard').hidden=!(D.not||D.med);
- $('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):''}
+ $('#bOpenNot').textContent=D.not?'Abrir':'Incluir';$('#bOpenMed').textContent=D.med?'Abrir':'Incluir';
+ $('#allCard').hidden=!(D.not||D.med);
+ $('#bDelNot').style.visibility=D.not?'visible':'hidden';$('#bDelMed').style.visibility=D.med?'visible':'hidden';$('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):''}
 $('#mDen [data-close]').addEventListener('click',()=>{if(view==='home')rHome()});
 $('#bEditDen').onclick=()=>{$('#mDen').hidden=true;view='den';sub0=0;show()};
 function rDen(){
@@ -937,24 +1032,64 @@ $('#bSugDesc').onclick=async()=>{const m=T;if(!m.medidas.length)return toast('Ma
  if(m.descricao.trim()&&!await ask('Sugerir texto','Substituir a descrição atual pela sugestão?','Substituir'))return;
  const a=areaTxt();m.descricao=m.medidas.map(id=>MEDS.find(x=>x.id===id).sug.replace('{area}',a?`, com área aproximada de ${a}`:'')).join('\n');$('#sMedidas [data-t=descricao]').value=m.descricao;save()};
 
-/* ---------- Termo: área no mapa ---------- */
-let map=null,lyr=null;
+/* ---------- Termo: área no mapa, camadas e APP ---------- */
+let map=null,lyr=null,lyrApp=null,LAY={},selMode=false,cvR=null;
+const HCOL=h=>h==='S'?'#7fb8f0':'#1e88e5';
 function drawGeo(){const g=T.geo,Lf=window.L;if(lyr&&Lf){lyr.clearLayers();
-  if(g.modo==='area'&&g.pts.length){(g.pts.length>2?Lf.polygon(g.pts,{color:'#FF3B30',weight:3,fillOpacity:.22}):Lf.polyline(g.pts,{color:'#FF3B30',weight:3})).addTo(lyr);g.pts.forEach(p=>Lf.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#FF3B30',fillOpacity:1}).addTo(lyr))}
-  if(g.modo==='ponto'&&g.pts.length)Lf.marker(g.pts[0],{icon:Lf.divIcon({className:'pinico',html:"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"46\" viewBox=\"0 0 34 46\"><path d=\"M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z\" fill=\"#FF3B30\" stroke=\"#fff\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"16.5\" r=\"6\" fill=\"#fff\"/></svg>",iconSize:[34,46],iconAnchor:[17,45]})}).addTo(lyr)}
- $('#mapInfo').textContent=geoInfo(g)}
+  if(g.modo==='area'&&g.pts.length){(g.pts.length>2?Lf.polygon(g.pts,{color:'#FF3B30',weight:3,fillOpacity:.22,interactive:false}):Lf.polyline(g.pts,{color:'#FF3B30',weight:3,interactive:false})).addTo(lyr);g.pts.forEach(p=>Lf.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#FF3B30',fillOpacity:1,interactive:false}).addTo(lyr))}
+  if(g.modo==='ponto'&&g.pts.length)Lf.marker(g.pts[0],{interactive:false,icon:Lf.divIcon({className:'pinico',html:PINSVG,iconSize:[34,46],iconAnchor:[17,45]})}).addTo(lyr)}
+ $('#mapInfo').textContent=geoInfo(g);drawApp()}
+const PINSVG='<svg xmlns="http://www.w3.org/2000/svg" width="34" height="46" viewBox="0 0 34 46"><path d="M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z" fill="#FF3B30" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16.5" r="6" fill="#fff"/></svg>';
 const addPt=p=>{const g=T.geo;p=[+p[0].toFixed(7),+p[1].toFixed(7)];if(g.modo==='ponto')g.pts=[p];else g.pts.push(p);T.mapImg=null;save();drawGeo()};
+function drawApp(){const Lf=window.L;if(!Lf||!map)return;if(lyrApp){map.removeLayer(lyrApp);lyrApp=null}
+ const a=T&&T.app;if(a&&a.geom&&C.layVis.app)lyrApp=Lf.geoJSON(a.geom,{interactive:false,style:{color:'#2e7d32',weight:2,dashArray:'6 4',fillColor:'#43a047',fillOpacity:.28}}).addTo(map);
+ $('#appInfo').textContent=appInfo()}
+const appInter=()=>{const a=T.app,g=T.geo;if(!a||!window.turf||!(g.modo==='area'&&g.pts.length>2))return null;try{const poly=turf.polygon([[...g.pts.map(p=>[p[1],p[0]]),[g.pts[0][1],g.pts[0][0]]]]);const i=turf.intersect(poly,turf.feature(a.geom));return i?turf.area(i):0}catch(e){return null}};
+const appInfo=()=>{const a=T&&T.app;if(!a)return 'Nenhuma APP gerada.';const ia=a.inter;return `APP de ${a.m} m: ${fmtArea(a.area)}${ia!=null?` · área embargada dentro da APP: ${fmtArea(ia)}`:''}`};
+function styleSel(){const sel=new Set(T.appSel||[]);(LAY.hidArr||[]).forEach((l,i)=>l.setStyle(sel.has('h'+i)?{color:'#ff9800',weight:6}:{color:HCOL(l._h),weight:l._h==='P'?3:2}));(LAY.masArr||[]).forEach((l,i)=>l.setStyle(sel.has('m'+i)?{color:'#ff9800',weight:4}:{color:'#1565c0',weight:1.5}))}
+const selFeat=(id,e)=>{if(!selMode)return;window.L.DomEvent.stop(e);T.appSel=T.appSel||[];const k=T.appSel.indexOf(id);if(k>=0)T.appSel.splice(k,1);else T.appSel.push(id);save();styleSel();$('#appSelN').textContent=`${T.appSel.length} trecho(s) selecionado(s)`};
+async function addLayers(){const Lf=window.L,c=await camadas();if(!map||LAY.done||!c.lim.length)return;LAY.done=true;
+ const ll=r=>r.map(p=>[p[1],p[0]]);
+ LAY.lim=Lf.polygon(c.lim.map(ll),{renderer:cvR,color:'#111',weight:2.5,dashArray:'10 6',fill:false,interactive:false});
+ LAY.masArr=c.mas.map((m,i)=>Lf.polygon(m[2].map(ll),{renderer:cvR,color:'#1565c0',weight:1.5,fillColor:'#42a5f5',fillOpacity:.35}).on('click',e=>selFeat('m'+i,e)));
+ LAY.hidArr=c.hid.map((h,i)=>{const l=Lf.polyline(h[1].map(ll),{renderer:cvR,color:HCOL(h[0]),weight:h[0]==='P'?3:2,dashArray:h[0]==='S'?'4 4':null}).on('click',e=>selFeat('h'+i,e));l._h=h[0];return l});
+ LAY.mas=Lf.layerGroup(LAY.masArr);LAY.hid=Lf.layerGroup(LAY.hidArr);applyVis();styleSel();map.on('zoomend',applyVis)}
+function applyVis(){if(!map||!LAY.done)return;const z=map.getZoom();
+ [['lim',LAY.lim,0],['mas',LAY.mas,12],['hid',LAY.hid,13]].forEach(([k,l,mz])=>{const on=C.layVis[k]&&z>=mz;if(on&&!map.hasLayer(l))l.addTo(map);if(!on&&map.hasLayer(l))map.removeLayer(l)});
+ if(lyr)lyr.bringToFront&&lyr.bringToFront();drawApp()}
+function rLayChips(){$$('#layChips button').forEach(b=>{b.setAttribute('aria-pressed',!!C.layVis[b.dataset.l]);b.onclick=()=>{C.layVis[b.dataset.l]=!C.layVis[b.dataset.l];saveCfg();rLayChips();applyVis()}})}
 function rArea(){const g=T.geo,Lf=window.L;
  $$('#segGeo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===g.modo);b.onclick=()=>{if(b.dataset.v!==g.modo){g.modo=b.dataset.v;if(g.modo==='ponto'&&g.pts.length>1)g.pts=[g.pts[g.pts.length-1]];T.mapImg=null;save()}rArea()}});
- const nada=g.modo==='nada';$('#map').hidden=nada;$('.maptools').hidden=nada;
+ const nada=g.modo==='nada';$('#map').hidden=nada;$('.maptools').hidden=nada;$('#layCard').hidden=nada;$('#appCard').hidden=nada;
  $('#mapHint').textContent=nada?'O termo sai sem croqui; as coordenadas da denúncia continuam no texto.':g.modo==='area'?'Toque no mapa para marcar os vértices da área, na ordem. “Minha posição” adiciona um vértice onde você está (dá para contornar a área a pé).':'Toque no mapa para marcar o ponto, ou use “Minha posição”.';
  if(nada){$('#mapInfo').textContent='';return}
- if(!Lf){$('#map').innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border-radius:0">Mapa indisponível sem internet.<br>Use “Minha posição” para marcar pelo GPS.</div>';drawGeo();return}
- if(!map){map=Lf.map('map',{zoomControl:true});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);lyr=Lf.layerGroup().addTo(map);map.on('click',e=>addPt([e.latlng.lat,e.latlng.lng]))}
- setTimeout(()=>{map.invalidateSize();if(g.pts.length>1)map.fitBounds(Lf.latLngBounds(g.pts).pad(.35));else if(g.pts.length)map.setView(g.pts[0],18);else if(D.gps)map.setView(D.gps,18);else map.setView([-29.944,-50.9919],14);drawGeo()},60)}
+ rLayChips();$('#appM').value=(T.app&&T.app.m)||30;$('#appSelN').textContent=`${(T.appSel||[]).length} trecho(s) selecionado(s)`;
+ $$('#segApp button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===(T.appModo||'view'));b.onclick=()=>{T.appModo=b.dataset.v;save();rArea()}});$('#appSelBox').hidden=(T.appModo||'view')!=='sel';
+ $('#bSel').setAttribute('aria-pressed',selMode);$('#bSel').textContent=selMode?'Concluir seleção':'Selecionar trechos no mapa';
+ if(!Lf){$('#map').innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border-radius:0">Mapa indisponível sem internet.<br>Use “Minha posição” para marcar pelo GPS.</div>';$('#mapInfo').textContent=geoInfo(g);return}
+ if(!map){cvR=Lf.canvas({tolerance:12});map=Lf.map('map',{zoomControl:true,preferCanvas:true});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+  lyr=Lf.layerGroup().addTo(map);map.on('click',e=>{if(selMode)return;addPt([e.latlng.lat,e.latlng.lng])});addLayers()}
+ setTimeout(()=>{map.invalidateSize();if(g.pts.length>1)map.fitBounds(Lf.latLngBounds(g.pts).pad(.35));else if(g.pts.length)map.setView(g.pts[0],18);else if(D.gps)map.setView(D.gps,18);else map.setView([-29.944,-50.9919],14);drawGeo();styleSel()},60)}
 $('#mUndo').onclick=()=>{T.geo.pts.pop();T.mapImg=null;save();drawGeo()};
 $('#mClear').onclick=async()=>{if(T.geo.pts.length&&!await ask('Limpar marcação','Apagar todos os pontos marcados?','Apagar'))return;T.geo.pts=[];T.mapImg=null;save();drawGeo()};
 $('#mGps').onclick=async()=>{toast('Buscando localização…');try{const p=await getPos(),ll=[p.coords.latitude,p.coords.longitude];addPt(ll);if(map)map.setView(ll,Math.max(map.getZoom(),18));toast(`Ponto marcado (±${Math.round(p.coords.accuracy)} m).`)}catch(e){toast('Não foi possível obter o GPS.')}};
+$('#bSel').onclick=()=>{selMode=!selMode;if(selMode)toast('Toque nos rios, arroios ou massas d’água para selecionar.');rArea()};
+$('#bAppClr').onclick=()=>{T.app=null;T.appSel=[];T.mapImg=null;save();styleSel();drawApp();$('#appSelN').textContent='0 trecho(s) selecionado(s)'};
+$('#bApp').onclick=async()=>{if(!window.turf)return toast('O cálculo da APP precisa de internet na primeira vez.');if(!map)return;const c=await camadas();if(!c.hid.length)return toast('Camadas de hidrografia indisponíveis.');
+ const m=Math.max(1,+$('#appM').value||30),modo=T.appModo||'view',b=map.getBounds(),bb=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],pad=m/90000,bbP=[bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad];
+ let ids=[];if(modo==='sel')ids=[...(T.appSel||[])];else{const seco=$('#appSeco').checked;c.hid.forEach((h,i)=>{if(!seco&&h[0]==='S')return;if(bbHit(bbOf(h[1]),bbP))ids.push('h'+i)});if($('#appMas').checked)c.mas.forEach((x,i)=>{if(bbHit(bbOf(x[2]),bbP))ids.push('m'+i)})}
+ if(!ids.length)return toast(modo==='sel'?'Selecione pelo menos um trecho no mapa.':'Nenhum curso ou massa d’água no enquadramento.');
+ if(ids.length>400)return toast('Enquadramento muito grande. Aproxime o mapa e tente de novo.');
+ toast('Calculando APP…');await new Promise(r=>setTimeout(r,40));
+ try{let u=null;for(const id of ids){const k=id[0],i=+id.slice(1);let f=k==='h'?turf.multiLineString(c.hid[i][1]):turf.polygon(c.mas[i][2]);
+   if(modo==='view'&&k==='h'){f=turf.bboxClip(f,bbP);if(!f.geometry.coordinates.length)continue}
+   let bf=turf.buffer(f,m,{units:'meters',steps:8});if(!bf)continue;if(k==='m'){try{bf=turf.difference(bf,turf.polygon(c.mas[i][2]))||bf}catch(e){}}
+   u=u?(turf.union(u,bf)||u):bf}
+  if(!u)return toast('Não foi possível gerar a APP.');
+  if(modo==='view')u=turf.intersect(u,turf.bboxPolygon(bb))||u;
+  u=turf.truncate(turf.simplify(u,{tolerance:.000004}),{precision:6});
+  T.app={m,modo,geom:u.geometry,area:turf.area(u)};T.app.inter=appInter();T.mapImg=null;save();drawApp();toast('APP gerada.')}
+ catch(e){console.error(e);toast('Erro ao calcular a APP.')}};
 
 /* ---------- Assinaturas (comuns aos dois documentos) ---------- */
 const stampCien=S=>{if(!S.cienData){S.cienData=today();S.cienHora=nowHM()}};
@@ -1025,12 +1160,13 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;
  <div class="tmed"><small>Medida(s) aplicada(s) – art. 101 do Decreto Federal nº 6.514/2008</small>${items.filter(o=>o.on).map(o=>`<b>${esc(o.t.toUpperCase())}${o.i?` (inciso ${o.i})`:''}</b>`).join('')||'<span>Nenhuma medida marcada.</span>'}</div>
  ${grid(1,[cell('Artigo(s) infringido(s)',refs),cell('Objeto da medida (obra ou atividade)',m.descricao),...(m.motivos&&m.motivos.trim()?[cell('Motivos',m.motivos)]:[]),cell('Local da medida',[D.endFisc,D.ref].filter(Boolean).join(' – '))])}
  ${geoOk(g)?`${g.modo==='area'?grid(3,[cell('Polígono – área',fmtArea(areaM2(g.pts))),cell('Perímetro',fmtN(perim(g.pts))+' m'),cell('Vértices',String(g.pts.length))]):grid(1,[cell('Ponto (SIRGAS 2000)',dmsPair(g.pts[0]))])}
-  <div class="croqui sm">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>
+  ${appRow()?grid(3,[cell(appRow()[0],appRow()[1]),cell('Área embargada em APP',appRow()[2]),cell('',' ')]):''}
+  <div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>
   ${g.modo==='area'?`<small class="vx">Coordenadas dos vértices (SIRGAS 2000): ${esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '))}</small>`:''}`:''}
  <div class="tadv"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div><div style="margin-top:4px">${rh(C.tm.defesa)} <b>${esc(prazoDef())}</b></div></div>
  ${sigHTML('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-async function rDoc(){$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1122,7 +1258,8 @@ function buildPDF(kinds){
   const refs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).map(f=>`${f.ref} do ${f.norma}`).join('; ');
   grid([[{l:'Artigo(s) infringido(s)',v:refs}],[{l:'Objeto da medida (obra ou atividade)',v:m.descricao}],...(m.motivos&&m.motivos.trim()?[[{l:'Motivos',v:m.motivos}]]:[]),[{l:'Local da medida',v:[D.endFisc,D.ref].filter(Boolean).join(' – ')}]]);
   if(geoOk(g)){grid(g.modo==='area'?[[{l:'Polígono – área',v:fmtArea(areaM2(g.pts))},{l:'Perímetro',v:fmtN(perim(g.pts))+' m'},{l:'Vértices',v:String(g.pts.length)}]]:[[{l:'Ponto (SIRGAS 2000)',v:dmsPair(g.pts[0])}]]);
-   if(m.mapImg){const iw=CW*.62,ih=iw*620/1000;need(ih+3);y+=2;try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}doc.setDrawColor(150);doc.setLineWidth(.25);doc.rect(M+(CW-iw)/2,y,iw,ih);doc.setDrawColor(0);y+=ih+1.5}
+   {const ar=appRow();if(ar)grid([[{l:ar[0],v:ar[1]},{l:'Área embargada em APP',v:ar[2]}]])}
+   if(m.mapImg){const iw=CW,ih=iw*1000/1600;need(ih+3);y+=2;try{doc.addImage(m.mapImg,'JPEG',M,y,iw,ih)}catch(e){}y+=ih+1.5}
    if(g.modo==='area')draw('Coordenadas dos vértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '),{sz:7.6,al:'left',gap:1.5})}
   // atenção + defesa
   {y+=2;doc.setFont('helvetica','normal');doc.setFontSize(8.8);const a=doc.splitTextToSize(clean(C.tm.advert),CW-7),d=doc.splitTextToSize(clean(C.tm.defesa),CW-7);doc.setFont('helvetica','bold');const p=doc.splitTextToSize(clean(prazoDef()),CW-7);
@@ -1148,6 +1285,7 @@ async function out(kinds,kind){
  if(!window.jspdf)return toast('Gerador de PDF ainda carregando. Tente de novo em instantes.');
  if(kinds.some(k=>!D[k]))return;
  const S=D.sig;if(!S.sigN&&!S.recusa&&!await ask('Sem ciência','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?','Gerar'))return;
+ if(kinds.includes('med')&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}
  if(kinds.includes('med')&&geoOk(D.med.geo)&&!D.med.mapImg){toast('Preparando o croqui…');D.med.mapImg=await mapSnap(D.med.geo);save()}
  let docs;try{docs=kinds.map(k=>({k,doc:buildPDF([k])}))}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
  kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
