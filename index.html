@@ -192,6 +192,21 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .mk p{margin:0 0 2px 1em;text-align:left;font-size:12.5px}.paper .mk small{font-size:10.5px;color:#444}
 .paper .croqui{text-align:center}.paper .croqui img{width:88%;border:1px solid #888}.paper .croqui small{display:block;font-size:10.5px;text-align:left;margin-top:4px}
 .paper .croqui .empty{font:12px Arial,sans-serif}
+.paper.med{font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.45}
+.paper .tband{background:#1F3864;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px}
+.paper .tband b{font-size:13px;line-height:1.25}.paper .tband .nb{text-align:right}.paper .tband .nb small{display:block;font-size:8px;opacity:.8}.paper .tband .nb strong{font-size:16px;white-space:nowrap}
+.paper .tsub{display:flex;justify-content:space-between;align-items:center;color:#666;font-size:10px;margin:4px 0 8px}
+.paper .tgrid{display:grid;border-left:1px solid #c8c8c8;border-top:1px solid #c8c8c8;margin-bottom:6px}.paper .tgrid>div{border-right:1px solid #c8c8c8;border-bottom:1px solid #c8c8c8;padding:3px 6px;font-size:11.5px;overflow-wrap:anywhere}
+.paper .tgrid small{display:block;font-size:8px;color:#777;text-transform:uppercase;letter-spacing:.03em}
+.paper .tsec{display:flex;align-items:center;gap:7px;color:#1F3864;font-weight:700;font-size:11.5px;text-transform:uppercase;margin:16px 0 7px}.paper .tsec i{font-style:normal;background:#1F3864;color:#fff;width:19px;height:19px;display:grid;place-items:center;font-size:10px;flex:none}.paper .tsec:after{content:"";flex:1;border-top:1px solid #1F3864}
+.paper .tinf{background:#F3F6FA;border-left:4px solid #1F3864;padding:6px 9px;margin:6px 0;font-size:11px}.paper .tinf b{color:#1F3864}.paper .tinf i{display:block;color:#555;font-size:10px;margin-top:2px}
+.paper .tchk{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:6px 0 8px}.paper .tchk div{padding:5px 7px;font-size:11px}.paper .tchk .on{background:#E5ECF7;font-weight:700}.paper .tchk small{display:block;font-weight:400;color:#777;font-size:9px}
+.paper .tlbl{font-size:8.5px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.paper .tadv{background:#FFF7E8;border-left:4px solid #B07610;padding:6px 9px;font-size:11px}.paper .tadv b{color:#B07610;font-size:10px}
+.paper.med .croqui img{width:100%;border:1px solid #999}.paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
+.paper.med .fs,.paper.med .dt2,.paper.med .ci,.paper.med .fn{font-family:Arial,Helvetica,sans-serif}
+@media(max-width:600px){.paper .tchk{grid-template-columns:1fr}.paper .tband b{font-size:11.5px}}
+
 </style>
 <main id="main">
 
@@ -968,23 +983,28 @@ function docNot(){const n=D.not,qi=qrImg();
  <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box">${rh(C.t.cumprimento)}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
  ${C.obsDocOn?`<p class="nd">${esc(C.t.obsDoc)}</p>`:''}
  ${sigHTML('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
-function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;const sec=t=>`<h4 class="sec">${++sn}. ${esc(t)}</h4>`;
- const fl=(l,v)=>`<p class="fl"><b>${esc(l)}:</b> ${v?esc(v):'—'}</p>`;
+function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
+ const sec=t=>`<div class="tsec"><i>${++sn}</i>${esc(t)}</div>`;
+ const cell=(l,v,span)=>`<div style="grid-column:span ${span||1}"><small>${esc(l)}</small>${v?esc(v):'—'}</div>`;
+ const grid=(cols,cells)=>`<div class="tgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells.join('')}</div>`;
  const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
- return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
- <div class="tt2">TERMO DE MEDIDA ADMINISTRATIVA DE CARÁTER CAUTELAR<br>Nº ${esc(numOf(m,'med'))}</div>${m.modo!=='manual'?`<div style="display:flex;justify-content:center">${markHTML('Emitido em campo')}</div>`:''}
- <div class="lb" style="margin-top:10px">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}${D.denuncia?`<p><b>Denúncia nº:</b> ${esc(D.denuncia)}${D.relatorio?` (Relatório de Fiscalização nº ${esc(D.relatorio)})`:''}</p>`:''}${D.auto?`<p><b>Auto de Infração nº:</b> ${esc(D.auto)}</p>`:''}</div>
- ${sec('Identificação do autuado')}${fl(pj?'Razão social':'Nome',(D.nome||'').toUpperCase())}${fl(pj?'CNPJ':'CPF',D.doc+(D.rg&&!pj?' · RG '+D.rg:''))}${fl('Endereço para notificações',D.endNot||D.endFisc)}${D.fone||D.email?fl('Contato',[D.fone,D.email].filter(Boolean).join(' · ')):''}
- ${sec('Dados da infração')}${fl('Constatação',`${br(parseD(D.data))} às ${D.hora}`)}${fl('Local',D.endFisc)}${D.ref?fl('Ponto de referência',D.ref):''}${fl('Coordenadas (SIRGAS 2000)',coordMed())}${areaTxt()?fl('Área',areaTxt()):''}
- ${infs.length?`<p class="fl"><b>Dispositivos infringidos:</b></p>${infs.map(f=>`<p class="inf2"><b>${esc(f.ref)} do ${esc(f.norma)}:</b> ${esc(f.texto)}<br><i>Penalidade prevista: ${esc(f.multa)}</i></p>`).join('')}`:''}
- ${sec('Medida administrativa de caráter cautelar aplicada')}<p class="in1">${rh(C.tm.intro)}</p>
- <div class="mk">${MEDS.map(x=>`<p>${m.medidas.includes(x.id)?'☒ <b>':'☐ '}${esc(x.nome.toUpperCase())}${m.medidas.includes(x.id)?'</b>':''} <small>(art. 101, ${x.inc})</small></p>`).join('')}${m.outra?`<p>☒ <b>${esc(m.outra.toUpperCase())}</b></p>`:''}</div>
- ${m.descricao?`<p><b>Descrição da medida:</b> ${rh(m.descricao)}</p>`:''}${m.motivos?`<p><b>Motivos:</b> ${rh(m.motivos)}</p>`:''}${m.medidas.includes('embargo')?`<p class="in1">${rh(C.tm.embargo)}</p>`:''}
- ${geoOk(g)?`${sec(g.modo==='area'?'Croqui da área':'Localização')}<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}<small>${esc(geoInfo(g))}${g.modo==='area'?'<br>Vértices (SIRGAS 2000): '+esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; ')):''}</small></div>`:''}
- ${sec('Advertências')}<p class="in1">${rh(C.tm.advert)}</p>
+ const items=[...MEDS.map(x=>({on:m.medidas.includes(x.id),t:x.nome,i:'Art. 101, '+x.inc})),...(m.outra?[{on:true,t:m.outra,i:'Outra medida'}]:[])];
+ return `${headHTML()}<p class="dt" style="margin-bottom:6px">${esc(dataExt())}</p>
+ <div class="tband"><b>TERMO DE MEDIDA ADMINISTRATIVA<br>DE CARÁTER CAUTELAR</b><div class="nb"><small>NÚMERO</small><strong>${esc(numOf(m,'med'))}</strong></div></div>
+ <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML('Emitido em campo'):''}</div>
+ ${grid(4,[cell('Processo adm.',D.processo),cell('Denúncia',D.denuncia),cell('Relatório',D.relatorio),cell('Auto de infração',D.auto)])}
+ ${sec('Identificação do autuado')}${grid(4,[cell(pj?'Razão social':'Nome',(D.nome||'').toUpperCase(),3),cell(pj?'CNPJ':'CPF',D.doc),cell('Endereço para notificações',D.endNot||D.endFisc,pj?4:3),...(pj?[]:[cell('RG',D.rg)]),cell('Telefone',D.fone,2),cell('E-mail',D.email,2)])}
+ ${sec('Dados da infração')}${grid(4,[cell('Data da constatação',br(parseD(D.data))),cell('Hora',D.hora),cell('Coordenadas (SIRGAS 2000)',coordMed(),2),cell('Local',D.endFisc,4),...(D.ref?[cell('Ponto de referência',D.ref,4)]:[]),...(areaTxt()?[cell('Área',areaTxt(),4)]:[])])}
+ ${infs.map(f=>`<div class="tinf"><b>${esc(f.ref)} – ${esc(f.norma)}</b><div>${esc(f.texto)}</div><i>Penalidade prevista: ${esc(f.multa)}</i></div>`).join('')}
+ ${sec('Medida aplicada')}<p>${rh(C.tm.intro)}</p>
+ <div class="tchk">${items.map(o=>`<div class="${o.on?'on':''}">${o.on?'☒':'☐'} ${esc(o.t)}<small>${esc(o.i)}</small></div>`).join('')}</div>
+ ${m.descricao?`<div class="tlbl">Descrição da medida</div><p>${rh(m.descricao)}</p>`:''}${m.motivos?`<div class="tlbl">Motivos</div><p>${rh(m.motivos)}</p>`:''}${m.medidas.includes('embargo')?`<div class="tlbl">Alcance do embargo</div><p>${rh(C.tm.embargo)}</p>`:''}
+ ${geoOk(g)?`${sec(g.modo==='area'?'Croqui da área':'Localização')}<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>
+  ${g.modo==='area'?grid(3,[cell('Área',fmtArea(areaM2(g.pts))),cell('Perímetro',fmtN(perim(g.pts))+' m'),cell('Vértices',String(g.pts.length))])+`<small class="vx">Vértices (SIRGAS 2000): ${esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '))}</small>`:grid(1,[cell('Ponto (SIRGAS 2000)',dmsPair(g.pts[0]))])}`:''}
+ ${sec('Advertências')}<div class="tadv"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
  ${sigHTML('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-async function rDoc(){$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+async function rDoc(){$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1006,7 +1026,7 @@ function buildPDF(kinds){
  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=22,CW=W-2*M,BOT=H-24,IND=12.5;
  const hi=headImg(),qi=qrImg(),T0=hi?37:36;let y=T0;const ranges=[];
  const FS=(b,i)=>b&&i?'bolditalic':b?'bold':i?'italic':'normal';
- const font=(sz,b,i)=>{doc.setFont('times',FS(b,i));doc.setFontSize(sz)};
+ let FAM='times';const font=(sz,b,i)=>{doc.setFont(FAM,FS(b,i));doc.setFontSize(sz)};
  const lhOf=sz=>sz*0.3528*1.42;
  const need=h=>{if(y+h>BOT){doc.addPage();y=T0;return true}return false};
  const units=p=>{const out=[];let cur=[],b=false;p.split('**').forEach((seg,k)=>{if(k>0)b=!b;seg.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){if(cur.length){out.push(cur);cur=[]}return}cur.push({t:w,b})})});if(cur.length)out.push(cur);return out};
@@ -1053,26 +1073,41 @@ function buildPDF(kinds){
    y=y0+(h-nl*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
   if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
   sigBlock('NOTIFICADO')};
- const renderMed=()=>{const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
-  const sec=t=>{need(14);y+=2.5;font(10.5,true);doc.setTextColor(20,40,32);doc.text(clean(`${++sn}. ${t}`.toUpperCase()),M,y+4);doc.setTextColor(0);doc.setDrawColor(150);doc.setLineWidth(.25);doc.line(M,y+5.6,W-M,y+5.6);doc.setDrawColor(0);y+=8.5};
-  const fl=(l,v)=>draw(`**${l}:** ${v||'—'}`,{al:'left',gap:.5,sz:11});
-  draw(dataExt(),{al:'right',gap:5});
-  draw('**TERMO DE MEDIDA ADMINISTRATIVA DE CARÁTER CAUTELAR**',{al:'center',sz:13,gap:.4});
-  draw(`**Nº ${numOf(m,'med')}**`,{al:'center',sz:12,gap:1});if(m.modo!=='manual')mark('Emitido em campo',W/2);y+=2;
-  if(D.processo)fl('Processo Administrativo Nº',D.processo);if(D.denuncia)fl('Denúncia nº',D.denuncia+(D.relatorio?` (Relatório de Fiscalização nº ${D.relatorio})`:''));if(D.auto)fl('Auto de Infração nº',D.auto);
-  sec('Identificação do autuado');fl(pj?'Razão social':'Nome',(D.nome||'').toUpperCase());fl(pj?'CNPJ':'CPF',D.doc+(D.rg&&!pj?' · RG '+D.rg:''));fl('Endereço para notificações',D.endNot||D.endFisc);if(D.fone||D.email)fl('Contato',[D.fone,D.email].filter(Boolean).join(' · '));
-  sec('Dados da infração');fl('Constatação',`${br(parseD(D.data))} às ${D.hora}`);fl('Local',D.endFisc);if(D.ref)fl('Ponto de referência',D.ref);fl('Coordenadas (SIRGAS 2000)',coordMed());if(areaTxt())fl('Área',areaTxt());
-  const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
-  if(infs.length){y+=1;draw('**Dispositivos infringidos:**',{al:'left',gap:.6,sz:11});infs.forEach(f=>{draw(`**${f.ref} do ${f.norma}:** ${f.texto}`,{x:M+4,w:CW-4,sz:10.5,gap:.3});draw(`Penalidade prevista: ${f.multa}`,{x:M+4,w:CW-4,sz:10,it:true,al:'left',gap:1.6})})}
-  sec('Medida administrativa de caráter cautelar aplicada');draw(C.tm.intro,{first:IND,sz:11.5});
-  [...MEDS.map(x=>({on:m.medidas.includes(x.id),t:`${x.nome.toUpperCase()} (art. 101, ${x.inc})`})),...(m.outra?[{on:true,t:m.outra.toUpperCase()}]:[])].forEach(o=>{need(5.4);cbx(M+4,y+3.6,o.on);font(10.5,o.on);const ls=doc.splitTextToSize(clean(o.t),CW-12);doc.text(ls,M+9,y+3.6);y+=ls.length*4.6+.8});y+=2;
-  if(m.descricao)draw(`**Descrição da medida:** ${m.descricao}`,{sz:11.5});
-  if(m.motivos)draw(`**Motivos:** ${m.motivos}`,{sz:11.5});
-  if(m.medidas.includes('embargo'))draw(C.tm.embargo,{first:IND,sz:11.5});
-  if(geoOk(g)){sec(g.modo==='area'?'Croqui da área':'Localização');if(m.mapImg){const iw=CW*.86,ih=iw*620/1000;need(ih+4);try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}doc.setDrawColor(120);doc.setLineWidth(.2);doc.rect(M+(CW-iw)/2,y,iw,ih);y+=ih+2.5}
-   draw(geoInfo(g)+(g.modo==='area'?'\nVértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '):''),{sz:9,al:'left',gap:2})}
-  sec('Advertências');draw(C.tm.advert,{first:IND,sz:11});
-  sigBlock('AUTUADO')};
+ const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[31,56,100];let sn=0;
+  const sec=t=>{need(16);y+=3;sn++;doc.setFillColor(...NV);doc.rect(M,y,6,6,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(String(sn),M+3,y+4.4,{align:'center'});
+   doc.setTextColor(...NV);doc.setFontSize(10);const tt=clean(t.toUpperCase());doc.text(tt,M+8.5,y+4.5);doc.setDrawColor(...NV);doc.setLineWidth(.3);doc.line(M+8.5+doc.getTextWidth(tt)+3,y+3,W-M,y+3);doc.setTextColor(0);doc.setDrawColor(0);y+=9};
+  const grid=rows=>{rows.forEach(r=>{let tw=r.reduce((a,c)=>a+(c.s||1),0);const cells=r.map(c=>({...c,w:(c.s||1)/tw*CW}));doc.setFont('helvetica',' normal'.trim());doc.setFontSize(10);
+   cells.forEach(c=>{doc.setFont('helvetica',c.b?'bold':'normal');c.ls=doc.splitTextToSize(clean(c.v||'—'),c.w-4)});const h=Math.max(...cells.map(c=>c.ls.length*4.3+7));need(h);let x=M;
+   cells.forEach(c=>{doc.setDrawColor(195);doc.setLineWidth(.25);doc.rect(x,y,c.w,h);doc.setFont('helvetica','normal');doc.setFontSize(6.6);doc.setTextColor(115);doc.text(clean(c.l.toUpperCase()),x+2,y+3.4);doc.setTextColor(0);
+    doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(10);doc.text(c.ls,x+2,y+7.6,{lineHeightFactor:1.22});x+=c.w});y+=h});doc.setDrawColor(0);y+=2};
+  const lbl=(l,t)=>{need(12);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...NV);doc.text(clean(l.toUpperCase()),M,y+3);doc.setTextColor(0);y+=4.4;draw(t,{sz:10,gap:2.6})};
+  const boxed=(fill,bar,head,body,sub)=>{doc.setFont('helvetica','normal');doc.setFontSize(9.8);const ls=doc.splitTextToSize(clean(body),CW-8);doc.setFontSize(8.8);const ps=sub?doc.splitTextToSize(clean(sub),CW-8):[];
+   const h=6.5+ls.length*4.15+ps.length*3.8+3;need(h+2);doc.setFillColor(...fill);doc.rect(M,y,CW,h,'F');doc.setFillColor(...bar);doc.rect(M,y,1.3,h,'F');
+   doc.setFont('helvetica','bold');doc.setFontSize(9.2);doc.setTextColor(...bar);doc.text(clean(head),M+4,y+4.8);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(9.8);doc.text(ls,M+4,y+9.6,{lineHeightFactor:1.2});
+   if(ps.length){doc.setFont('helvetica','italic');doc.setFontSize(8.8);doc.setTextColor(70);doc.text(ps,M+4,y+9.6+ls.length*4.15+.4,{lineHeightFactor:1.2});doc.setTextColor(0)}y+=h+2.5};
+  draw(dataExt(),{al:'right',gap:3,sz:10});
+  need(24);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,17,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11.5);
+   doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA'),M+4,y0+7.2);doc.text(clean('DE CARÁTER CAUTELAR'),M+4,y0+12.6);
+   doc.setFont('helvetica','normal');doc.setFontSize(6.8);doc.text(clean('NÚMERO'),W-M-4,y0+5.6,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(clean(numOf(m,'med')),W-M-4,y0+12.4,{align:'right'});doc.setTextColor(0);y=y0+18.5}
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);doc.text(clean('Art. 101 do Decreto Federal nº 6.514/2008'),M,y+3);doc.setTextColor(0);
+  if(m.modo!=='manual'){const yy=y;y=y+.4;mark('Emitido em campo',W-M-15);y=yy}y+=6;
+  grid([[{l:'Processo adm.',v:D.processo},{l:'Denúncia',v:D.denuncia},{l:'Relatório',v:D.relatorio},{l:'Auto de infração',v:D.auto}]]);
+  sec('Identificação do autuado');
+  grid([[{l:pj?'Razão social':'Nome',v:(D.nome||'').toUpperCase(),s:3,b:true},{l:pj?'CNPJ':'CPF',v:D.doc}],[{l:'Endereço para notificações',v:D.endNot||D.endFisc,s:pj?4:3},...(pj?[]:[{l:'RG',v:D.rg}])],[{l:'Telefone',v:D.fone,s:2},{l:'E-mail',v:D.email,s:2}]]);
+  sec('Dados da infração');
+  grid([[{l:'Data da constatação',v:br(parseD(D.data))},{l:'Hora',v:D.hora},{l:'Coordenadas (SIRGAS 2000)',v:coordMed(),s:2}],[{l:'Local',v:D.endFisc}],...(D.ref?[[{l:'Ponto de referência',v:D.ref}]]:[]),...(areaTxt()?[[{l:'Área',v:areaTxt()}]]:[])]);
+  m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).forEach(f=>boxed([243,246,250],NV,`${f.ref} – ${f.norma}`,f.texto,'Penalidade prevista: '+f.multa));
+  sec('Medida aplicada');draw(C.tm.intro,{sz:10,gap:2.5});
+  {const items=[...MEDS.map(x=>({on:m.medidas.includes(x.id),t:x.nome,i:'Art. 101, '+x.inc})),...(m.outra?[{on:true,t:m.outra,i:'Outra medida'}]:[])],cw=CW/2;
+   for(let i=0;i<items.length;i+=2){const row=items.slice(i,i+2);row.forEach(o=>{doc.setFont('helvetica',o.on?'bold':'normal');doc.setFontSize(9.3);o.ls=doc.splitTextToSize(clean(o.t),cw-12)});const h=Math.max(...row.map(o=>o.ls.length*3.9+6.6));need(h);
+    row.forEach((o,j)=>{const x=M+j*cw;if(o.on){doc.setFillColor(229,236,247);doc.rect(x,y,cw-1.5,h-1,'F')}cbx(x+2.4,y+4.6,o.on);doc.setFont('helvetica',o.on?'bold':'normal');doc.setFontSize(9.3);doc.text(o.ls,x+7.5,y+4.3,{lineHeightFactor:1.2});
+     doc.setFont('helvetica','normal');doc.setFontSize(6.8);doc.setTextColor(115);doc.text(clean(o.i),x+7.5,y+h-2.4);doc.setTextColor(0)});y+=h}y+=2.5}
+  if(m.descricao)lbl('Descrição da medida',m.descricao);if(m.motivos)lbl('Motivos',m.motivos);if(m.medidas.includes('embargo'))lbl('Alcance do embargo',C.tm.embargo);
+  if(geoOk(g)){sec(g.modo==='area'?'Croqui da área':'Localização');if(m.mapImg){const iw=CW,ih=iw*620/1000;need(ih+3);try{doc.addImage(m.mapImg,'JPEG',M,y,iw,ih)}catch(e){}doc.setDrawColor(150);doc.setLineWidth(.25);doc.rect(M,y,iw,ih);doc.setDrawColor(0);y+=ih+1.5}
+   if(g.modo==='area'){grid([[{l:'Área',v:fmtArea(areaM2(g.pts))},{l:'Perímetro',v:fmtN(perim(g.pts))+' m'},{l:'Vértices',v:String(g.pts.length)}]]);draw('Vértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '),{sz:8,al:'left',gap:2})}
+   else grid([[{l:'Ponto (SIRGAS 2000)',v:dmsPair(g.pts[0])}]])}
+  sec('Advertências');boxed([255,247,232],[176,118,16],'ATENÇÃO',C.tm.advert);
+  sigBlock('AUTUADO');FAM='times'};
  kinds.forEach((k,i)=>{if(i){doc.addPage();y=T0}const start=doc.getNumberOfPages();if(k==='not')renderNot();else renderMed();ranges.push({k,start,end:doc.getNumberOfPages()})});
  ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
   for(let p=r.start;p<=r.end;p++){doc.setPage(p);
