@@ -487,7 +487,7 @@ const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
   saudacao:'Prezado(a) Senhor(a):',
   intro:NEW_INTRO,
   comp:NEW_COMP,
-  local:'Rua Carlos Annibal Kessler, nº 152, Moradas do Sobrado, P. 92 da RS 030, Gravataí/RS, CEP 94.180-590',
+  local:'Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052',
   fechamento:'O descumprimento desta notificação acarretará em auto de infração conforme os artigos 80 e 81 do Decreto Federal 6514, de 22 de julho de 2008.',
   cumprimento:'O cumprimento da notificação poderá ser realizado no seguinte endereço eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Fiscalização Ambiental → Consultar Notificação → Login/Cadastro, presencial digitalizado ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br',
   obsDoc:'Todo e qualquer documento juntado deverá estar digitalizado e deverá constar:\n- Documento de identificação em que conste o nº do CPF;\n- Procuração simples se representado por terceiros, com respectivo documento de identificação de ambas as partes em que conste nº do CPF.',
@@ -499,6 +499,7 @@ if(C.ano!==new Date().getFullYear()){C.ano=new Date().getFullYear();C.proxNum=1}
 if(!C.v||C.v<2){C.v=2;if(C.t.intro.includes('{sede}'))C.t.intro=NEW_INTRO;if(/^Deverá comparecer/.test(C.t.comp))C.t.comp=NEW_COMP;C.cabImg??='padrao';C.qrImg??='padrao';C.obsDocOn??=true;
  if(C.t.orgao==='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal – SEMA')C.t.orgao='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal-SEMA';if(C.cidade==='Gravataí/RS')C.cidade='Gravataí';put('ns.cfg',C)}
 if(!C.guias){C.guias=GUIAS0.map(x=>({...x}));put('ns.cfg',C)}
+if(/Kessler/.test(C.t.local||'')){C.t.local='Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052';put('ns.cfg',C)}
 const headImg=()=>C.cabImg==='padrao'?BANNER:(C.cabImg||'');const qrImg=()=>C.qrImg==='padrao'?QR0:(C.qrImg||'');
 let L=get('ns.list',[]);
 const blank=()=>({id:'n'+Date.now().toString(36),numAuto:0,numMan:'',modo:'auto',ano:C.ano,denuncia:'',relatorio:'',processo:'',vinculo:'',cienTipo:'proprio',cienCargo:'',recContato:'',guias:null,data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,
