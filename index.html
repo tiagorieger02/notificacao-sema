@@ -405,6 +405,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <label class="f"><span>Próximo nº da sequência do app</span><input class="in" data-c="proxNum" inputmode="numeric"></label>
    <label class="f"><span>Prefixo dos termos de campo</span><input class="in" data-c="prefMed" placeholder="MC"></label>
    <label class="f"><span>Próximo nº de termo</span><input class="in" data-c="proxMed" inputmode="numeric"></label>
+   <label class="f"><span>Próximo nº de notificação (plantão, -P)</span><input class="in" data-c="proxNumP" inputmode="numeric"></label>
+   <label class="f"><span>Próximo nº de termo (plantão, -P)</span><input class="in" data-c="proxMedP" inputmode="numeric"></label>
    <p class="hint full" style="margin:0">As sequências reiniciam em 1 a cada ano. Números digitados à mão não mudam as sequências.</p>
    <div class="f full"><span>Cabeçalho em imagem (opcional; o padrão é o cabeçalho novo)</span>
     <img id="banPrev" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
@@ -742,7 +744,12 @@ const sha256=str=>{const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c2
   let [a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
   h=h.map((v,i)=>(v+[a,bb,c,d,e,f,g,hh][i])|0)}return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')};
 const PIN0='1b28a97d44f84f5bf88479cece6a62e35b3d1063392d13bd7d318f7b801db9c0';
-const pinOk=v=>sha256('ns:'+String(v).trim().toLowerCase())===(C.pinHash||PIN0);
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const PINP='51f767868698b28c2eb43d48072515f13009f77d15a04d86fa5697fe94774c60';
+const pinOk=v=>{const h=sha256('ns:'+String(v).trim().toLowerCase());if(h===(C.pinHash||PIN0)){lsSet('ns.perfil','fiscal');return true}if(h===(C.pinHashP||PINP)){lsSet('ns.perfil','plantao');return true}return false};
+const PL=()=>{try{return localStorage.getItem('ns.perfil')==='plantao'}catch(e){return false}};
+const plOf=t=>t&&t.modo!=='manual'&&(t.numAuto?!!t.pl:PL());
+const markTxt=(t,k)=>plOf(t)?(k==='med'?'– Termo em campo':'– Notificação em campo'):(k==='med'?'Emitido em campo':'Notificação de campo');
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
 $('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
@@ -751,6 +758,7 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden
 /* ---------- Configuração ---------- */
 C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
+C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
 put('ns.cfg',C);
 
 /* ---------- Dados: denúncias ---------- */
@@ -771,8 +779,8 @@ const fiscal=()=>C.fiscais.find(f=>f.id===(D&&D.fiscalId))||C.fiscais[0]||{nome:
 
 /* ---------- Números ---------- */
 const numOf=(t,k)=>{if(!t)return '';if(t.modo==='manual'){const v=(t.numMan||'').trim();return v?(v.includes('/')?v:`${v}/${t.ano}`):`___/${t.ano}`}
- const pre=k==='med'?(C.prefMed||'MC'):(C.prefixo||'NC'),nx=k==='med'?C.proxMed:C.proxNum;return `${pre} ${String(t.numAuto||nx).padStart(3,'0')}/${t.ano}`};
-const finalize=(t,k)=>{if(t.modo!=='manual'&&!t.numAuto){if(k==='med')t.numAuto=C.proxMed++;else t.numAuto=C.proxNum++;saveCfg()}t.status='finalizada'};
+ const p=plOf(t),pre=k==='med'?(C.prefMed||'MC'):(C.prefixo||'NC'),nx=k==='med'?(p?C.proxMedP:C.proxMed):(p?C.proxNumP:C.proxNum);return p?`${pre} ${String(t.numAuto||nx).padStart(2,'0')}-P/${t.ano}`:`${pre} ${String(t.numAuto||nx).padStart(3,'0')}/${t.ano}`};
+const finalize=(t,k)=>{if(t.modo!=='manual'&&!t.numAuto){const p=PL();t.pl=p;if(k==='med')t.numAuto=p?C.proxMedP++:C.proxMed++;else t.numAuto=p?C.proxNumP++:C.proxNum++;saveCfg()}t.status='finalizada'};
 const saveCfg=()=>put('ns.cfg',C);
 
 /* ---------- Textos da notificação ---------- */
@@ -910,7 +918,7 @@ C.layVis??={lim:true,hid:true,mas:true,app:true};
 const EDIT={not:['#sItens','#sTexto','#sSig','#sDoc'],med:['#sMedidas','#sArea','#sSig','#sDoc']};
 const STEPN={not:['Itens','Texto','Assinaturas','Documento'],med:['Medidas','Área','Assinaturas','Documento']};
 const ed=()=>view==='not'||view==='med';
-const subTxt=()=>view==='home'?`SEMA · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
+const subTxt=()=>view==='home'?`SEMA${PL()?' · Plantão':''} · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
 function show(){
  $$('.view').forEach(v=>v.hidden=true);
  if(ed())$(EDIT[view][step]).hidden=false;else $({home:'#vHome',den:'#vDen',cfg:'#vCfg'}[view]).hidden=false;
@@ -1165,7 +1173,7 @@ $('#padOk').onclick=()=>{if(empty)return toast('Assine no espaço em branco.');c
 /* ---------- Prévia em HTML ---------- */
 const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
 const headHTML=()=>{const hi=headImg(),lg=logoImg();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd2">${lg?`<img src="${lg}" alt="">`:''}<div class="l"><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><em>${esc(C.cabDiv||'')}</em></div><div class="r">${esc(C.cab3).replace('Avenida','Av.').replace(/\s+[–-]\s+(?=CEP)/,'<br>')}<br>${esc(C.cab4).replace(/\s+[·|]\s+/g,'<br>')}</div></div>`};
-const markHTML=t=>`<p class="nc"><span class="nci">!</span>${t}</p>`;
+const markHTML=t=>t[0]==='–'?`<p class="nc">${t}</p>`:`<p class="nc"><span class="nci">!</span>${t}</p>`;
 function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
  return `<div class="fs"><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
@@ -1177,7 +1185,7 @@ const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');retur
 function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
  return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
- <div class="lb">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificação Nº:</b> ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML('Notificação de campo'):''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
+ <div class="lb">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificação Nº:</b> ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
  <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
@@ -1193,7 +1201,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];const ar=appRow();
  return `${headHTML()}<p class="dt" style="margin-bottom:6px">${esc(dataExt())}</p>
  <div class="tband"><b>TERMO DE MEDIDA ADMINISTRATIVA<br>DE CARÁTER CAUTELAR</b><div class="nb"><small>NÚMERO</small><strong>${esc(numOf(m,'med'))}</strong></div></div>
- <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML('Emitido em campo'):''}</div>
+ <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML(markTxt(m,'med')):''}</div>
  ${grid(4,[cell('Data',br(parseD(D.data))),cell('Hora',D.hora),cell('Denúncia nº',D.denuncia),cell('Processo adm. nº',D.processo)])}
  ${sec('Identificação do autuado')}${grid(4,[cell(pj?'Razão social':'Nome',(D.nome||'').toUpperCase(),3),cell(pj?'CNPJ':'CPF',D.doc),cell('Endereço para notificações',D.endNot||D.endFisc,pj?4:3),...(pj?[]:[cell('RG',D.rg)]),...(D.fone||D.email?[cell('Telefone',D.fone,2),cell('E-mail',D.email,2)]:[])])}
  ${sec('Local da medida')}${grid(4,[cell('Endereço da ocorrência',D.endFisc,4),...(D.ref?[cell('Ponto de referência',D.ref,4)]:[]),cell('Coordenadas (SIRGAS 2000)',coordMed(),geoOk(g)&&g.modo==='area'?2:4),...(geoOk(g)&&g.modo==='area'?[cell('Área / perímetro',`${fmtArea(areaM2(g.pts))} · ${fmtN(perim(g.pts))} m`,2)]:[]),...(ar?[cell(`APP (faixa de ${m.app.m} m)`,ar[1],2),cell('Área embargada em APP',ar[2],2)]:[])])}
@@ -1243,7 +1251,7 @@ function buildPDF(kinds){
    y+=l})});y+=gap};
  const fit=(s,cx,bottom,mw,mh)=>{if(!s)return;const r=Math.min(mw/s.w,mh/s.h),w=s.w*r,h=s.h*r;try{doc.addImage(s.src,'PNG',cx-w/2,bottom-h,w,h)}catch(e){}};
  const cbx=(x,yy,on)=>{doc.setLineWidth(.2);doc.setDrawColor(0);doc.rect(x,yy-2.6,2.9,2.9);if(on){doc.line(x,yy-2.6,x+2.9,yy+.3);doc.line(x+2.9,yy-2.6,x,yy+.3)}};
- const mark=(t,cx)=>{const tw=(doc.setFont('helvetica','normal'),doc.setFontSize(7.5),doc.getTextWidth(clean(t))),x0=cx===undefined?M:cx-(tw+3.8)/2;doc.setDrawColor(90);doc.setLineWidth(.2);doc.circle(x0+1.5,y+1.6,1.4,'S');doc.setTextColor(80);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text('!',x0+1.5,y+2.45,{align:'center'});
+ const mark=(t,cx)=>{const ic=t[0]!=='–',tw=(doc.setFont('helvetica','normal'),doc.setFontSize(7.5),doc.getTextWidth(clean(t))),x0=cx===undefined?(ic?M:M-3.8):cx-(tw+3.8)/2;doc.setTextColor(80);if(ic){doc.setDrawColor(90);doc.setLineWidth(.2);doc.circle(x0+1.5,y+1.6,1.4,'S');doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text('!',x0+1.5,y+2.45,{align:'center'})}
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text(clean(t),x0+3.8,y+2.6);doc.setTextColor(0);doc.setDrawColor(0);y+=4.6};
  const sigBlock=quem=>{const S=D.sig,f=fiscal();need(80);y+=5;
   fit(S.sigF,W/2,y+17,60,17);doc.setLineWidth(.3);doc.setDrawColor(0);doc.line(W/2-38,y+18,W/2+38,y+18);
@@ -1271,7 +1279,7 @@ function buildPDF(kinds){
   draw(dataExt(),{al:'right',gap:7});
   const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
   if(D.processo)draw(`**Processo Administrativo Nº:** ${D.processo}`,{al:'left',gap:0});
-  draw(`**Notificação Nº:** ${numOf(n,'not')}`,{al:'left',gap:0});if(n.modo!=='manual')mark('Notificação de campo');
+  draw(`**Notificação Nº:** ${numOf(n,'not')}`,{al:'left',gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));
   draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
   draw(C.t.saudacao,{al:'left',gap:2});draw(introTxt(n),{first:IND});
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
@@ -1283,23 +1291,23 @@ function buildPDF(kinds){
   if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
   sigBlock('NOTIFICADO')};
  const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[58,63,68];let sn=0;
-  const sec=t=>{need(16);y+=3;sn++;doc.setFillColor(...NV);doc.rect(M,y,6,6,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(String(sn),M+3,y+4.4,{align:'center'});
-   doc.setTextColor(...NV);doc.setFontSize(10);const tt=clean(t.toUpperCase());doc.text(tt,M+8.5,y+4.5);doc.setDrawColor(160);doc.setLineWidth(.3);doc.line(M+8.5+doc.getTextWidth(tt)+3,y+3,W-M,y+3);doc.setTextColor(0);doc.setDrawColor(0);y+=9};
+  const sec=t=>{need(14);y+=2;sn++;doc.setFillColor(...NV);doc.rect(M,y,5,5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(String(sn),M+2.5,y+3.7,{align:'center'});
+   doc.setTextColor(...NV);doc.setFontSize(9);const tt=clean(t.toUpperCase());doc.text(tt,M+7,y+3.8);doc.setDrawColor(160);doc.setLineWidth(.3);doc.line(M+7+doc.getTextWidth(tt)+3,y+2.5,W-M,y+2.5);doc.setTextColor(0);doc.setDrawColor(0);y+=7};
   const grid=rows=>{rows.forEach(r=>{r=r.filter(c=>c);let tw=r.reduce((a,c)=>a+(c.s||1),0);const cells=r.map(c=>({...c,w:(c.s||1)/tw*CW}));
-   cells.forEach(c=>{doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(10);c.ls=doc.splitTextToSize(clean(c.v||'—'),c.w-4)});const h=Math.max(...cells.map(c=>c.ls.length*4.3+7));need(h);let x=M;
-   cells.forEach(c=>{doc.setDrawColor(195);doc.setLineWidth(.25);doc.rect(x,y,c.w,h);doc.setFont('helvetica','normal');doc.setFontSize(6.6);doc.setTextColor(115);doc.text(clean(c.l.toUpperCase()),x+2,y+3.4);doc.setTextColor(0);
-    doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(10);doc.text(c.ls,x+2,y+7.6,{lineHeightFactor:1.22});x+=c.w});y+=h});doc.setDrawColor(0);y+=2};
-  const lbl=(l,t)=>{need(12);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...NV);doc.text(clean(l.toUpperCase()),M,y+3);doc.setTextColor(0);y+=4.4;draw(t,{sz:10,gap:2.6})};
+   cells.forEach(c=>{doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(9);c.ls=doc.splitTextToSize(clean(c.v||'—'),c.w-4)});const h=Math.max(...cells.map(c=>c.ls.length*3.9+5.6));need(h);let x=M;
+   cells.forEach(c=>{doc.setDrawColor(195);doc.setLineWidth(.25);doc.rect(x,y,c.w,h);doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(115);doc.text(clean(c.l.toUpperCase()),x+1.8,y+2.7);doc.setTextColor(0);
+    doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(9);doc.text(c.ls,x+1.8,y+6.2,{lineHeightFactor:1.22});x+=c.w});y+=h});doc.setDrawColor(0);y+=1.5};
+  const lbl=(l,t)=>{need(10);doc.setFont('helvetica','bold');doc.setFontSize(6.6);doc.setTextColor(...NV);doc.text(clean(l.toUpperCase()),M,y+2.6);doc.setTextColor(0);y+=3.6;draw(t,{sz:9.2,gap:1.8})};
   const boxed=(fill,bar,head,body,sub,subB)=>{doc.setFont('helvetica','normal');doc.setFontSize(9.8);const ls=doc.splitTextToSize(clean(body),CW-8);doc.setFont('helvetica',subB?'bold':'italic');doc.setFontSize(9.2);const ps=sub?doc.splitTextToSize(clean(sub),CW-8):[];
    const h=6.5+ls.length*4.15+ps.length*4+3;need(h+2);doc.setFillColor(...fill);doc.rect(M,y,CW,h,'F');doc.setFillColor(...bar);doc.rect(M,y,1.3,h,'F');
    doc.setFont('helvetica','bold');doc.setFontSize(9.2);doc.setTextColor(...bar);doc.text(clean(head),M+4,y+4.8);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(9.8);doc.text(ls,M+4,y+9.6,{lineHeightFactor:1.2});
    if(ps.length){doc.setFont('helvetica',subB?'bold':'italic');doc.setFontSize(9.2);doc.setTextColor(subB?0:70);doc.text(ps,M+4,y+9.8+ls.length*4.15,{lineHeightFactor:1.2});doc.setTextColor(0)}y+=h+2.5};
-  draw(dataExt(),{al:'right',gap:3,sz:10});
-  need(24);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,17,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11.5);
-   doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA'),M+4,y0+7.2);doc.text(clean('DE CARÁTER CAUTELAR'),M+4,y0+12.6);
-   doc.setFont('helvetica','normal');doc.setFontSize(6.8);doc.text(clean('NÚMERO'),W-M-4,y0+5.6,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(clean(numOf(m,'med')),W-M-4,y0+12.4,{align:'right'});doc.setTextColor(0);y=y0+18.5}
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);doc.text(clean('Art. 101 do Decreto Federal nº 6.514/2008'),M,y+3);doc.setTextColor(0);
-  if(m.modo!=='manual'){const yy=y;y=y+.4;mark('Emitido em campo',W-M-15);y=yy}y+=6;
+  draw(dataExt(),{al:'right',gap:1.5,sz:9.5});
+  need(18);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,12,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+   doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA'),M+3.5,y0+5.2);doc.text(clean('DE CARÁTER CAUTELAR'),M+3.5,y0+9.6);
+   doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.text(clean('NÚMERO'),W-M-3.5,y0+4.2,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(clean(numOf(m,'med')),W-M-3.5,y0+9.4,{align:'right'});doc.setTextColor(0);y=y0+13.2}
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100);doc.text(clean('Art. 101 do Decreto Federal nº 6.514/2008'),M,y+3);doc.setTextColor(0);
+  if(m.modo!=='manual'){const yy=y;y=y+.4;mark(markTxt(m,'med'),W-M-15);y=yy}y+=5;
   grid([[{l:'Data',v:br(parseD(D.data))},{l:'Hora',v:D.hora},{l:'Denúncia nº',v:D.denuncia},{l:'Processo adm. nº',v:D.processo}]]);
   sec('Identificação do autuado');
   grid([[{l:pj?'Razão social':'Nome',v:(D.nome||'').toUpperCase(),s:3,b:true},{l:pj?'CNPJ':'CPF',v:D.doc}],[{l:'Endereço para notificações',v:D.endNot||D.endFisc,s:pj?4:3},pj?null:{l:'RG',v:D.rg}],(D.fone||D.email)?[{l:'Telefone',v:D.fone,s:2},{l:'E-mail',v:D.email,s:2}]:[]].filter(r=>r.length));
@@ -1307,12 +1315,12 @@ function buildPDF(kinds){
   {const ar=appRow();grid([[{l:'Endereço da ocorrência',v:D.endFisc}],...(D.ref?[[{l:'Ponto de referência',v:D.ref}]]:[]),[{l:'Coordenadas (SIRGAS 2000)',v:coordMed(),s:2},geoOk(g)&&g.modo==='area'?{l:'Área / perímetro',v:`${fmtArea(areaM2(g.pts))} · ${fmtN(perim(g.pts))} m`,s:2}:null],...(ar?[[{l:`APP (faixa de ${m.app.m} m)`,v:ar[1]},{l:'Área embargada em APP',v:ar[2]}]]:[])])}
   sec('Medida aplicada');
   {const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
-   doc.setFont('helvetica','bold');doc.setFontSize(10);const ls=sel.length?sel.flatMap(t=>doc.splitTextToSize(clean(t),CW-8)):['Nenhuma medida marcada.'];const h=4+ls.length*4.4+2.4;need(h);
-   doc.setFillColor(241,241,239);doc.rect(M,y,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y,1.3,h,'F');doc.setTextColor(0);doc.text(ls,M+4,y+5.6,{lineHeightFactor:1.25});y+=h+3}
+   doc.setFont('helvetica','bold');doc.setFontSize(9.2);const ls=sel.length?sel.flatMap(t=>doc.splitTextToSize(clean(t),CW-8)):['Nenhuma medida marcada.'];const h=3+ls.length*4+2;need(h);
+   doc.setFillColor(241,241,239);doc.rect(M,y,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y,1.3,h,'F');doc.setTextColor(0);doc.text(ls,M+4,y+4.8,{lineHeightFactor:1.25});y+=h+2.5}
   if(m.descricao)lbl('Objeto da medida',m.descricao);
   {const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);if(infs.length)lbl('Dispositivo(s) infringido(s)',infs.map(f=>`${f.ref} do ${f.norma}`).join('; '))}
   if(m.motivos&&m.motivos.trim())lbl('Motivos',m.motivos);
-  if(geoOk(g)){const iw=CW*.84,ih=iw*1000/1600;if(m.mapImg)need(ih+18);sec('Croqui de localização');if(m.mapImg){try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}y+=ih+1.5}
+  if(geoOk(g)){let iw=CW*.84;if(m.mapImg){const fr=BOT-y-13;if(iw*.625>fr&&fr>=CW*.6*.625)iw=fr/.625;}const ih=iw*1000/1600;if(m.mapImg)need(ih+11);sec('Croqui de localização');if(m.mapImg){try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}y+=ih+1.5}
    if(g.modo==='area')draw('Vértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '),{sz:7.6,al:'left',gap:1.5})}
   sec('Defesa e advertências');boxed([243,243,241],NV,'INSTRUÇÕES PARA DEFESA',C.tm.defesa,prazoDef(),true);boxed([243,243,241],[110,110,110],'ATENÇÃO',C.tm.advert);
   sigSide('AUTUADO');FAM='times'};
@@ -1355,7 +1363,7 @@ async function out(kinds,kind){
  else toast((files.length>1?'PDFs salvos em Downloads: ':'PDF salvo em Downloads: ')+nm)}
 /* ---------- Configurações ---------- */
 function rCfg(){
- $$('#vCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=['proxNum','proxMed'].includes(el.dataset.c)?(parseInt(el.value)||1):el.value;saveCfg()}});
+ $$('#vCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=['proxNum','proxMed','proxNumP','proxMedP'].includes(el.dataset.c)?(parseInt(el.value)||1):el.value;saveCfg()}});
  $$('#vCfg [data-tm]').forEach(el=>{el.value=C.tm[el.dataset.tm]??'';el.oninput=()=>{C.tm[el.dataset.tm]=el.value;saveCfg()}});
  $$('#vCfg [data-t]').forEach(el=>{el.value=C.t[el.dataset.t]??'';el.oninput=()=>{C.t[el.dataset.t]=el.value;saveCfg()}});
  $('#logoPrev').src=logoImg();$('#logoPrev').hidden=!logoImg();$('#banPrev').src=headImg();$('#banPrev').hidden=!headImg();$('#qrPrev').src=qrImg();$('#qrPrev').hidden=!qrImg();$('#obsDocOn').checked=!!C.obsDocOn;
@@ -1392,7 +1400,7 @@ $('#obsDocOn').onchange=e=>{C.obsDocOn=e.target.checked;saveCfg()};
 $('#logoDel').onclick=()=>{C.logo='none';saveCfg();rCfg()};
 $('#bExp').onclick=()=>{try{dl(new Blob([JSON.stringify({cfg:C,den:DB},null,1)],{type:'application/json'}),`backup_fiscalizacao_${today()}.json`)}catch(e){toast('Download bloqueado neste navegador.')}};
 $('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.cfg)C=d.cfg;if(Array.isArray(d.den)){const ids=new Set(DB.map(x=>x.id));DB=[...DB,...d.den.filter(x=>!ids.has(x.id))]}saveCfg();put('ns.den',DB);rCfg();toast('Backup importado.')}).catch(()=>toast('Arquivo inválido.'))};
-$('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçalho, textos, fiscais e catálogos ao padrão. As denúncias e o código de acesso continuam.')){const p=C.proxNum,pm=C.proxMed,ph=C.pinHash,am=C.anoMed;C=CFG0();Object.assign(C,{proxNum:p,proxMed:pm,pinHash:ph,anoMed:am,prefMed:'MC',tm:TM0()});saveCfg();rCfg()}};
+$('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçalho, textos, fiscais e catálogos ao padrão. As denúncias e o código de acesso continuam.')){const p=C.proxNum,pm=C.proxMed,ph=C.pinHash,am=C.anoMed,pP=C.proxNumP,mP=C.proxMedP,aP=C.anoP;C=CFG0();Object.assign(C,{proxNum:p,proxMed:pm,pinHash:ph,anoMed:am,proxNumP:pP,proxMedP:mP,anoP:aP,prefMed:'MC',tm:TM0()});saveCfg();rCfg()}};
 
 $('#bPinSave').onclick=()=>{const a=$('#pinNew').value.trim(),b=$('#pinNew2').value.trim();if(a.length<4)return toast('Use pelo menos 4 caracteres.');if(a!==b)return toast('Os dois códigos não conferem.');C.pinHash=sha256('ns:'+a.toLowerCase());saveCfg();$('#pinNew').value=$('#pinNew2').value='';toast('Código trocado.')};
 $('#bLock').onclick=lock;
