@@ -326,8 +326,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   <button class="btn sm" id="bAddInf">Escolher artigo</button>
  </div>
  <div class="card">
-  <label class="f"><span>Objeto da medida (obra ou atividade)</span><textarea class="in" data-t="descricao" style="min-height:110px" placeholder="Ex.: Fica embargada a terraplenagem na área do croqui, até decisão da autoridade competente."></textarea></label>
-  <div class="row2" style="margin-top:8px"><button class="btn sm" id="bSugDesc">Sugerir pelo que foi marcado</button></div>
+  <label class="f"><span>Objeto da medida (obra ou atividade)</span><textarea class="in" data-t="descricao" style="min-height:110px" placeholder="Descreva a obra ou atividade atingida"></textarea></label>
   <label class="f" style="margin-top:16px"><span>Motivos (opcional)</span><textarea class="in" data-t="motivos" style="min-height:90px" placeholder="Fatos que levaram à medida"></textarea></label>
  </div>
 </section>
@@ -1085,7 +1084,7 @@ $('#bAddInf').onclick=()=>{$('#infQ').value='';infRender();$('#mInf').hidden=fal
 $('#infQ').oninput=infRender;
 $('#bInfOk').onclick=()=>{const on=$$('#infList input').filter(i=>i.checked).map(i=>i.value),off=$$('#infList input').filter(i=>!i.checked).map(i=>i.value);
  T.infr=[...T.infr.filter(x=>!off.includes(x)),...on.filter(x=>!T.infr.includes(x))];$('#mInf').hidden=true;save();rMedidas()};
-$('#bSugDesc').onclick=async()=>{const m=T;if(!m.medidas.length)return toast('Marque pelo menos uma medida.');
+if(0)$('#bSugDesc').onclick=async()=>{const m=T;if(!m.medidas.length)return toast('Marque pelo menos uma medida.');
  if(m.descricao.trim()&&!await ask('Sugerir texto','Substituir a descrição atual pela sugestão?','Substituir'))return;
  const a=areaTxt();m.descricao=m.medidas.map(id=>MEDS.find(x=>x.id===id).sug.replace('{area}',a?`, com área aproximada de ${a}`:'')).join('\n');$('#sMedidas [data-t=descricao]').value=m.descricao;save()};
 
@@ -1215,7 +1214,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  const grid=(cols,cells)=>`<div class="tgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells.join('')}</div>`;
  const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
  const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];const ar=appRow();
- return `${headHTML()}<p class="dt" style="margin-bottom:6px">${esc(dataExt())}</p>
+ return `${headHTML()}
  <div class="tband"><b>TERMO DE MEDIDA ADMINISTRATIVA<br>DE CARÁTER CAUTELAR</b><div class="nb"><small>NÚMERO</small><strong>${esc(numOf(m,'med'))}</strong></div></div>
  <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML(markTxt(m,'med')):''}</div>
  ${grid(4,[cell('Data',br(parseD(D.data))),cell('Hora',D.hora),cell('Denúncia nº',D.denuncia),cell('Processo adm. nº',D.processo)])}
@@ -1319,7 +1318,7 @@ function buildPDF(kinds){
    const h=6.5+ls.length*4.15+ps.length*4+3;need(h+2);doc.setFillColor(...fill);doc.rect(M,y,CW,h,'F');doc.setFillColor(...bar);doc.rect(M,y,1.3,h,'F');
    doc.setFont('helvetica','bold');doc.setFontSize(9.2);doc.setTextColor(...bar);doc.text(clean(head),M+4,y+4.8);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(9.8);doc.text(ls,M+4,y+9.6,{lineHeightFactor:1.2});
    if(ps.length){doc.setFont('helvetica',subB?'bold':'italic');doc.setFontSize(9.2);doc.setTextColor(subB?0:70);doc.text(ps,M+4,y+9.8+ls.length*4.15,{lineHeightFactor:1.2});doc.setTextColor(0)}y+=h+2.5};
-  draw(dataExt(),{al:'right',gap:1.5,sz:9.5});
+  y+=1;
   need(18);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,12,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
    doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA'),M+3.5,y0+5.2);doc.text(clean('DE CARÁTER CAUTELAR'),M+3.5,y0+9.6);
    doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.text(clean('NÚMERO'),W-M-3.5,y0+4.2,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(clean(numOf(m,'med')),W-M-3.5,y0+9.4,{align:'right'});doc.setTextColor(0);y=y0+13.2}
