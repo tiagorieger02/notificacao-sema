@@ -215,7 +215,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .tchk{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:6px 0 8px}.paper .tchk div{padding:5px 7px;font-size:11px}.paper .tchk .on{background:#E5ECF7;font-weight:700}.paper .tchk small{display:block;font-weight:400;color:#777;font-size:9px}
 .paper .tlbl{font-size:8.5px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
 .paper .tadv{background:#FFF7E8;border-left:4px solid #B07610;padding:6px 9px;font-size:11px}.paper .tadv b{color:#B07610;font-size:10px}
-.paper.med .croqui img{width:100%;border:1px solid #999;margin-top:6px}.paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
+.paper.med .croqui img{width:100%;margin-top:2px}
+.paper.med .ir{display:flex;gap:10px;border-bottom:1px solid #111;padding:4px 2px 5px}
+.paper.med .ir>div{min-width:0}.paper.med .ir b{display:block;font-size:9.5px}.paper.med .ir span{display:block;font-size:12px;overflow-wrap:anywhere}
+.paper.med .it{border-top:1px solid #111;margin-top:6px;padding:6px 2px}.paper.med .it strong{font-size:17px;line-height:1.2}.paper.med .it .num{font-size:15px;font-weight:700}
+.paper.med .croqui{border-bottom:1px solid #111;padding:6px 0}
+.paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
 .paper.med .fs,.paper.med .dt2,.paper.med .ci,.paper.med .fn{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.paper .tchk{grid-template-columns:1fr}.paper .tband b{font-size:11.5px}}
 
@@ -697,7 +702,7 @@ const TM0=()=>({
  intro:'Para prevenir a ocorrência de novas infrações, resguardar a recuperação ambiental e garantir o resultado prático do processo administrativo (art. 101, § 1º, do Decreto Federal nº 6.514/2008), fica aplicada a seguinte medida administrativa de caráter cautelar:',
  embargo:'O embargo restringe-se aos locais onde efetivamente se caracterizou a infração ambiental, não alcançando as demais atividades realizadas em áreas não embargadas da propriedade ou posse (arts. 15-A e 101, § 4º), e tem por objetivo impedir a continuidade do dano ambiental, propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada (art. 108). O responsável deverá cessar imediatamente qualquer intervenção na área embargada até deliberação da autoridade ambiental competente.',
  advert:'O descumprimento total ou parcial desta medida sujeita o infrator à multa de R$ 10.000,00 a R$ 10.000.000,00 (art. 79 do Decreto Federal nº 6.514/2008), sem prejuízo das sanções do art. 18. A cessação do embargo ou da suspensão depende de decisão da autoridade ambiental, após a regularização da obra ou atividade (art. 15-B).',
- defesa:'Defesa ou impugnação pelo e-mail sema.protocolo@gravatai.rs.gov.br, informando o número deste termo e do processo, em até 20 (vinte) dias da ciência do Auto de Infração (art. 113 do Decreto Federal nº 6.514/2008).',
+ defesa:'A defesa ou impugnação deve ser enviada para o e-mail sema.protocolo@gravatai.rs.gov.br, informando o número deste termo e do processo administrativo, o nome e o CPF/CNPJ do autuado, com cópia do documento de identificação e, se houver representante, procuração simples. Prazo: 20 (vinte) dias contados da ciência do Auto de Infração (art. 113 do Decreto Federal nº 6.514/2008).',
  motivos:'Em vistoria realizada em {data}, constatou-se [descrever os fatos], caracterizando a infração indicada acima.',
  rodape:'TERMO DE MEDIDA CAUTELAR Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'});
 let C=get('ns.cfg',null)||CFG0();
@@ -726,7 +731,7 @@ $('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet(
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>10*60*1000)lock()});
 
 /* ---------- Configuração ---------- */
-C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^A defesa ou impugnação contra o Auto/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
+C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
 put('ns.cfg',C);
 
@@ -1147,23 +1152,23 @@ function docNot(){const n=D.not,qi=qrImg();
  ${C.obsDocOn?`<p class="nd">${esc(C.t.obsDoc)}</p>`:''}
  ${sigHTML('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
 function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;
- const cell=(l,v,span)=>`<div style="grid-column:span ${span||1}"><small>${esc(l)}</small>${v?esc(v):'—'}</div>`;
- const grid=(cols,cells)=>`<div class="tgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells.join('')}</div>`;
- const refs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).map(f=>`${f.ref} do ${f.norma}`).join('; ');
- const items=[...MEDS.map(x=>({on:m.medidas.includes(x.id),t:x.nome,i:x.inc})),...(m.outra?[{on:true,t:m.outra,i:''}]:[])];
+ const row=(...cs)=>`<div class="ir">${cs.map(([l,v,f])=>`<div style="flex:${f||1}"><b>${esc(l)}</b><span>${v?rh(v):'—'}</span></div>`).join('')}</div>`;
+ const refs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).map(f=>`${f.ref} do ${f.norma}`);
+ const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
+ const ar=appRow();
  return `${headHTML()}
- <div class="tband"><b>TERMO DE MEDIDA ADMINISTRATIVA CAUTELAR</b><div class="nb"><small>NÚMERO</small><strong>${esc(numOf(m,'med'))}</strong></div></div>
- <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML('Emitido em campo'):''}</div>
- ${grid(4,[cell('Data',br(parseD(D.data))),cell('Hora',D.hora),cell('Denúncia',D.denuncia),cell('Processo adm.',D.processo),
-  cell(pj?'Autuado (razão social)':'Autuado',(D.nome||'').toUpperCase(),3),cell(pj?'CNPJ':'CPF',D.doc),
-  cell('Endereço do autuado',D.endNot||D.endFisc,2),cell('Coordenadas (SIRGAS 2000)',coordMed(),2)])}
- <div class="tmed"><small>Medida(s) aplicada(s) – art. 101 do Decreto Federal nº 6.514/2008</small>${items.filter(o=>o.on).map(o=>`<b>${esc(o.t.toUpperCase())}${o.i?` (inciso ${o.i})`:''}</b>`).join('')||'<span>Nenhuma medida marcada.</span>'}</div>
- ${grid(1,[cell('Artigo(s) infringido(s)',refs),cell('Objeto da medida (obra ou atividade)',m.descricao),...(m.motivos&&m.motivos.trim()?[cell('Motivos',m.motivos)]:[]),cell('Local da medida',[D.endFisc,D.ref].filter(Boolean).join(' – '))])}
- ${geoOk(g)?`${g.modo==='area'?grid(3,[cell('Polígono – área',fmtArea(areaM2(g.pts))),cell('Perímetro',fmtN(perim(g.pts))+' m'),cell('Vértices',String(g.pts.length))]):grid(1,[cell('Ponto (SIRGAS 2000)',dmsPair(g.pts[0]))])}
-  ${appRow()?grid(3,[cell(appRow()[0],appRow()[1]),cell('Área embargada em APP',appRow()[2]),cell('',' ')]):''}
-  <div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>
-  ${g.modo==='area'?`<small class="vx">Coordenadas dos vértices (SIRGAS 2000): ${esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '))}</small>`:''}`:''}
- <div class="tadv"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div><div style="margin-top:4px">${rh(C.tm.defesa)} <b>${esc(prazoDef())}</b></div></div>
+ <div class="ir it"><div style="flex:3"><strong>TERMO DE MEDIDA<br>ADMINISTRATIVA CAUTELAR</strong></div><div style="flex:1;border-left:1px solid #111;padding-left:8px"><b>Número</b><span class="num">${esc(numOf(m,'med'))}</span>${m.modo!=='manual'?markHTML('Emitido em campo'):''}</div></div>
+ ${row(['Data',br(parseD(D.data))],['Hora',D.hora],['Denúncia nº',D.denuncia],['Processo adm. nº',D.processo])}
+ ${row(['Coordenadas geográficas (SIRGAS 2000)',coordMed()])}
+ ${row([pj?'Autuado (razão social)':'Autuado',(D.nome||'').toUpperCase(),3],[pj?'CNPJ':'CPF',D.doc])}
+ ${row(['Endereço',D.endNot||D.endFisc])}
+ ${row(['Medida(s) administrativa(s) cautelar(es) aplicada(s) – art. 101 do Decreto Federal nº 6.514/2008',sel.length?'**'+sel.join('\n')+'**':''])}
+ ${row(['Artigo(s) infringido(s) e obra(s) ou atividade(s) objeto da medida',[refs.join('\n'),m.descricao].filter(Boolean).join('\n')])}
+ ${m.motivos&&m.motivos.trim()?row(['Motivos',m.motivos]):''}
+ ${row(['Local da medida',[D.endFisc,D.ref].filter(Boolean).join(' – ')])}
+ ${geoOk(g)?row([g.modo==='area'?'Polígono':'Ponto',g.modo==='area'?`Área: ${fmtArea(areaM2(g.pts))} · Perímetro: ${fmtN(perim(g.pts))} m${ar?`\nAPP (faixa de ${D.med.app.m} m): ${ar[1]} · Área embargada em APP: ${ar[2]}`:''}\nCoordenadas: ${g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; ')}`:dmsPair(g.pts[0])])+`<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>`:''}
+ <div class="ir"><div><b>Instruções para defesa</b><span>${rh(C.tm.defesa)}<br><strong>${esc(prazoDef())}</strong></span></div></div>
+ <div class="ir"><div><b>Atenção</b><span>${rh(C.tm.advert)}</span></div></div>
  ${sigHTML('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
 async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
@@ -1235,37 +1240,33 @@ function buildPDF(kinds){
    y=y0+(h-nl*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
   if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
   sigBlock('NOTIFICADO')};
- const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[31,56,100];
-  const grid=rows=>{rows.forEach(r=>{let tw=r.reduce((a,c)=>a+(c.s||1),0);const cells=r.map(c=>({...c,w:(c.s||1)/tw*CW}));
-   cells.forEach(c=>{doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(9.8);c.ls=doc.splitTextToSize(clean(c.v||'—'),c.w-4)});const h=Math.max(...cells.map(c=>c.ls.length*4.15+6.6));need(h);let x=M;
-   cells.forEach(c=>{doc.setDrawColor(190);doc.setLineWidth(.25);doc.rect(x,y,c.w,h);doc.setFont('helvetica','normal');doc.setFontSize(6.4);doc.setTextColor(115);doc.text(clean(c.l.toUpperCase()),x+2,y+3.2);doc.setTextColor(0);
-    doc.setFont('helvetica',c.b?'bold':'normal');doc.setFontSize(9.8);doc.text(c.ls,x+2,y+7.2,{lineHeightFactor:1.2});x+=c.w});y+=h});doc.setDrawColor(0)};
-  // faixa do título
-  need(16);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,12,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);
-   doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA CAUTELAR'),M+3.5,y0+7.6);doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.text(clean('NÚMERO'),W-M-3.5,y0+4.4,{align:'right'});
-   doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(clean(numOf(m,'med')),W-M-3.5,y0+9.6,{align:'right'});doc.setTextColor(0);y=y0+13.5}
-  doc.setFont('helvetica','normal');doc.setFontSize(7.6);doc.setTextColor(100);doc.text(clean('Art. 101 do Decreto Federal nº 6.514/2008'),M,y+2.6);doc.setTextColor(0);
-  if(m.modo!=='manual'){const yy=y;y+=.2;mark('Emitido em campo',W-M-15);y=yy}y+=5;
-  grid([[{l:'Data',v:br(parseD(D.data))},{l:'Hora',v:D.hora},{l:'Denúncia',v:D.denuncia},{l:'Processo adm.',v:D.processo}],
-   [{l:pj?'Autuado (razão social)':'Autuado',v:(D.nome||'').toUpperCase(),s:3,b:true},{l:pj?'CNPJ':'CPF',v:D.doc}],
-   [{l:'Endereço do autuado',v:D.endNot||D.endFisc,s:2},{l:'Coordenadas (SIRGAS 2000)',v:coordMed(),s:2}]]);
-  // medidas marcadas
-  {const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (inciso ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
-   doc.setFont('helvetica','bold');doc.setFontSize(9.6);const ls=sel.length?sel.flatMap(t=>doc.splitTextToSize(clean(t),CW-8)):['Nenhuma medida marcada.'];const h=6+ls.length*4.1+1.6;need(h);
-   doc.setFillColor(238,243,250);doc.rect(M,y,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y,1.3,h,'F');doc.setDrawColor(190);doc.setLineWidth(.25);doc.rect(M,y,CW,h);doc.setDrawColor(0);
-   doc.setFont('helvetica','bold');doc.setFontSize(6.6);doc.setTextColor(...NV);doc.text(clean('MEDIDA(S) APLICADA(S) – ART. 101 DO DECRETO FEDERAL Nº 6.514/2008'),M+3.6,y+3.6);doc.setTextColor(0);
-   doc.setFontSize(9.6);doc.text(ls,M+3.6,y+8.2,{lineHeightFactor:1.2});y+=h}
-  const refs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).map(f=>`${f.ref} do ${f.norma}`).join('; ');
-  grid([[{l:'Artigo(s) infringido(s)',v:refs}],[{l:'Objeto da medida (obra ou atividade)',v:m.descricao}],...(m.motivos&&m.motivos.trim()?[[{l:'Motivos',v:m.motivos}]]:[]),[{l:'Local da medida',v:[D.endFisc,D.ref].filter(Boolean).join(' – ')}]]);
-  if(geoOk(g)){grid(g.modo==='area'?[[{l:'Polígono – área',v:fmtArea(areaM2(g.pts))},{l:'Perímetro',v:fmtN(perim(g.pts))+' m'},{l:'Vértices',v:String(g.pts.length)}]]:[[{l:'Ponto (SIRGAS 2000)',v:dmsPair(g.pts[0])}]]);
-   {const ar=appRow();if(ar)grid([[{l:ar[0],v:ar[1]},{l:'Área embargada em APP',v:ar[2]}]])}
-   if(m.mapImg){const iw=CW,ih=iw*1000/1600;need(ih+3);y+=2;try{doc.addImage(m.mapImg,'JPEG',M,y,iw,ih)}catch(e){}y+=ih+1.5}
-   if(g.modo==='area')draw('Coordenadas dos vértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '),{sz:7.6,al:'left',gap:1.5})}
-  // atenção + defesa
-  {y+=2;doc.setFont('helvetica','normal');doc.setFontSize(8.8);const a=doc.splitTextToSize(clean(C.tm.advert),CW-7),d=doc.splitTextToSize(clean(C.tm.defesa),CW-7);doc.setFont('helvetica','bold');const p=doc.splitTextToSize(clean(prazoDef()),CW-7);
-   const lh=3.75,h=5.6+(a.length+d.length+p.length)*lh+2.6;need(h+2);doc.setFillColor(255,247,232);doc.rect(M,y,CW,h,'F');doc.setFillColor(176,118,16);doc.rect(M,y,1.2,h,'F');
-   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(176,118,16);doc.text('ATENÇÃO',M+3.6,y+4);doc.setTextColor(0);let yy=y+8;
-   doc.setFont('helvetica','normal');doc.setFontSize(8.8);doc.text(a,M+3.6,yy,{lineHeightFactor:1.2});yy+=a.length*lh+.8;doc.text(d,M+3.6,yy,{lineHeightFactor:1.2});yy+=d.length*lh;doc.setFont('helvetica','bold');doc.text(p,M+3.6,yy,{lineHeightFactor:1.2});y+=h+1}
+ const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo;
+  const hl=()=>{doc.setDrawColor(0);doc.setLineWidth(.35);doc.line(M,y,W-M,y)};
+  // linha de campos: rótulo em negrito em cima, valor embaixo, sem caixas
+  const row=cols=>{const tw=cols.reduce((a,c)=>a+(c.f||1),0);let x=M;const cs=cols.map(c=>{const w=(c.f||1)/tw*CW;const o={...c,x,w};x+=w;
+    const parts=String(c.v||'—').split('**');o.lines=[];doc.setFontSize(10.2);parts.forEach((pt,k)=>{doc.setFont('helvetica',k%2?'bold':'normal');pt.split('\n').forEach((ln,li)=>{if(!ln&&li)return;doc.splitTextToSize(clean(ln||''),w-3).forEach(t=>{if(t)o.lines.push({t,b:k%2===1})})})});if(!o.lines.length)o.lines.push({t:'—',b:false});return o});
+   const lh=4.25,h=Math.max(...cs.map(c=>c.lines.length))*lh+6.6;need(h+.5);
+   cs.forEach(c=>{doc.setFont('helvetica','bold');doc.setFontSize(7.6);doc.text(clean(c.l),c.x+1,y+3.6);doc.setFontSize(10.2);c.lines.forEach((ln,i)=>{doc.setFont('helvetica',ln.b?'bold':'normal');doc.text(ln.t,c.x+1,y+8.1+i*lh)})});
+   y+=h;hl()};
+  // título
+  need(24);hl();{const y0=y,nx=M+CW*.72;doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(clean('TERMO DE MEDIDA'),M+1,y0+8);doc.text(clean('ADMINISTRATIVA CAUTELAR'),M+1,y0+14.6);
+   doc.setLineWidth(.35);doc.line(nx,y0,nx,y0+19);doc.setFontSize(7.6);doc.text(clean('Número'),nx+2.5,y0+4.2);doc.setFontSize(13);doc.text(clean(numOf(m,'med')),nx+2.5,y0+10.6);
+   if(m.modo!=='manual'){const yy=y;y=y0+12.6;doc.setFont('helvetica','normal');mark('Emitido em campo',nx+2.5+16);y=yy}y=y0+19;hl()}
+  row([{l:'Data',v:br(parseD(D.data))},{l:'Hora',v:D.hora},{l:'Denúncia nº',v:D.denuncia},{l:'Processo adm. nº',v:D.processo}]);
+  row([{l:'Coordenadas geográficas (SIRGAS 2000)',v:coordMed()}]);
+  row([{l:pj?'Autuado (razão social)':'Autuado',v:(D.nome||'').toUpperCase(),f:3},{l:pj?'CNPJ':'CPF',v:D.doc}]);
+  row([{l:'Endereço',v:D.endNot||D.endFisc}]);
+  const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
+  row([{l:'Medida(s) administrativa(s) cautelar(es) aplicada(s) – art. 101 do Decreto Federal nº 6.514/2008',v:sel.length?'**'+sel.join('\n')+'**':''}]);
+  const refs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean).map(f=>`${f.ref} do ${f.norma}`);
+  row([{l:'Artigo(s) infringido(s) e obra(s) ou atividade(s) objeto da medida',v:[refs.join('\n'),m.descricao].filter(Boolean).join('\n')}]);
+  if(m.motivos&&m.motivos.trim())row([{l:'Motivos',v:m.motivos}]);
+  row([{l:'Local da medida',v:[D.endFisc,D.ref].filter(Boolean).join(' – ')}]);
+  if(geoOk(g)){const ar=appRow();
+   row([{l:g.modo==='area'?'Polígono':'Ponto',v:g.modo==='area'?`Área: ${fmtArea(areaM2(g.pts))} · Perímetro: ${fmtN(perim(g.pts))} m${ar?`\nAPP (faixa de ${m.app.m} m): ${ar[1]} · Área embargada em APP: ${ar[2]}`:''}\nCoordenadas: ${g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; ')}`:dmsPair(g.pts[0])}]);
+   if(m.mapImg){const iw=CW,ih=iw*1000/1600;need(ih+4);y+=2;try{doc.addImage(m.mapImg,'JPEG',M,y,iw,ih)}catch(e){}y+=ih+2;hl()}}
+  row([{l:'Instruções para defesa',v:`${C.tm.defesa}\n**${prazoDef()}**`}]);
+  row([{l:'Atenção',v:C.tm.advert}]);
   sigBlock('AUTUADO');FAM='times'};
  kinds.forEach((k,i)=>{if(i){doc.addPage();y=T0}const start=doc.getNumberOfPages();if(k==='not')renderNot();else renderMed();ranges.push({k,start,end:doc.getNumberOfPages()})});
  ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
