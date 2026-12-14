@@ -121,6 +121,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .pad .pf .btn{flex:1;background:#fff;color:#111412;border-color:#1CCB9B}.pad .pf .btn.p{background:#1CCB9B;color:#0B1712}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:24px;max-width:calc(100vw - 32px);font-size:15px;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.18)}
 .paperwrap{border-radius:4px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 28px -12px rgb(30 58 51/.25)}
+.pp{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 Nunito,sans-serif;padding:5px 10px 5px 7px;border-radius:999px;vertical-align:middle;margin-left:8px;letter-spacing:0}
+.pp svg{width:15px;height:15px}.pp.fi{background:#DDF7EF;color:#0B6B51}.pp.pl{background:#111;color:#fff}
+.who{min-height:30px;display:flex;justify-content:center;margin-bottom:6px}.who .pp{margin:0;font-size:14px;padding:7px 14px 7px 10px}.who .pp svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -128,7 +131,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 <header class="bar">
  <div class="row">
   <button class="ib" id="bBack" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <h1 id="ttl">Denúncias<small id="sub"></small></h1>
+  <h1 id="ttl">Denúncias<span id="pp"></span><small id="sub"></small></h1>
   <button class="ib" id="bNew" title="Nova denúncia" aria-label="Nova denúncia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="ib" id="bCfg" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
@@ -211,7 +214,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .tgrid{display:grid;border-left:1px solid #c8c8c8;border-top:1px solid #c8c8c8;margin-bottom:6px}.paper .tgrid>div{border-right:1px solid #c8c8c8;border-bottom:1px solid #c8c8c8;padding:3px 6px;font-size:11.5px;overflow-wrap:anywhere}
 .paper .tgrid small{display:block;font-size:8px;color:#777;text-transform:uppercase;letter-spacing:.03em}
 .paper .tsec{display:flex;align-items:center;gap:7px;color:#2D2D2D;font-weight:700;font-size:11.5px;text-transform:uppercase;margin:16px 0 7px}.paper .tsec i{font-style:normal;background:#2D2D2D;color:#fff;width:19px;height:19px;display:grid;place-items:center;font-size:10px;flex:none}.paper .tsec:after{content:"";flex:1;border-top:1px solid #2D2D2D}
-.paper .tinf{background:#F2F2F2;border-left:4px solid #2D2D2D;padding:6px 9px;margin:6px 0;font-size:11px}.paper .tinf.g{border-left-color:#8a8a8a}.paper .tmed2{background:#F0F0F0;border-left:4px solid #2D2D2D;padding:6px 9px;margin:4px 0 8px}.paper .tmed2 b{display:block;font-size:12px}.paper .tinf b{color:#2D2D2D}.paper .tinf i{display:block;color:#555;font-size:10px;margin-top:2px}
+.paper .tinf{background:#F2F2F2;border-left:4px solid #2D2D2D;padding:6px 9px;margin:6px 0;font-size:11px}.paper .tinf.g{border-left-color:#8a8a8a}.paper .sg2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px}.paper .sg2>div{text-align:center;font:11px/1.35 Arial,sans-serif}.paper .sg2 .im{height:44px;display:flex;align-items:flex-end;justify-content:center}.paper .sg2 .im img{max-height:42px;max-width:90%}.paper .sg2 .ln{border-top:1px solid #111;margin:0 8px 3px}.paper .sg2 small{display:block;color:#5a5a5a}.paper .sg2 p{text-align:left;margin:3px 8px 0;font-size:10.5px}.paper .sg2 p span{color:#5a5a5a}.paper .sg2 .ul{display:inline-block;width:6em;border-bottom:1px solid #999}.paper .ci2{background:#F2F2F2;padding:5px 8px;margin-top:8px;font:10.5px/1.5 Arial,sans-serif}.paper .tmed2{background:#F0F0F0;border-left:4px solid #2D2D2D;padding:6px 9px;margin:4px 0 8px}.paper .tmed2 b{display:block;font-size:12px}.paper .tinf b{color:#2D2D2D}.paper .tinf i{display:block;color:#555;font-size:10px;margin-top:2px}
 .paper .tchk{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:6px 0 8px}.paper .tchk div{padding:5px 7px;font-size:11px}.paper .tchk .on{background:#EFEFEF;font-weight:700}.paper .tchk small{display:block;font-weight:400;color:#777;font-size:9px}
 .paper .tlbl{font-size:8.5px;font-weight:700;color:#2D2D2D;text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
 .paper .tadv{background:#F2F2F2;border-left:4px solid #6E6E6E;padding:6px 9px;font-size:11px}.paper .tadv b{color:#6E6E6E;font-size:10px}
@@ -531,6 +534,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 </style>
 <div class="lock" id="lock" hidden><form class="bx" id="lockForm" autocomplete="off">
  <img class="lg" src="icon-192.png" alt="">
+ <div id="who" class="who"></div>
  <h2>Fiscalização SEMA</h2><p>Digite o código de acesso</p>
  <input class="in" id="pin" type="password" autocomplete="current-password" aria-label="Código de acesso">
  <button class="btn p" style="width:100%;margin-top:12px">Entrar</button>
@@ -654,7 +658,7 @@ const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
  cab3:'Avenida Itacolomi, 3600 – Parque Res. São Vicente – CEP 94155-052 – Gravataí/RS',
  cab4:'Fone (51) 3191-5161 / 3191-5163 · sema.fiscalizacao@gravatai.rs.gov.br',
  cidade:'Gravataí',prefixo:'NC',proxNum:1,ano:new Date().getFullYear(),logo:'',
- fiscais:[{id:'f1',nome:'Tiago Joel Rieger',cargo:'Fiscal Ambiental / Eng. Sanitarista e Ambiental',mat:'',sig:null},{id:'f2',nome:'Marcia Grala Leal',cargo:'Fiscal Ambiental',mat:'',sig:null},{id:'f3',nome:'Evandro Augusto Rufatto',cargo:'Fiscal Ambiental',mat:'',sig:null}],
+ fiscais:[{id:'f1',nome:'Tiago Joel Rieger',cargo:'Fiscal Ambiental',mat:'',sig:null},{id:'f2',nome:'Marcia Grala Leal',cargo:'Fiscal Ambiental',mat:'',sig:null},{id:'f3',nome:'Evandro Augusto Rufatto',cargo:'Fiscal Ambiental',mat:'',sig:null}],
  fiscalPadrao:'f1',
  t:{orgao:'Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal-SEMA',
   saudacao:'Prezado(a) Senhor(a):',
@@ -747,18 +751,23 @@ const PIN0='1b28a97d44f84f5bf88479cece6a62e35b3d1063392d13bd7d318f7b801db9c0';
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const PINP='51f767868698b28c2eb43d48072515f13009f77d15a04d86fa5697fe94774c60';
 const pinOk=v=>{const h=sha256('ns:'+String(v).trim().toLowerCase());if(h===(C.pinHash||PIN0)){lsSet('ns.perfil','fiscal');return true}if(h===(C.pinHashP||PINP)){lsSet('ns.perfil','plantao');return true}return false};
+const ICF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10v-6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>';
+const ICP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M16 3.5v3M14.5 5h3"/></svg>';
+const pill=p=>`<span class="pp ${p?'pl':'fi'}">${p?ICP:ICF}${p?'Plantão':'Fiscalização'}</span>`;
+const pinKind=v=>{const h=sha256('ns:'+String(v).trim().toLowerCase());return h===(C.pinHash||PIN0)?'f':h===(C.pinHashP||PINP)?'p':''};
 const PL=()=>{try{return localStorage.getItem('ns.perfil')==='plantao'}catch(e){return false}};
 const plOf=t=>t&&t.modo!=='manual'&&(t.numAuto?!!t.pl:PL());
 const markTxt=(t,k)=>plOf(t)?(k==='med'?'– Termo em campo':'– Notificação em campo'):(k==='med'?'Emitido em campo':'Notificação de campo');
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
-const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
-$('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
+const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
+$('#pin').oninput=()=>{const k=pinKind($('#pin').value);$('#who').innerHTML=k?pill(k==='p'):'';$('#pinMsg').textContent=''};
+$('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>10*60*1000)lock()});
 
 /* ---------- Configuração ---------- */
 C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
-C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
+C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
 put('ns.cfg',C);
 
 /* ---------- Dados: denúncias ---------- */
@@ -827,14 +836,15 @@ async function mapSnap(g,noTiles){if(!geoOk(g))return null;const c=await camadas
  const iX=(x,z)=>x/(256*2**z)*360-180,iY=(y,z)=>{const n=Math.PI-2*Math.PI*y/(256*2**z);return Math.atan(Math.sinh(n))/rad};
  // extensão: geometria + APP
  let ext=pts.map(p=>[p[1],p[0]]);if(app&&app.geom){const flat=a=>Array.isArray(a[0])?a.flatMap(flat):[a];ext=ext.concat(flat(app.geom.coordinates).filter((p,i)=>i%5===0))}
- let z=17;if(g.modo==='area'||(app&&app.geom)){for(z=19;z>3;z--){const xs=ext.map(p=>X(p[0],z)),ys=ext.map(p=>Y(p[1],z));if(Math.max(...xs)-Math.min(...xs)<MW*.6&&Math.max(...ys)-Math.min(...ys)<MH*.6)break}}
+ let z=17;if(g.view&&g.view.b){const [s0,w0,n0,e0]=g.view.b;ext=[[w0,s0],[e0,n0]];const dx=X(e0,0)-X(w0,0),dy=Y(s0,0)-Y(n0,0);if(dx>0&&dy>0)z=Math.min(19.6,Math.log2(MW/dx),Math.log2(MH/dy))}
+ else if(g.modo==='area'||(app&&app.geom)){for(z=19;z>3;z--){const xs=ext.map(p=>X(p[0],z)),ys=ext.map(p=>Y(p[1],z));if(Math.max(...xs)-Math.min(...xs)<MW*.6&&Math.max(...ys)-Math.min(...ys)<MH*.6)break}}
  const xs=ext.map(p=>X(p[0],z)),ys=ext.map(p=>Y(p[1],z)),ox=(Math.max(...xs)+Math.min(...xs))/2-MW/2,oy=(Math.max(...ys)+Math.min(...ys))/2-MH/2;
  const vb=[iX(ox,z),iY(oy+MH,z),iX(ox+MW,z),iY(oy,z)];
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
  // área do mapa (recortada)
  x.save();x.beginPath();x.rect(MX,MY,MW,MH);x.clip();x.fillStyle='#dfe5e2';x.fillRect(MX,MY,MW,MH);let ok=0;
- if(!noTiles){const tl=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+MW)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+MH)/256);ty++)tl.push([tx,ty]);
-  await Promise.all(tl.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,9000);im.onload=()=>{clearTimeout(t);x.drawImage(im,MX+tx*256-ox,MY+ty*256-oy);ok++;res()};im.onerror=()=>{clearTimeout(t);res()};im.src=ESRI.replace('{z}',z).replace('{y}',ty).replace('{x}',tx)})))}
+ if(!noTiles){const tz=Math.min(19,Math.ceil(z-1e-9)),ts=256*2**(z-tz),tl=[];for(let tx=Math.floor(ox/ts);tx<=Math.floor((ox+MW)/ts);tx++)for(let ty=Math.floor(oy/ts);ty<=Math.floor((oy+MH)/ts);ty++)tl.push([tx,ty]);
+  await Promise.all(tl.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,9000);im.onload=()=>{clearTimeout(t);x.drawImage(im,MX+tx*ts-ox,MY+ty*ts-oy,ts+.6,ts+.6);ok++;res()};im.onerror=()=>{clearTimeout(t);res()};im.src=ESRI.replace('{z}',tz).replace('{y}',ty).replace('{x}',tx)})))}
  const P=(lon,lat)=>[MX+X(lon,z)-ox,MY+Y(lat,z)-oy];
  const path=(ring,close)=>{ring.forEach((p,i)=>{const [a,b]=P(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)});if(close)x.closePath()};
  // camadas salvas
@@ -918,7 +928,8 @@ C.layVis??={lim:true,hid:true,mas:true,app:true};
 const EDIT={not:['#sItens','#sTexto','#sSig','#sDoc'],med:['#sMedidas','#sArea','#sSig','#sDoc']};
 const STEPN={not:['Itens','Texto','Assinaturas','Documento'],med:['Medidas','Área','Assinaturas','Documento']};
 const ed=()=>view==='not'||view==='med';
-const subTxt=()=>view==='home'?`SEMA${PL()?' · Plantão':''} · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
+const updPill=()=>{const e=document.getElementById('pp');if(e)e.innerHTML=view==='home'?pill(PL()):''};
+const subTxt=()=>view==='home'?`SEMA · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
 function show(){
  $$('.view').forEach(v=>v.hidden=true);
  if(ed())$(EDIT[view][step]).hidden=false;else $({home:'#vHome',den:'#vDen',cfg:'#vCfg'}[view]).hidden=false;
@@ -926,7 +937,7 @@ function show(){
  if(ed()){st.innerHTML=STEPN[view].map((n,i)=>`<button data-s="${i}" aria-current="${i===step}" class="${i<step?'done':''}"><b>${i+1}</b>${n}</button>`).join('')}
  $('#bBack').hidden=view==='home';$('#bNew').hidden=view!=='home';
  $('#ttl').firstChild.nodeValue=view==='home'?'Denúncias':view==='den'?(D.denuncia?'Denúncia '+D.denuncia:'Nova denúncia'):view==='cfg'?'Ajustes':STEPN[view][step];
- $('#sub').textContent=subTxt();
+ $('#sub').textContent=subTxt();updPill();
  renderFoot();
  if(view==='home')rHome();else if(view==='den')rDen();else if(view==='cfg')rCfg();else (view==='not'?[rItens,rTexto,rSig,rDoc]:[rMedidas,rArea,rSig,rDoc])[step]();
  scrollTo(0,0)}
@@ -1114,7 +1125,7 @@ function rArea(){const g=T.geo,Lf=window.L;
  $$('#segApp button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===(T.appModo||'view'));b.onclick=()=>{T.appModo=b.dataset.v;save();rArea()}});$('#appSelBox').hidden=(T.appModo||'view')!=='sel';
  $('#bSel').setAttribute('aria-pressed',selMode);$('#bSel').textContent=selMode?'Concluir seleção':'Selecionar trechos no mapa';
  if(!Lf){$('#map').innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border-radius:0">Mapa indisponível sem internet.<br>Use “Minha posição” para marcar pelo GPS.</div>';$('#mapInfo').textContent=geoInfo(g);return}
- if(!map){cvR=Lf.canvas({tolerance:12});map=Lf.map('map',{zoomControl:true,preferCanvas:true});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+ if(!map){cvR=Lf.canvas({tolerance:12});map=Lf.map('map',{zoomControl:true,preferCanvas:true});map.on('moveend',()=>{if(!T||!T.geo||view!=='med'||$('#map').offsetWidth<50)return;const b=map.getBounds();T.geo.view={b:[+b.getSouth().toFixed(6),+b.getWest().toFixed(6),+b.getNorth().toFixed(6),+b.getEast().toFixed(6)]};T.mapImg=null;save()});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);
   lyr=Lf.layerGroup().addTo(map);map.on('click',e=>{if(selMode)return;addPt([e.latlng.lat,e.latlng.lng])});addLayers()}
  setTimeout(()=>{map.invalidateSize();if(g.pts.length>1)map.fitBounds(Lf.latLngBounds(g.pts).pad(.35));else if(g.pts.length)map.setView(g.pts[0],18);else if(D.gps)map.setView(D.gps,18);else map.setView([-29.944,-50.9919],14);drawGeo();styleSel()},60)}
 $('#mUndo').onclick=()=>{T.geo.pts.pop();T.mapImg=null;save();drawGeo()};
@@ -1181,6 +1192,11 @@ function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(
  <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)} <b>Contato:</b> ${u(S.recusa?'':S.recContato,7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:''}</div>
  <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
+function sigHTML2(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
+ const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+ return `<div class="tsec"><i>6</i>Assinaturas</div><div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>Agente autuante</small></div>
+ <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>Autuado ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')} &nbsp;<span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
+ <p class="ci2"><b>Ciência por:</b> ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' &nbsp;')}</p>`}
 const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft"><b>${esc(r[0]||'')}</b><br>${esc(r.slice(1).join(' '))}</div>`};
 function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
@@ -1209,7 +1225,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  ${m.descricao?`<div class="tlbl">Objeto da medida</div><p>${rh(m.descricao)}</p>`:''}${infs.length?`<div class="tlbl">Dispositivo(s) infringido(s)</div><p>${esc(infs.map(f=>`${f.ref} do ${f.norma}`).join('; '))}</p>`:''}${m.motivos&&m.motivos.trim()?`<div class="tlbl">Motivos</div><p>${rh(m.motivos)}</p>`:''}
  ${geoOk(g)?`${sec('Croqui de localização')}<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>${g.modo==='area'?`<p class="vx">Vértices (SIRGAS 2000): ${esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '))}</p>`:''}`:''}
  ${sec('Defesa e advertências')}<div class="tinf"><b>INSTRUÇÕES PARA DEFESA</b><div>${rh(C.tm.defesa)}</div><strong style="display:block;margin-top:3px">${esc(prazoDef())}</strong></div><div class="tinf g"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
- ${sigHTML('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
+ ${sigHTML2('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
 async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
@@ -1265,16 +1281,17 @@ function buildPDF(kinds){
    const cx=M+CW*.75;fit(S.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
   {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
    CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
- const sigSide=quem=>{const S=D.sig,f=fiscal();need(46);y+=3;const y0=y,lw=CW*.42,bx=M+lw+6,bw=CW-lw-6,h=34;
-  fit(S.sigF,M+lw/2,y0+16,56,15);doc.setLineWidth(.3);doc.setDrawColor(0);doc.line(M+4,y0+17,M+lw-4,y0+17);
-  font(10.5,true);doc.text(clean(f.nome),M+lw/2,y0+21.5,{align:'center'});font(8.5);doc.splitTextToSize(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),lw-4).forEach((t,k)=>doc.text(t,M+lw/2,y0+25.4+k*3.5,{align:'center'}));
-  font(9);doc.setTextColor(80);doc.text(clean(dataCurta()),M+lw/2,y0+33,{align:'center'});doc.setTextColor(0);
-  const cd=parseD(S.cienData);doc.setLineWidth(.35);doc.rect(bx,y0,bw,h);font(8.8,true);doc.text(clean('CIÊNCIA DO '+quem),bx+3,y0+5);
-  const val=(lab,v,x,yy,lw2)=>{font(8.8,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.2;if(v){font(8.8);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw2,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw2)+3};
-  const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));val('Nome:',recNome,bx+3,y0+10.5,bw-18);const x3=val('Data:',cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',bx+3,y0+15.5,18);val('Contato:',S.recusa?'':S.recContato,x3,y0+15.5,18);
-  fit(S.sigN,bx+bw/2,y0+28,50,11);doc.setLineWidth(.3);doc.line(bx+8,y0+29,bx+bw-8,y0+29);font(7.8);doc.text(clean('Assinatura do '+quem.toLowerCase()),bx+bw/2,y0+32.3,{align:'center'});
-  y=y0+h+3;{const sel=ciSel(S);let x=M,yy=y+3;font(8,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
-   CIOPT.forEach(([k,t])=>{const s2=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s2)+3;if(x+w>W-M){x=M;yy+=3.8}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s2,x+3.8,yy);x+=w});y=yy+3}};
+ const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();need(60);sec('Assinaturas');const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
+  fit(S.sigF,xL+cw/2,ly-1,60,15);fit(S.sigN,xR+cw/2,ly-1,60,15);doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(xL+4,ly,xL+cw-4,ly);doc.line(xR+4,ly,xR+cw-4,ly);
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(f.nome),xL+cw/2,ly+4.2,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);
+  doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),xL+cw/2,ly+8,{align:'center'});doc.text(clean('Agente autuante'),xL+cw/2,ly+11.6,{align:'center'});doc.setTextColor(0);
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(quem==='AUTUADO'?'Autuado ou representante':'Notificado ou representante'),xR+cw/2,ly+4.2,{align:'center'});
+  const cd=parseD(S.cienData),recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+  const fld=(lab,v,x,yy,w)=>{doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);doc.text(clean(lab),x,yy);doc.setTextColor(0);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){doc.setFontSize(8.6);doc.text(clean(v),x2,yy)}else{doc.setDrawColor(150);doc.setLineWidth(.15);doc.line(x2,yy+.5,x+w,yy+.5);doc.setDrawColor(0)}};
+  if(S.recusa&&S.testemunha)fld('Testemunha:',S.testemunha,xR+4,ly+9,cw-8);else fld('Nome:',recNome,xR+4,ly+9,cw-8);fld('Data/hora:',cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',xR+4,ly+13,cw-8);fld('Contato:',S.recusa?'':S.recContato,xR+4,ly+17,cw-8);
+  y=ly+20.5;const sel=ciSel(S);doc.setFillColor(242);let rows=1;{doc.setFontSize(8);let x=M+22;CIOPT.forEach(([k,t])=>{const w=4.2+doc.getTextWidth(clean(t(S)))+4;if(x+w>W-M-2){rows++;x=M+22}x+=w})}
+  const bh=3+rows*4.4;doc.rect(M,y,CW,bh,'F');let x=M+3,yy=y+4.6;doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('Ciência por:',x,yy);x=M+22;doc.setFont('helvetica','normal');
+  CIOPT.forEach(([k,t])=>{const s2=clean(t(S)),w=4.2+doc.getTextWidth(s2)+4;if(x+w>W-M-2){x=M+22;yy+=4.4}doc.setDrawColor(60);doc.setLineWidth(.25);doc.rect(x,yy-2.5,2.8,2.8);if(k===sel){doc.setFont('helvetica','bold');doc.text('x',x+1.4,yy-.2,{align:'center'});doc.setFont('helvetica','normal')}doc.text(s2,x+4.2,yy);x+=w});doc.setDrawColor(0);y+=bh+2};
  const renderNot=()=>{const n=D.not;
   draw(dataExt(),{al:'right',gap:7});
   const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
@@ -1323,7 +1340,7 @@ function buildPDF(kinds){
   if(geoOk(g)){let iw=CW*.84;if(m.mapImg){const fr=BOT-y-13;if(iw*.625>fr&&fr>=CW*.6*.625)iw=fr/.625;}const ih=iw*1000/1600;if(m.mapImg)need(ih+11);sec('Croqui de localização');if(m.mapImg){try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}y+=ih+1.5}
    if(g.modo==='area')draw('Vértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '),{sz:7.6,al:'left',gap:1.5})}
   sec('Defesa e advertências');boxed([242,242,242],NV,'INSTRUÇÕES PARA DEFESA',C.tm.defesa,prazoDef(),true);boxed([242,242,242],[110,110,110],'ATENÇÃO',C.tm.advert);
-  sigSide('AUTUADO');FAM='times'};
+  sigSide('AUTUADO',sec);FAM='times'};
  kinds.forEach((k,i)=>{if(i){doc.addPage();y=T0}const start=doc.getNumberOfPages();if(k==='not')renderNot();else renderMed();ranges.push({k,start,end:doc.getNumberOfPages()})});
  ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
   for(let p=r.start;p<=r.end;p++){doc.setPage(p);
