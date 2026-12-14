@@ -1,4 +1,4 @@
-NOTIFICAÇÃO AMBIENTAL – SEMA (app instalável / PWA)
+FISCALIZAÇÃO SEMA (app instalável / PWA)
 
 Arquivos: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
 Todos devem ficar juntos na mesma pasta do site.
@@ -22,3 +22,7 @@ O aparelho pega a versão nova na próxima abertura com internet.
 
 DADOS
 As notificações ficam só no aparelho de cada fiscal. Use Configurações > Exportar backup com frequência.
+
+CÓDIGO DE ACESSO
+O app pede um código ao abrir (e de novo após 10 minutos fora do app). Troque em Ajustes > Código de acesso.
+O repositório guarda só o hash do código, não o código em si.

@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Notificação Ambiental SEMA</title>
-<meta name="claude:search" content="Aplicativo de campo para emitir notificações de fiscalização ambiental pelo celular ou tablet. O fiscal preenche denúncia, endereço e notificado, escolhe itens com prazos, colhe as assinaturas na tela e gera o PDF para baixar, enviar por e-mail ou WhatsApp. Visual verde, em etapas, parecido com um formulário de talão digital.">
+<title>Fiscalização SEMA</title>
+<meta name="claude:search" content="Aplicativo de campo da fiscalização ambiental para celular e tablet. O fiscal abre a denúncia, preenche os dados uma vez e gera a notificação e o termo de medida administrativa cautelar (embargo, suspensão, apreensão), desenha a área no mapa de satélite, colhe assinaturas e envia o PDF por WhatsApp ou e-mail. Visual verde-menta, em etapas, como um talão digital.">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1110" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Notificação">
+<meta name="apple-mobile-web-app-title" content="Fiscalização SEMA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE: ferramenta de campo, calma e silenciosa; o conteúdo manda.
    IDEA: um formulário de bolso: folhas brancas sobre um fundo claro, uma etapa por vez.
@@ -126,106 +127,32 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 
 <header class="bar">
  <div class="row">
-  <h1 id="ttl">Dados<small id="sub">Nova notificação</small></h1>
-  <button class="ib" id="bNew" title="Nova notificação" aria-label="Nova notificação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button class="ib" id="bHist" title="Notificações salvas" aria-label="Notificações salvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="ib" id="bCfg" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="ib" id="bBack" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 id="ttl">Denúncias<small id="sub"></small></h1>
+  <button class="ib" id="bNew" title="Nova denúncia" aria-label="Nova denúncia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ib" id="bCfg" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
- <nav class="steps" id="steps" aria-label="Etapas">
-  <button data-s="0"><b>1</b>Dados</button><button data-s="1"><b>2</b>Itens</button><button data-s="2"><b>3</b>Assinaturas</button><button data-s="3"><b>4</b>Documento</button>
- </nav>
+ <nav class="steps" id="steps" aria-label="Etapas" hidden></nav>
 </header>
 
-<main id="main">
-
-<section id="s0" class="step">
- <nav class="subnav" id="subnav" aria-label="Seções dos dados"><button data-u="0">Registro</button><button data-u="1">Notificado</button><button data-u="2">Local</button><button data-u="3">Texto</button></nav>
- <div class="card" data-u="0">
-  <div class="f"><span>Notificação nº</span>
-   <div class="seg" id="segNum" role="group" aria-label="Tipo de numeração"><button data-v="auto">Sequência do app</button><button data-v="manual">Manual</button></div>
-   <input class="in" id="numMan" data-k="numMan" placeholder="ex.: 159/2026" inputmode="text" autocomplete="off" style="margin-top:10px">
-   <div id="numAuto" class="hint"></div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-   <label class="f"><span>Denúncia nº</span><input class="in" data-k="denuncia" placeholder="381/2026"></label>
-   <label class="f"><span>Relatório nº</span><input class="in" data-k="relatorio" placeholder="381/2026"></label>
-   <label class="f full"><span>Processo administrativo nº</span><input class="in" data-k="processo" placeholder="217483/2026"></label>
-   <label class="f"><span>Data</span><input class="in" type="date" data-k="data"></label>
-   <label class="f"><span>Hora</span><input class="in" type="time" data-k="hora"></label>
-   <label class="f full"><span>Fiscal</span><select class="in" data-k="fiscalId" id="selFiscal"></select></label>
-  </div>
- </div>
- <div class="card" data-u="1">
-  <div class="seg" id="segTipo" role="group" aria-label="Tipo de pessoa"><button data-v="pf">Pessoa física</button><button data-v="pj">Pessoa jurídica</button></div>
-  <div class="grid g2" style="margin-top:16px">
-   <label class="f full"><span id="lbNome">Nome</span><input class="in" data-k="nome" autocomplete="off"></label>
-   <label class="f full"><span id="lbDoc">CPF</span><input class="in" data-k="doc" inputmode="numeric"></label>
-   <label class="f full"><span>Vínculo com o local</span><input class="in" data-k="vinculo" list="vincList" id="vinc"></label>
-   <label class="f"><span>Telefone</span><input class="in" data-k="fone" inputmode="tel" placeholder="(51) 9…"></label>
-   <label class="f"><span>E-mail</span><input class="in" type="email" data-k="email" inputmode="email"></label>
-   <label class="f full"><span>Endereço do notificado, se outro</span><input class="in" data-k="endNot"></label>
-  </div>
-  <datalist id="vincList"><option value="proprietário(a) do imóvel localizado na"><option value="possuidor(a) do imóvel localizado na"><option value="locatário(a) do imóvel localizado na"><option value="responsável pela atividade localizada na"><option value="com sede na"><option value="residente na"></datalist>
- </div>
- <div class="card" data-u="2">
-  <label class="f"><span>Endereço da ocorrência</span><textarea class="in" data-k="endFisc" placeholder="Rua, nº, bairro, Gravataí/RS" style="min-height:76px"></textarea></label>
-  <div id="gpsSug" class="it" hidden style="margin:10px 0 0;padding:12px"><div style="font-size:12px;font-weight:800;color:var(--accText);text-transform:uppercase;letter-spacing:.07em">Prévia pelo GPS</div><div id="gpsTxt" style="margin:4px 0 10px"></div><div class="row2"><button class="btn sm p" id="gpsUse">Usar este endereço</button><button class="btn sm" id="gpsNo">Dispensar</button></div></div>
-  <div class="grid g2" style="margin-top:14px">
-   <label class="f"><span>Coordenadas (WGS 84)</span><input class="in" data-k="coord" placeholder="29°48'03.8&quot;S e 50°52'48.9&quot;O"></label>
-   <div class="f" style="align-self:end"><button class="btn" id="bGps" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
-  </div>
- </div>
- <div class="card" data-u="3">
-  <label class="f"><span>Texto de abertura</span><textarea class="in" id="intro" style="min-height:190px"></textarea></label>
-  <p class="hint">Já preenchido com os dados. Use **texto** para negrito.</p>
-  <div class="row2" style="margin-top:8px"><button class="btn sm" id="bIntroReset">Voltar ao texto padrão</button></div>
-  <label class="f" style="margin-top:16px"><span>Observações (opcional)</span><textarea class="in" data-k="obs" placeholder="Sai no documento após os itens"></textarea></label>
- </div>
-</section>
-
-<section id="s1" class="step" hidden>
- <div class="card">
-  <h2>Providências exigidas</h2>
-  <div class="row2" style="margin-bottom:14px">
-   <button class="btn p" id="bAddCat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Item do catálogo</button>
-   <button class="btn" id="bAddBlank">Item em branco</button>
-  </div>
-  <div id="itens"></div>
- </div>
- <div class="card">
-  <h2>Comparecimento na SEMA</h2>
-  <label class="row2" style="font-weight:600;cursor:pointer"><input type="checkbox" id="compOn" style="width:22px;height:22px">Agendar comparecimento</label>
-  <div class="grid" id="compBox" style="margin-top:12px">
-   <label class="f"><span>Data</span><input class="in" type="date" data-k="compData"></label>
-   <label class="f"><span>Hora</span><input class="in" type="time" data-k="compHora"></label>
-  </div>
- </div>
-</section>
-
-<section id="s2" class="step" hidden>
- <div class="card">
-  <h2>Assinatura do fiscal</h2>
-  <button class="sig" id="sigF" aria-label="Colher assinatura do fiscal"></button>
-  <div class="signame" id="sigFName"></div>
-  <label class="row2" style="margin-top:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="saveSig" style="width:20px;height:20px">Guardar como minha assinatura padrão neste aparelho</label>
- </div>
- <div class="card">
-  <h2>Ciência do notificado</h2>
-  <div class="grid" style="margin-bottom:12px">
-   <label class="f"><span>Recebido por (nome)</span><input class="in" data-k="recNome" placeholder="Se vazio, usa o nome do notificado"></label>
-   <label class="f"><span>Documento de quem recebeu</span><input class="in" data-k="recDoc" placeholder="CPF ou RG"></label>
-   <label class="f"><span>Ciência dada por</span><select class="in" data-k="cienTipo"><option value="proprio">Próprio responsável</option><option value="socio">Sócio administrador</option><option value="funcionario">Funcionário na sede</option><option value="representante">Representante legal / procurador</option></select></label>
-   <label class="f" id="cargoBox"><span>Cargo do funcionário</span><input class="in" data-k="cienCargo"></label>
-   <label class="f"><span>Contato</span><input class="in" data-k="recContato" inputmode="tel" placeholder="Telefone"></label>
-  </div>
-  <button class="sig" id="sigN" aria-label="Colher assinatura do notificado"></button>
-  <label class="row2" style="margin-top:12px;font-weight:600;cursor:pointer"><input type="checkbox" id="recusa" style="width:22px;height:22px">Notificado recusou-se a assinar</label>
-  <label class="f" id="testBox" style="margin-top:10px"><span>Testemunha (nome e documento)</span><input class="in" data-k="testemunha"></label>
-  <div class="grid" style="margin-top:12px"><label class="f"><span id="lbCien">Data da ciência</span><input class="in" type="date" data-k="cienData"></label><label class="f"><span>Hora</span><input class="in" type="time" data-k="cienHora"></label></div>
-  <p class="hint">Preenchida sozinha quando o notificado assina ou recusa; pode ajustar.</p>
- </div>
-</section>
-
+<style>
+.dl .li{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;cursor:pointer;background:var(--panel)}
+.dl .li b{font-size:17px;font-weight:800}.dl .li small{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--muted)}
+.chip.ok{background:var(--acc2);color:var(--mintInk)}.chip.rs{background:var(--warn2);color:var(--warn)}
+.doccard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:16px;border:1.5px solid var(--line);border-radius:18px;margin-bottom:12px}
+.doccard .ic{width:44px;height:44px;border-radius:12px;background:var(--acc2);color:var(--mintInk);display:grid;place-items:center}.doccard .ic svg{width:24px;height:24px}
+.doccard h3{margin:0;font-size:17px;font-weight:800}.doccard p{margin:2px 0 10px;color:var(--muted);font-size:14.5px}
+.mlist label{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+.mlist input{width:22px;height:22px;flex:none;margin-top:1px}.mlist small{display:block;color:var(--muted);font-size:13px}
+.inf{padding:10px 12px;border-radius:14px;background:var(--fill);margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.inf b{font-size:15px}.inf small{display:block;color:var(--muted);font-size:13.5px}
+#map{height:min(58vh,520px);border-radius:18px;overflow:hidden;border:1.5px solid var(--field);background:#dfe5e2}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mapinfo{font-weight:700;font-size:15px;margin:4px 0 0}
+.leaflet-container{font:inherit}
+</style>
 <style>
 .subnav{display:flex;gap:8px;overflow-x:auto;margin:2px 0 14px;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
 .subnav button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--field);background:var(--panel);font-weight:700;font-size:14.5px;cursor:pointer;color:var(--ink)}
@@ -257,31 +184,176 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .ft{border-top:1px solid #9aa;margin-top:20px;padding-top:5px;text-align:center;font:9.5px/1.35 "Times New Roman",serif;color:#1F3864}
 @media(max-width:600px){.paper{padding:14px 14px;font-size:12px}.paper ol{padding-left:.6em}.paper .qr{width:56px;height:56px}.paper .fs{width:85%}}
 </style>
-<section id="s3" class="step" hidden>
+<style>
+.paper .tt2{text-align:center;font-weight:700;font-size:14.5px;line-height:1.35;margin:6px 0 4px}
+.paper h4.sec{font:700 12px/1.3 "Times New Roman",serif;text-transform:uppercase;border-bottom:1px solid #999;margin:14px 0 6px;padding-bottom:2px;letter-spacing:.02em}
+.paper .fl{margin:0 0 2px;text-align:left}
+.paper .inf2{font-size:12px;margin:2px 0 6px 1em}
+.paper .mk p{margin:0 0 2px 1em;text-align:left;font-size:12.5px}.paper .mk small{font-size:10.5px;color:#444}
+.paper .croqui{text-align:center}.paper .croqui img{width:88%;border:1px solid #888}.paper .croqui small{display:block;font-size:10.5px;text-align:left;margin-top:4px}
+.paper .croqui .empty{font:12px Arial,sans-serif}
+</style>
+<main id="main">
+
+<section id="vHome" class="view">
+ <input class="in" id="q" placeholder="Buscar denúncia, nome ou endereço" style="margin-bottom:14px">
+ <div class="dl" id="denList"></div>
+</section>
+
+<section id="vDen" class="view" hidden>
+ <nav class="subnav" id="subnav" aria-label="Seções da denúncia"><button data-u="0">Registro</button><button data-u="1">Pessoa</button><button data-u="2">Local</button><button data-u="3">Documentos</button></nav>
+ <div class="card" data-u="0">
+  <div class="grid g2">
+   <label class="f"><span>Denúncia nº</span><input class="in" data-k="denuncia" placeholder="381/2026"></label>
+   <label class="f"><span>Relatório nº</span><input class="in" data-k="relatorio" placeholder="381/2026"></label>
+   <label class="f full"><span>Processo administrativo nº</span><input class="in" data-k="processo" placeholder="217483/2026"></label>
+   <label class="f full"><span>Auto de infração nº (se houver)</span><input class="in" data-k="auto"></label>
+   <label class="f"><span>Data da vistoria</span><input class="in" type="date" data-k="data"></label>
+   <label class="f"><span>Hora</span><input class="in" type="time" data-k="hora"></label>
+   <label class="f full"><span>Fiscal</span><select class="in" data-k="fiscalId" id="selFiscal"></select></label>
+  </div>
+ </div>
+ <div class="card" data-u="1">
+  <div class="seg" id="segTipo" role="group" aria-label="Tipo de pessoa"><button data-v="pf">Pessoa física</button><button data-v="pj">Pessoa jurídica</button></div>
+  <div class="grid g2" style="margin-top:16px">
+   <label class="f full"><span id="lbNome">Nome</span><input class="in" data-k="nome" autocomplete="off"></label>
+   <label class="f"><span id="lbDoc">CPF</span><input class="in" data-k="doc" inputmode="numeric"></label>
+   <label class="f" id="rgBox"><span>RG</span><input class="in" data-k="rg"></label>
+   <label class="f full"><span>Vínculo com o local</span><input class="in" data-k="vinculo" list="vincList" id="vinc"></label>
+   <label class="f"><span>Telefone</span><input class="in" data-k="fone" inputmode="tel" placeholder="(51) 9…"></label>
+   <label class="f"><span>E-mail</span><input class="in" type="email" data-k="email" inputmode="email"></label>
+   <label class="f full"><span>Endereço para notificações, se outro</span><input class="in" data-k="endNot"></label>
+  </div>
+  <datalist id="vincList"><option value="proprietário(a) do imóvel localizado na"><option value="possuidor(a) do imóvel localizado na"><option value="locatário(a) do imóvel localizado na"><option value="responsável pela atividade localizada na"><option value="com sede na"><option value="residente na"></datalist>
+ </div>
+ <div class="card" data-u="2">
+  <label class="f"><span>Endereço da ocorrência</span><textarea class="in" data-k="endFisc" placeholder="Rua, nº, bairro, Gravataí/RS" style="min-height:76px"></textarea></label>
+  <div id="gpsSug" class="it" hidden style="margin:10px 0 0;padding:12px"><div style="font-size:12px;font-weight:800;color:var(--accText);text-transform:uppercase;letter-spacing:.07em">Prévia pelo GPS</div><div id="gpsTxt" style="margin:4px 0 10px"></div><div class="row2"><button class="btn sm p" id="gpsUse">Usar este endereço</button><button class="btn sm" id="gpsNo">Dispensar</button></div></div>
+  <div class="grid g2" style="margin-top:14px">
+   <label class="f full"><span>Ponto de referência</span><input class="in" data-k="ref"></label>
+   <label class="f"><span>Coordenadas</span><input class="in" data-k="coord" placeholder="29°48'03.8&quot;S e 50°52'48.9&quot;O"></label>
+   <div class="f" style="align-self:end"><button class="btn" id="bGps" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
+  </div>
+ </div>
+ <div data-u="3">
+  <div class="doccard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+   <div><h3>Notificação</h3><p id="stNot"></p><div class="row2"><button class="btn sm p" id="bOpenNot"></button><button class="btn sm" id="bDelNot" hidden>Excluir</button></div></div></div>
+  <div class="doccard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+   <div><h3>Medida administrativa cautelar</h3><p id="stMed"></p><div class="row2"><button class="btn sm p" id="bOpenMed"></button><button class="btn sm" id="bDelMed" hidden>Excluir</button></div></div></div>
+  <div class="card" id="allCard">
+   <h2>Baixar ou enviar</h2>
+   <p class="hint" style="margin:0 0 6px">Cada documento sai em um PDF separado.</p>
+   <label class="ci"><input type="checkbox" id="selNot" checked><span><b>Notificação</b><small id="selNotN"></small></span></label>
+   <label class="ci" style="margin-bottom:12px"><input type="checkbox" id="selMed" checked><span><b>Termo de medida cautelar</b><small id="selMedN"></small></span></label>
+   <div class="row2" style="flex-wrap:nowrap"><button class="btn sm" id="allPdf" style="flex:1">PDF</button><button class="btn sm g" id="allWa" style="flex:1">WhatsApp</button><button class="btn sm p" id="allMail" style="flex:1">E-mail</button></div>
+  </div>
+  <button class="btn sm" id="bDelDen" style="margin-top:6px">Excluir esta denúncia</button>
+ </div>
+</section>
+
+<!-- Notificação -->
+<section id="sItens" class="view" hidden>
+ <div class="card">
+  <h2>Providências exigidas</h2>
+  <div class="row2" style="margin-bottom:14px">
+   <button class="btn p" id="bAddCat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Item do catálogo</button>
+   <button class="btn" id="bAddBlank">Item em branco</button>
+  </div>
+  <div id="itens"></div>
+ </div>
+ <div class="card">
+  <h2>Comparecimento na SEMA</h2>
+  <label class="row2" style="font-weight:600;cursor:pointer"><input type="checkbox" id="compOn" style="width:22px;height:22px">Agendar comparecimento</label>
+  <div class="grid" id="compBox" style="margin-top:12px">
+   <label class="f"><span>Data</span><input class="in" type="date" data-t="compData"></label>
+   <label class="f"><span>Hora</span><input class="in" type="time" data-t="compHora"></label>
+  </div>
+ </div>
+</section>
+<section id="sTexto" class="view" hidden>
+ <div class="card"><div class="numbox" data-kind="not"></div></div>
+ <div class="card">
+  <label class="f"><span>Texto de abertura</span><textarea class="in" id="intro" style="min-height:190px"></textarea></label>
+  <p class="hint">Já preenchido com os dados da denúncia. Use **texto** para negrito.</p>
+  <div class="row2" style="margin-top:8px"><button class="btn sm" id="bIntroReset">Voltar ao texto padrão</button></div>
+  <label class="f" style="margin-top:16px"><span>Observações (opcional)</span><textarea class="in" data-t="obs" placeholder="Sai no documento após os itens"></textarea></label>
+ </div>
+</section>
+
+<!-- Medida cautelar -->
+<section id="sMedidas" class="view" hidden>
+ <div class="card"><div class="numbox" data-kind="med"></div></div>
+ <div class="card">
+  <h2>Medidas aplicadas</h2>
+  <p class="hint" style="margin:-8px 0 6px">Art. 101 do Decreto Federal nº 6.514/2008</p>
+  <div class="mlist" id="mlist"></div>
+  <label class="f" style="margin-top:14px"><span>Outra medida (opcional)</span><input class="in" data-t="outra"></label>
+ </div>
+ <div class="card">
+  <h2>Infração constatada</h2>
+  <div id="infSel"></div>
+  <button class="btn sm" id="bAddInf">Escolher artigo</button>
+ </div>
+ <div class="card">
+  <label class="f"><span>Descrição da medida</span><textarea class="in" data-t="descricao" style="min-height:120px" placeholder="Objeto, limites, restrições e providências"></textarea></label>
+  <div class="row2" style="margin-top:8px"><button class="btn sm" id="bSugDesc">Sugerir texto pelas medidas marcadas</button></div>
+  <label class="f" style="margin-top:16px"><span>Motivos (fatos e fundamentos)</span><textarea class="in" data-t="motivos" style="min-height:120px"></textarea></label>
+ </div>
+</section>
+<section id="sArea" class="view" hidden>
+ <div class="seg" id="segGeo" role="group" aria-label="Tipo de marcação"><button data-v="area">Desenhar área</button><button data-v="ponto">Marcar ponto</button><button data-v="nada">Sem mapa</button></div>
+ <p class="hint" id="mapHint"></p>
+ <div id="map"></div>
+ <div class="maptools"><button class="btn sm" id="mUndo">Desfazer</button><button class="btn sm" id="mClear">Limpar</button><button class="btn sm" id="mGps">Minha posição</button></div>
+ <p class="mapinfo" id="mapInfo"></p>
+ <p class="hint">Imagens de satélite: Esri World Imagery. O mapa precisa de internet; a marcação fica salva no aparelho.</p>
+</section>
+
+<!-- Comuns -->
+<section id="sSig" class="view" hidden>
+ <p class="hint" style="margin:0 0 12px">As mesmas assinaturas valem para a notificação e para o termo desta denúncia.</p>
+ <div class="card">
+  <h2>Assinatura do fiscal</h2>
+  <button class="sig" id="sigF" aria-label="Colher assinatura do fiscal"></button>
+  <div class="signame" id="sigFName"></div>
+  <label class="row2" style="margin-top:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="saveSig" style="width:20px;height:20px">Guardar como minha assinatura padrão neste aparelho</label>
+ </div>
+ <div class="card">
+  <h2>Ciência do notificado</h2>
+  <div class="grid g2" style="margin-bottom:12px">
+   <label class="f full"><span>Recebido por (nome)</span><input class="in" data-s="recNome" placeholder="Se vazio, usa o nome da denúncia"></label>
+   <label class="f"><span>Documento</span><input class="in" data-s="recDoc" placeholder="CPF ou RG"></label>
+   <label class="f"><span>Contato</span><input class="in" data-s="recContato" inputmode="tel"></label>
+   <label class="f full"><span>Ciência dada por</span><select class="in" data-s="cienTipo"><option value="proprio">Próprio responsável</option><option value="socio">Sócio administrador</option><option value="funcionario">Funcionário na sede</option><option value="representante">Representante legal / procurador</option></select></label>
+   <label class="f full" id="cargoBox"><span>Cargo do funcionário</span><input class="in" data-s="cienCargo"></label>
+  </div>
+  <button class="sig" id="sigN" aria-label="Colher assinatura do notificado"></button>
+  <label class="row2" style="margin-top:12px;font-weight:600;cursor:pointer"><input type="checkbox" id="recusa" style="width:22px;height:22px">Recusou-se a assinar</label>
+  <label class="f" id="testBox" style="margin-top:10px"><span>Testemunha (nome e documento)</span><input class="in" data-s="testemunha"></label>
+  <div class="grid g2" style="margin-top:12px"><label class="f"><span id="lbCien">Data da ciência</span><input class="in" type="date" data-s="cienData"></label><label class="f"><span>Hora</span><input class="in" type="time" data-s="cienHora"></label></div>
+  <p class="hint">Preenchida sozinha quando o notificado assina ou recusa; pode ajustar.</p>
+ </div>
+</section>
+<section id="sDoc" class="view" hidden>
  <p class="hint" style="margin:0 0 10px">Prévia do documento. O PDF sai em folha A4 com este conteúdo.</p>
  <div class="paperwrap"><div class="paper" id="paper"></div></div>
- <div class="card" style="margin-top:14px">
+ <div class="card" style="margin-top:14px" id="guiaCard">
   <h2>Passo a passo para enviar junto</h2>
   <div id="guiaList"></div>
   <div class="row2" style="margin-top:12px;flex-wrap:nowrap"><button class="btn sm" id="bGuiaCopy" style="flex:1">Copiar texto</button><button class="btn sm" id="bGuiaVer" style="flex:1">Ver mensagem</button></div>
   <pre id="guiaPrev" hidden style="white-space:pre-wrap;font:15px/1.5 var(--f);background:var(--fill);border-radius:14px;padding:14px;margin:12px 0 0;max-height:340px;overflow:auto"></pre>
   <p class="hint">Os marcados vão junto com a notificação nos botões WhatsApp e E-mail, como texto da mensagem.</p>
  </div>
- <div class="card" id="sendCard">
-  <h2>Enviar</h2>
-  <p class="hint" style="margin:0" id="sendHint"></p>
- </div>
+ <div class="card"><h2>Enviar</h2><p class="hint" style="margin:0" id="sendHint"></p></div>
 </section>
 
-<section id="sHist" class="step" hidden>
+<section id="vCfg" class="view" hidden>
  <div class="card">
-  <h2>Notificações salvas neste aparelho</h2>
-  <input class="in" id="q" placeholder="Buscar por nome, número, denúncia ou endereço" style="margin-bottom:12px">
-  <div class="list" id="list"></div>
+  <h2>Código de acesso</h2>
+  <p class="hint" style="margin:0 0 10px">Pedido sempre que o app é aberto.</p>
+  <div class="grid g2"><label class="f"><span>Novo código</span><input class="in" id="pinNew" type="password" autocomplete="new-password"></label><label class="f"><span>Repita</span><input class="in" id="pinNew2" type="password" autocomplete="new-password"></label></div>
+  <div class="row2" style="margin-top:10px"><button class="btn sm p" id="bPinSave">Trocar código</button><button class="btn sm" id="bLock">Bloquear agora</button></div>
  </div>
-</section>
-
-<section id="sCfg" class="step" hidden>
  <div class="card">
   <h2>Cabeçalho do documento</h2>
   <div class="grid">
@@ -292,7 +364,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <label class="f"><span>Cidade (para a data)</span><input class="in" data-c="cidade"></label>
    <label class="f"><span>Prefixo das notificações de campo</span><input class="in" data-c="prefixo" placeholder="NC"></label>
    <label class="f"><span>Próximo nº da sequência do app</span><input class="in" data-c="proxNum" inputmode="numeric"></label>
-   <p class="hint full" style="margin:0">A sequência do app reinicia em 1 a cada ano. Notificações com numeração manual não mudam essa sequência.</p>
+   <label class="f"><span>Prefixo dos termos de campo</span><input class="in" data-c="prefMed" placeholder="MC"></label>
+   <label class="f"><span>Próximo nº de termo</span><input class="in" data-c="proxMed" inputmode="numeric"></label>
+   <p class="hint full" style="margin:0">As sequências reiniciam em 1 a cada ano. Números digitados à mão não mudam as sequências.</p>
    <div class="f full"><span>Imagem do cabeçalho (faixa da Prefeitura)</span>
     <img id="banPrev" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
     <div class="row2"><label class="btn sm">Trocar imagem<input type="file" id="banIn" accept="image/png,image/jpeg" hidden></label><button class="btn sm" id="banDef">Usar padrão</button><button class="btn sm" id="banOff">Sem imagem (usa as linhas abaixo)</button></div></div>
@@ -324,6 +398,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   </div>
  </div>
  <div class="card">
+  <h2>Textos do termo de medida cautelar</h2>
+  <div class="grid">
+   <label class="f full"><span>Abertura</span><textarea class="in" data-tm="intro"></textarea></label>
+   <label class="f full"><span>Embargo (sai quando o embargo é marcado)</span><textarea class="in" data-tm="embargo" style="min-height:140px"></textarea></label>
+   <label class="f full"><span>Advertências</span><textarea class="in" data-tm="advert" style="min-height:140px"></textarea></label>
+   <label class="f full"><span>Motivos (sugestão inicial; {data} = data da vistoria)</span><textarea class="in" data-tm="motivos"></textarea></label>
+   <label class="f full"><span>Rodapé</span><textarea class="in" data-tm="rodape" style="min-height:60px"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
   <h2>Catálogo de itens</h2>
   <div id="cat"></div>
   <button class="btn sm" id="bCatAdd">Novo item no catálogo</button>
@@ -342,12 +426,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 </section>
 </main>
 
-<div class="foot"><div class="row2" id="foot"></div></div>
+<div class="foot" id="footWrap"><div class="row2" id="foot"></div></div>
 
 <div class="modal" id="mCat" hidden><div class="sheet">
  <div class="sh"><h3>Catálogo de itens</h3><button class="btn sm" data-close>Fechar</button></div>
  <div class="sb"><input class="in" id="catQ" placeholder="Buscar item" style="margin-bottom:6px"><div id="catList"></div></div>
  <div class="sf"><button class="btn p" id="bCatOk">Adicionar selecionados</button></div>
+</div></div>
+
+<div class="modal" id="mInf" hidden><div class="sheet">
+ <div class="sh"><h3>Infrações</h3><button class="btn sm" data-close>Fechar</button></div>
+ <div class="sb"><input class="in" id="infQ" placeholder="Buscar por artigo ou assunto" style="margin-bottom:6px"><div id="infList"></div></div>
+ <div class="sf"><button class="btn p" id="bInfOk">Adicionar selecionadas</button></div>
 </div></div>
 
 <div class="modal" id="mAsk" hidden><div class="sheet">
@@ -361,9 +451,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <canvas id="cv"></canvas>
  <div class="pf"><button class="btn" id="padClr">Limpar</button><button class="btn" id="padNo">Cancelar</button><button class="btn p" id="padOk">Confirmar</button></div>
 </div>
+
+<style>
+.lock{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;padding:24px}
+.lock .bx{width:min(360px,100%);text-align:center}
+.lock .lg{width:76px;height:76px;border-radius:22px;margin:0 auto 18px;display:block}
+.lock h2{font:800 26px/1.15 var(--f);margin:0 0 6px;letter-spacing:-.02em}
+.lock p{color:var(--muted);margin:0 0 20px}
+.lock .in{text-align:center;font-size:20px;letter-spacing:.1em}
+</style>
+<div class="lock" id="lock" hidden><form class="bx" id="lockForm" autocomplete="off">
+ <img class="lg" src="icon-192.png" alt="">
+ <h2>Fiscalização SEMA</h2><p>Digite o código de acesso</p>
+ <input class="in" id="pin" type="password" autocomplete="current-password" aria-label="Código de acesso">
+ <button class="btn p" style="width:100%;margin-top:12px">Entrar</button>
+ <p class="hint" id="pinMsg" style="margin-top:12px"></p>
+</form></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -489,6 +596,61 @@ const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
   rodape:'NOTIFICAÇÃO DE FISCALIZAÇÃO Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'},
  cat:CAT0.map(x=>({...x})),guias:GUIAS0.map(x=>({...x}))});
 
+/* Catálogo de infrações (Decreto Federal nº 6.514/2008, redação atual, e Lei Municipal nº 3.565/2014) */
+const D6514='Decreto Federal nº 6.514/2008',L3565='Lei Municipal nº 3.565/2014';
+const P3565='Art. 18: advertência; multa de 34 a 15.000 UFM; restritivas de direitos; prestação de serviços à comunidade; reparatória.';
+const INF0=[
+ {id:'L3565-5-2',norma:L3565,ref:'Art. 5º, § 2º',grupo:'Arborização (municipal)',resumo:'Manejo de vegetação arbórea sem autorização',texto:'É proibido o manejo de vegetação de porte arbóreo no Município sem a devida autorização expedida pela FMMA, em propriedades particulares, vias e logradouros públicos e nos passeios públicos, seja no perímetro urbano ou rural, à exceção da situação permitida pelo artigo 8º desta Lei.',multa:P3565},
+ {id:'L3565-5-3',norma:L3565,ref:'Art. 5º, § 3º',grupo:'Arborização (municipal)',resumo:'Árvore usada como suporte ou pintura do fuste',texto:'É proibido utilizar árvores como suporte ou apoio de equipamentos de qualquer natureza, tais como cartazes, anúncios, equipamentos de som, dentre outros, bem como a prática de pintura do fuste.',multa:P3565},
+ {id:'D24',norma:D6514,ref:'Art. 24',grupo:'Fauna',resumo:'Matar, caçar ou utilizar fauna silvestre sem autorização',texto:'Matar, perseguir, caçar, apanhar, coletar, utilizar espécimes da fauna silvestre, nativos ou em rota migratória, sem a devida permissão, licença ou autorização da autoridade ambiental competente, ou em desacordo com a obtida.',multa:'R$ 500,00 por indivíduo de espécie não ameaçada; R$ 5.000,00 por indivíduo de espécie ameaçada.'},
+ {id:'D29',norma:D6514,ref:'Art. 29',grupo:'Fauna',resumo:'Maus-tratos a animais',texto:'Praticar ato de abuso, maus-tratos, ferir ou mutilar animais silvestres, domésticos ou domesticados, nativos ou exóticos.',multa:'R$ 1.500,00 a R$ 50.000,00 por indivíduo.'},
+ {id:'D43',norma:D6514,ref:'Art. 43',grupo:'Flora',resumo:'Destruir ou danificar vegetação em APP',texto:'Destruir ou danificar florestas ou demais formas de vegetação natural ou utilizá-las com infringência das normas de proteção em área considerada de preservação permanente, sem autorização do órgão competente, quando exigível, ou em desacordo com a obtida.',multa:'R$ 5.000,00 a R$ 50.000,00 por hectare ou fração.'},
+ {id:'D44',norma:D6514,ref:'Art. 44',grupo:'Flora',resumo:'Cortar árvores em APP ou de espécie protegida',texto:'Cortar árvores em área considerada de preservação permanente ou cuja espécie seja especialmente protegida, sem permissão da autoridade competente.',multa:'R$ 5.000,00 a R$ 20.000,00 por hectare ou fração, ou R$ 500,00 por árvore, metro cúbico ou fração.'},
+ {id:'D45',norma:D6514,ref:'Art. 45',grupo:'Flora',resumo:'Extrair pedra, areia ou minerais de APP',texto:'Extrair de florestas de domínio público ou áreas de preservação permanente, sem prévia autorização, pedra, areia, cal ou qualquer espécie de minerais.',multa:'R$ 5.000,00 a R$ 50.000,00 por hectare ou fração.'},
+ {id:'D48',norma:D6514,ref:'Art. 48',grupo:'Flora',resumo:'Impedir ou dificultar a regeneração natural',texto:'Impedir ou dificultar a regeneração natural de florestas ou demais formas de vegetação nativa em unidades de conservação ou outras áreas especialmente protegidas, quando couber, área de preservação permanente, reserva legal ou demais locais cuja regeneração tenha sido indicada pela autoridade ambiental competente.',multa:'R$ 5.000,00 por hectare ou fração.'},
+ {id:'D49',norma:D6514,ref:'Art. 49',grupo:'Flora',resumo:'Destruir vegetação de especial preservação não passível de autorização',texto:'Destruir ou danificar florestas ou qualquer tipo de vegetação nativa, objeto de especial preservação, não passíveis de autorização para exploração ou supressão.',multa:'R$ 6.000,00 por hectare ou fração.'},
+ {id:'D50',norma:D6514,ref:'Art. 50',grupo:'Flora',resumo:'Destruir vegetação de especial preservação sem autorização',texto:'Destruir ou danificar florestas ou qualquer tipo de vegetação nativa ou de espécies nativas plantadas, objeto de especial preservação, sem autorização ou licença da autoridade ambiental competente.',multa:'R$ 5.000,00 por hectare ou fração.'},
+ {id:'D52',norma:D6514,ref:'Art. 52',grupo:'Flora',resumo:'Desmatar a corte raso fora da reserva legal',texto:'Desmatar, a corte raso, florestas ou demais formações nativas, fora da reserva legal, sem autorização da autoridade competente.',multa:'R$ 1.000,00 por hectare ou fração.'},
+ {id:'D53',norma:D6514,ref:'Art. 53',grupo:'Flora',resumo:'Explorar ou danificar vegetação nativa sem aprovação',texto:'Explorar ou danificar floresta ou qualquer tipo de vegetação nativa ou de espécies nativas plantadas, localizada fora de área de reserva legal averbada, de domínio público ou privado, sem aprovação prévia do órgão ambiental competente ou em desacordo com a concedida.',multa:'R$ 300,00 por hectare ou fração, ou por unidade, estéreo, quilo, mdc ou metro cúbico.'},
+ {id:'D56',norma:D6514,ref:'Art. 56',grupo:'Flora',resumo:'Danificar plantas de ornamentação',texto:'Destruir, danificar, lesar ou maltratar, por qualquer modo ou meio, plantas de ornamentação de logradouros públicos ou em propriedade privada alheia.',multa:'R$ 100,00 a R$ 1.000,00 por unidade ou metro quadrado.'},
+ {id:'D58',norma:D6514,ref:'Art. 58',grupo:'Flora',resumo:'Uso de fogo em área agropastoril sem autorização',texto:'Fazer uso de fogo em áreas agropastoris sem autorização do órgão competente ou em desacordo com a obtida.',multa:'R$ 3.000,00 por hectare ou fração.'},
+ {id:'D61',norma:D6514,ref:'Art. 61',grupo:'Poluição',resumo:'Causar poluição com dano à saúde ou à biodiversidade',texto:'Causar poluição de qualquer natureza em níveis tais que resultem ou possam resultar em danos à saúde humana, ou que provoquem a mortandade de animais ou a destruição significativa da biodiversidade.',multa:'R$ 5.000,00 a R$ 50.000.000,00.'},
+ {id:'D62-II',norma:D6514,ref:'Art. 62, II',grupo:'Poluição',resumo:'Poluição atmosférica (odor, fumaça) recorrente',texto:'Causar poluição atmosférica que provoque a retirada, ainda que momentânea, dos habitantes das áreas afetadas ou que provoque, de forma recorrente, significativo desconforto respiratório ou olfativo devidamente atestado pelo agente autuante.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-V',norma:D6514,ref:'Art. 62, V',grupo:'Poluição',resumo:'Lançar resíduos, efluentes ou óleos em desacordo',texto:'Lançar resíduos sólidos, líquidos ou gasosos ou detritos, óleos ou substâncias oleosas em desacordo com as exigências estabelecidas em leis ou atos normativos.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-VI',norma:D6514,ref:'Art. 62, VI',grupo:'Poluição',resumo:'Não dar destinação adequada a resíduos',texto:'Deixar, aquele que tem obrigação, de dar destinação ambientalmente adequada a produtos, subprodutos, embalagens, resíduos ou substâncias quando assim determinar a lei ou ato normativo.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-VII',norma:D6514,ref:'Art. 62, VII',grupo:'Poluição',resumo:'Não adotar medidas de precaução exigidas',texto:'Deixar de adotar, quando assim o exigir a autoridade competente, medidas de precaução ou contenção em caso de risco ou de dano ambiental grave ou irreversível.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-IX',norma:D6514,ref:'Art. 62, IX',grupo:'Poluição',resumo:'Lançar resíduos em recursos hídricos',texto:'Lançar resíduos sólidos ou rejeitos em praias, no mar ou em quaisquer recursos hídricos.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-X',norma:D6514,ref:'Art. 62, X',grupo:'Poluição',resumo:'Resíduos a céu aberto ou em local não licenciado',texto:'Lançar resíduos sólidos ou rejeitos in natura a céu aberto, excetuados os resíduos de mineração, ou depositá-los em unidades inadequadas, não licenciadas para a atividade.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D62-XI',norma:D6514,ref:'Art. 62, XI',grupo:'Poluição',resumo:'Queimar resíduos a céu aberto',texto:'Queimar resíduos sólidos ou rejeitos a céu aberto ou em recipientes, instalações e equipamentos não licenciados para a atividade.',multa:'R$ 5.000,00 a R$ 50.000.000,00 (art. 61).'},
+ {id:'D63',norma:D6514,ref:'Art. 63',grupo:'Poluição',resumo:'Extração mineral sem licença',texto:'Executar pesquisa, lavra ou extração de minerais sem a competente autorização, permissão, concessão ou licença da autoridade ambiental competente ou em desacordo com a obtida.',multa:'R$ 1.500,00 a R$ 3.000,00 por hectare ou fração.'},
+ {id:'D64',norma:D6514,ref:'Art. 64',grupo:'Poluição',resumo:'Produto tóxico ou perigoso em desacordo',texto:'Produzir, processar, embalar, importar, exportar, comercializar, fornecer, transportar, armazenar, guardar, ter em depósito ou usar produto ou substância tóxica, perigosa ou nociva à saúde humana ou ao meio ambiente, em desacordo com as exigências estabelecidas em leis ou em seus regulamentos.',multa:'R$ 500,00 a R$ 2.000.000,00.'},
+ {id:'D66',norma:D6514,ref:'Art. 66',grupo:'Licenciamento',resumo:'Atividade ou obra poluidora sem licença',texto:'Construir, reformar, ampliar, instalar ou fazer funcionar estabelecimentos, atividades, obras ou serviços utilizadores de recursos ambientais, considerados efetiva ou potencialmente poluidores, sem licença ou autorização dos órgãos ambientais competentes, em desacordo com a licença obtida ou contrariando as normas legais e regulamentos pertinentes.',multa:'R$ 500,00 a R$ 10.000.000,00.'},
+ {id:'D66-PU-II',norma:D6514,ref:'Art. 66, parágrafo único, II',grupo:'Licenciamento',resumo:'Não atender condicionantes da licença',texto:'Incorre nas mesmas multas quem deixa de atender a condicionantes estabelecidas na licença ambiental.',multa:'R$ 500,00 a R$ 10.000.000,00 (art. 66).'},
+ {id:'D67',norma:D6514,ref:'Art. 67',grupo:'Poluição',resumo:'Disseminar doença, praga ou espécie danosa',texto:'Disseminar doença ou praga ou espécies que possam causar dano à fauna, à flora ou aos ecossistemas.',multa:'R$ 5.000,00 a R$ 5.000.000,00.'},
+ {id:'D74',norma:D6514,ref:'Art. 74',grupo:'Ordenamento urbano',resumo:'Construir em solo não edificável',texto:'Promover construção em solo não edificável, ou no seu entorno, assim considerado em razão de seu valor paisagístico, ecológico, artístico, turístico, histórico, cultural, religioso, arqueológico, etnográfico ou monumental, sem autorização da autoridade competente ou em desacordo com a concedida.',multa:'R$ 10.000,00 a R$ 100.000,00.'},
+ {id:'D75',norma:D6514,ref:'Art. 75',grupo:'Ordenamento urbano',resumo:'Pichar ou conspurcar edificação ou monumento',texto:'Pichar, grafitar ou por outro meio conspurcar edificação alheia ou monumento urbano.',multa:'R$ 1.000,00 a R$ 50.000,00.'},
+ {id:'D76',norma:D6514,ref:'Art. 76',grupo:'Administração ambiental',resumo:'Sem inscrição no Cadastro Técnico Federal',texto:'Deixar de inscrever-se no Cadastro Técnico Federal de que trata o art. 17 da Lei 6.938, de 1981.',multa:'R$ 50,00 (pessoa física); R$ 150,00 (microempresa); R$ 900,00 (pequeno porte); R$ 1.800,00 (médio porte); R$ 9.000,00 (grande porte).'},
+ {id:'D77',norma:D6514,ref:'Art. 77',grupo:'Administração ambiental',resumo:'Obstar ou dificultar a fiscalização',texto:'Obstar ou dificultar a ação do Poder Público no exercício de atividades de fiscalização ambiental.',multa:'R$ 500,00 a R$ 100.000,00.'},
+ {id:'D79',norma:D6514,ref:'Art. 79',grupo:'Administração ambiental',resumo:'Descumprir embargo ou suspensão',texto:'Descumprir embargo de obra ou atividade e suas respectivas áreas. Incorre nas mesmas multas aquele que descumprir suspensão ou sanção restritiva de direitos (parágrafo único).',multa:'R$ 10.000,00 a R$ 10.000.000,00.'},
+ {id:'D80',norma:D6514,ref:'Art. 80',grupo:'Administração ambiental',resumo:'Não atender notificação no prazo',texto:'Deixar de atender a exigências legais ou regulamentares quando devidamente notificado pela autoridade ambiental competente no prazo concedido, visando à regularização, correção ou adoção de medidas de controle para cessar a degradação ambiental.',multa:'R$ 1.000,00 a R$ 1.000.000,00.'},
+ {id:'D81',norma:D6514,ref:'Art. 81',grupo:'Administração ambiental',resumo:'Não apresentar relatórios ou informações no prazo',texto:'Deixar de apresentar relatórios ou informações ambientais nos prazos exigidos pela legislação ou, quando aplicável, naquele determinado pela autoridade ambiental.',multa:'R$ 1.000,00 a R$ 100.000,00.'},
+ {id:'D82',norma:D6514,ref:'Art. 82',grupo:'Administração ambiental',resumo:'Informação ou relatório falso ou omisso',texto:'Elaborar ou apresentar informação, estudo, laudo ou relatório ambiental total ou parcialmente falso, enganoso ou omisso, seja nos sistemas oficiais de controle, seja no licenciamento, na outorga ou em qualquer procedimento administrativo ambiental.',multa:'R$ 1.500,00 a R$ 1.000.000,00.'}
+];
+/* Medidas administrativas cautelares – art. 101 do Decreto 6.514/2008 */
+const MEDS=[
+ {id:'apreensao',inc:'I',nome:'Apreensão',art:'arts. 101, I, e 102 a 107',sug:'Ficam apreendidos os seguintes bens, produtos, subprodutos ou instrumentos utilizados na infração: [descrever], que ficarão sob a guarda de [SEMA / fiel depositário].'},
+ {id:'embargo',inc:'II',nome:'Embargo de obra ou atividade e suas respectivas áreas',art:'arts. 101, II, e 108',sug:'Fica embargada a [obra/atividade] na área delimitada no croqui deste termo{area}, devendo o responsável cessar imediatamente qualquer intervenção no local.'},
+ {id:'suspvenda',inc:'III',nome:'Suspensão de venda ou fabricação de produto',art:'arts. 101, III, e 109',sug:'Fica suspensa a venda e a fabricação de [produto], até deliberação da autoridade ambiental competente.'},
+ {id:'suspativ',inc:'IV',nome:'Suspensão parcial ou total de atividades',art:'arts. 101, IV, e 110',sug:'Fica suspensa, [total/parcialmente], a atividade de [descrever], até a regularização junto ao órgão ambiental competente.'},
+ {id:'destr',inc:'V',nome:'Destruição ou inutilização dos produtos, subprodutos e instrumentos da infração',art:'arts. 101, V, e 111',sug:'Foram [destruídos/inutilizados] os seguintes produtos ou instrumentos: [descrever], em razão de [inviabilidade de transporte e guarda / risco ao meio ambiente ou à segurança].'},
+ {id:'demol',inc:'VI',nome:'Demolição',art:'arts. 101, VI, e 112',sug:'Fica determinada a demolição de [obra/construção não habitada], localizada na área indicada no croqui, em razão de iminente risco de agravamento do dano ambiental.'}
+];
+const TM0=()=>({
+ intro:'Para prevenir a ocorrência de novas infrações, resguardar a recuperação ambiental e garantir o resultado prático do processo administrativo (art. 101, § 1º, do Decreto Federal nº 6.514/2008), fica aplicada a seguinte medida administrativa de caráter cautelar:',
+ embargo:'O embargo restringe-se aos locais onde efetivamente se caracterizou a infração ambiental, não alcançando as demais atividades realizadas em áreas não embargadas da propriedade ou posse (arts. 15-A e 101, § 4º), e tem por objetivo impedir a continuidade do dano ambiental, propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada (art. 108). O responsável deverá cessar imediatamente qualquer intervenção na área embargada até deliberação da autoridade ambiental competente.',
+ advert:'O descumprimento total ou parcial do embargo ou da suspensão sujeita o infrator à multa de R$ 10.000,00 a R$ 10.000.000,00 (art. 79 e parágrafo único), sem prejuízo da suspensão da atividade e do cancelamento de registros, licenças ou autorizações (art. 18), devendo o fato ser comunicado ao Ministério Público (art. 108, § 1º). A cessação do embargo e da suspensão depende de decisão da autoridade ambiental, após a apresentação de documentação que regularize a obra ou atividade (art. 15-B).',
+ motivos:'Em vistoria realizada em {data}, constatou-se [descrever os fatos], caracterizando a infração indicada acima.',
+ rodape:'TERMO DE MEDIDA CAUTELAR Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'});
 let C=get('ns.cfg',null)||CFG0();
 if(C.ano!==new Date().getFullYear()){C.ano=new Date().getFullYear();C.proxNum=1}
 if(!C.v||C.v<2){C.v=2;if(C.t.intro.includes('{sede}'))C.t.intro=NEW_INTRO;if(/^Deverá comparecer/.test(C.t.comp))C.t.comp=NEW_COMP;C.cabImg??='padrao';C.qrImg??='padrao';C.obsDocOn??=true;
@@ -499,147 +661,273 @@ if(/^O cumprimento da notificação poderá/.test(C.t.cumprimento||'')){C.t.cump
 if(C.guias&&C.guias.some(g=>/^g-(licenca|arvore)$/.test(g.id)&&/https?:\/\//.test(g.texto))){C.guias=C.guias.map(g=>{const d=GUIAS0.find(x=>x.id===g.id);return d&&/https?:\/\//.test(g.texto)?{...d}:g});put('ns.cfg',C)}
 if(/Kessler/.test(C.t.local||'')){C.t.local='Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052';put('ns.cfg',C)}
 const headImg=()=>C.cabImg==='padrao'?BANNER:(C.cabImg||'');const qrImg=()=>C.qrImg==='padrao'?QR0:(C.qrImg||'');
-let L=get('ns.list',[]);
-const blank=()=>({id:'n'+Date.now().toString(36),numAuto:0,numMan:'',modo:'auto',ano:C.ano,denuncia:'',relatorio:'',processo:'',vinculo:'',cienTipo:'proprio',cienCargo:'',recContato:'',guias:null,gps:null,data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,
- tipo:'pf',nome:'',doc:'',fone:'',email:'',endFisc:'',endNot:'',coord:'',intro:null,obs:'',itens:[],compOn:false,compData:'',compHora:'09:00',
- sigF:null,sigN:null,recNome:'',recDoc:'',recusa:false,testemunha:'',cienData:'',cienHora:'',status:'rascunho',salvo:''});
-const mig=n=>{n=Object.assign(blank(),n);if(!n.modo)n.modo='auto';if(n.numero!==undefined){if(n.modo==='manual'&&!n.numMan)n.numMan=n.numero;else if(n.status==='finalizada'&&!n.numAuto)n.numAuto=+n.numero||0;delete n.numero}return n};
-let N=mig(get('ns.draft',null)||{});L=L.map(mig);let sub0=0;
-let step=0,view='form';
+
+/* ---------- Código de acesso (SHA-256, só o hash fica guardado) ---------- */
+const sha256=str=>{const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  h=h.map((v,i)=>(v+[a,bb,c,d,e,f,g,hh][i])|0)}return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')};
+const PIN0='1b28a97d44f84f5bf88479cece6a62e35b3d1063392d13bd7d318f7b801db9c0';
+const pinOk=v=>sha256('ns:'+String(v).trim().toLowerCase())===(C.pinHash||PIN0);
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
+const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
+$('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>10*60*1000)lock()});
+
+/* ---------- Configuração ---------- */
+C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();
+if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
+put('ns.cfg',C);
+
+/* ---------- Dados: denúncias ---------- */
+const newSig=()=>({sigF:null,sigN:null,recNome:'',recDoc:'',recContato:'',cienTipo:'proprio',cienCargo:'',recusa:false,testemunha:'',cienData:'',cienHora:''});
+const newDen=()=>({id:'d'+Date.now().toString(36),criado:Date.now(),denuncia:'',relatorio:'',processo:'',auto:'',data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,tipo:'pf',nome:'',doc:'',rg:'',vinculo:'',fone:'',email:'',endNot:'',endFisc:'',ref:'',coord:'',gps:null,sig:newSig(),not:null,med:null});
+const newNot=()=>({modo:'auto',numAuto:0,numMan:'',ano:C.ano,intro:null,obs:'',itens:[],compOn:false,compData:'',compHora:'09:00',guias:null,status:'rascunho'});
+const newMed=()=>({modo:'auto',numAuto:0,numMan:'',ano:C.ano,medidas:[],outra:'',infr:[],descricao:'',motivos:null,geo:{modo:'area',pts:[]},mapImg:null,status:'rascunho'});
+let DB=get('ns.den',null);
+if(!DB){DB=[];const old=[...get('ns.list',[])];const dr=get('ns.draft',null);if(dr&&(dr.nome||(dr.itens&&dr.itens.length))&&!old.some(o=>o.id===dr.id))old.unshift(dr);
+ old.forEach(n=>{const d=newDen();['denuncia','relatorio','processo','data','hora','fiscalId','tipo','nome','doc','vinculo','fone','email','endNot','endFisc','coord','gps'].forEach(k=>{if(n[k]!==undefined&&n[k]!==null)d[k]=n[k]});d.id=n.id||d.id;
+  Object.keys(d.sig).forEach(k=>{if(n[k]!==undefined)d.sig[k]=n[k]});
+  const t=newNot();['modo','numAuto','numMan','intro','obs','itens','compOn','compData','compHora','guias','status','ano'].forEach(k=>{if(n[k]!==undefined)t[k]=n[k]});
+  if(n.numero!==undefined){if(t.modo==='manual'&&!t.numMan)t.numMan=n.numero;else if(n.status==='finalizada'&&!t.numAuto)t.numAuto=+n.numero||0}
+  d.not=t;DB.push(d)});put('ns.den',DB)}
+let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>put('ns.den',DB),250)};
+let D=null,T=null,view='home',step=0,sub0=0,prevView='home';
+const fiscal=()=>C.fiscais.find(f=>f.id===(D&&D.fiscalId))||C.fiscais[0]||{nome:'',cargo:'',mat:''};
+
+/* ---------- Números ---------- */
+const numOf=(t,k)=>{if(!t)return '';if(t.modo==='manual'){const v=(t.numMan||'').trim();return v?(v.includes('/')?v:`${v}/${t.ano}`):`___/${t.ano}`}
+ const pre=k==='med'?(C.prefMed||'MC'):(C.prefixo||'NC'),nx=k==='med'?C.proxMed:C.proxNum;return `${pre} ${String(t.numAuto||nx).padStart(3,'0')}/${t.ano}`};
+const finalize=(t,k)=>{if(t.modo!=='manual'&&!t.numAuto){if(k==='med')t.numAuto=C.proxMed++;else t.numAuto=C.proxNum++;saveCfg()}t.status='finalizada'};
 const saveCfg=()=>put('ns.cfg',C);
-let dT;const saveDraft=()=>{clearTimeout(dT);dT=setTimeout(()=>put('ns.draft',N),300)};
-const fiscal=()=>C.fiscais.find(f=>f.id===N.fiscalId)||C.fiscais[0]||{nome:'',cargo:''};
-const numOf=n=>{if(n.modo==='manual'){const v=(n.numMan||'').trim();return v?(v.includes('/')?v:`${v}/${n.ano}`):`___/${n.ano}`}
- return `${C.prefixo||'NC'} ${String(n.numAuto||C.proxNum).padStart(3,'0')}/${n.ano}`};
-const numTxt=()=>numOf(N);
-const numLock=()=>N.modo!=='manual'&&!!N.numAuto;
+
+/* ---------- Textos da notificação ---------- */
 const lowerFirst=s=>/^[A-ZÀ-Ý]([a-zà-ÿ]|\s)/.test(s)?s[0].toLowerCase()+s.slice(1):s;
-const vincDef=()=>N.tipo==='pj'?'com sede na':'proprietário(a) do imóvel localizado na';
-const introAuto=()=>{const pj=N.tipo==='pj';const m={orgao:C.t.orgao,tratamento:pj?'a empresa':'o(a) denunciado(a)',NOME:(N.nome||'__________').toUpperCase(),
- inscricao:N.doc?(pj?', inscrita no CNPJ sob o nº **':', inscrito(a) no CPF sob o nº **')+N.doc+'**':'',vinculo:N.vinculo||vincDef(),sede:N.vinculo||vincDef(),
- endereco:N.endFisc||N.endNot||'__________',coordenadas:N.coord?', Coordenadas Geográficas (DATUM WGS 84): '+N.coord:''};
+const vincDef=()=>D.tipo==='pj'?'com sede na':'proprietário(a) do imóvel localizado na';
+const introAuto=()=>{const pj=D.tipo==='pj';const m={orgao:C.t.orgao,tratamento:pj?'a empresa':'o(a) denunciado(a)',NOME:(D.nome||'__________').toUpperCase(),
+ inscricao:D.doc?(pj?', inscrita no CNPJ sob o nº **':', inscrito(a) no CPF sob o nº **')+D.doc+'**':'',vinculo:D.vinculo||vincDef(),sede:D.vinculo||vincDef(),
+ endereco:D.endFisc||D.endNot||'__________',coordenadas:D.coord?', Coordenadas Geográficas (DATUM WGS 84): '+D.coord:''};
  return C.t.intro.replace(/\{(\w+)\}/g,(a,k)=>k in m?m[k]:a).replace(/,\s*,/g,',').replace(/ {2,}/g,' ')};
-const introTxt=()=>N.intro??introAuto();
-const compTxt=()=>{const d=parseD(N.compData);return C.t.comp.replace('{data}',d?br(d):'___/___/____').replace('{hora}',N.compHora?N.compHora.replace(':','h'):'__h__').replace('{local}',C.t.local)};
+const introTxt=n=>n.intro??introAuto();
+const compTxt=n=>{const d=parseD(n.compData);return C.t.comp.replace('{data}',d?br(d):'___/___/____').replace('{hora}',n.compHora?n.compHora.replace(':','h'):'__h__').replace('{local}',C.t.local)};
 const prazoTxt=it=>{if(it.modo==='imediato')return['De imediato',''];if(it.modo==='continuo')return['Determinação permanente',''];
- const n=+it.prazo||0;const d=parseD(N.cienData||N.data);const fim=d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;return[`${n} (${ext(n)}) dia${n===1?'':'s'}`,fim?'vence em '+br(fim)+(N.cienData?'':' se a ciência for hoje'):'']};
+ const n=+it.prazo||0;const d=parseD(D.sig.cienData||D.data);const fim=d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;return[`${n} (${ext(n)}) dia${n===1?'':'s'}`,fim?'vence em '+br(fim)+(D.sig.cienData?'':' se a ciência for hoje'):'']};
 const itemTxt=it=>{const t=(it.texto||it.titulo||'').trim();
  if(it.modo==='dias'&&!/^no prazo/i.test(t)){const n=+it.prazo||0;return `No prazo de ${n} (${ext(n)}) dia${n===1?'':'s'}, a contar da ciência desta, ${lowerFirst(t)}`}
  if(it.modo==='imediato'&&!/^(de )?imediat/i.test(t))return `De imediato, ${lowerFirst(t)}`;return cap(t)};
-const docItems=()=>[...N.itens.map(itemTxt),...(N.compOn?[compTxt()]:[])];
-const dataExt=()=>{const d=parseD(N.data)||new Date();return `${C.cidade}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}.`};
-const dataCurta=()=>`${C.cidade}${/\/RS$/.test(C.cidade)?'':'/RS'}, ${br(parseD(N.data)||new Date())}.`;
-const CIOPT=[['funcionario',()=>`funcionário na sede (cargo: ${N.cienCargo||'______________'})`],['socio',()=>'sócio administrador'],['proprio',()=>'próprio responsável'],['representante',()=>'representante legal / procurador'],['negou',()=>'negou-se a assinar']];
-const ciSel=()=>N.recusa?'negou':(N.sigN||N.recNome?N.cienTipo:'');
+const docItems=n=>[...n.itens.map(itemTxt),...(n.compOn?[compTxt(n)]:[])];
+const dataExt=()=>{const d=parseD(D.data)||new Date();return `${C.cidade}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}.`};
+const dataCurta=()=>`${C.cidade}${/\/RS$/.test(C.cidade)?'':'/RS'}, ${br(parseD(D.data)||new Date())}.`;
+const CIOPT=[['funcionario',S=>`funcionário na sede (cargo: ${S.cienCargo||'______________'})`],['socio',()=>'sócio administrador'],['proprio',()=>'próprio responsável'],['representante',()=>'representante legal / procurador'],['negou',()=>'negou-se a assinar']];
+const ciSel=S=>S.recusa?'negou':(S.sigN||S.recNome?S.cienTipo:'');
+
+/* ---------- Geo ---------- */
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf);let sec=((mf-m)*60).toFixed(1);if(sec==='60.0'){sec='0.0'}return `${d}°${pad2(m)}'${sec.padStart(4,'0')}"${v<0?n:p}`};
+const dmsPair=p=>`${dms(p[0],'N','S')} e ${dms(p[1],'L','O')}`;
+const RT=6371008.8,rad=Math.PI/180;
+const proj=pts=>{const la0=pts.reduce((a,p)=>a+p[0],0)/pts.length;return pts.map(p=>[RT*p[1]*rad*Math.cos(la0*rad),RT*p[0]*rad])};
+const areaM2=pts=>{if(pts.length<3)return 0;const q=proj(pts);let s=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length];s+=p[0]*n[1]-n[0]*p[1]});return Math.abs(s/2)};
+const perim=pts=>{if(pts.length<2)return 0;const q=proj(pts);let s=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length];s+=Math.hypot(n[0]-p[0],n[1]-p[1])});return s};
+const fmtN=(n,d=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtArea=a=>`${fmtN(a,a<100?1:0)} m² (${fmtN(a/1e4,a<1e4?4:2)} ha)`;
+const centroid=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];
+const geoOk=g=>!!g&&g.modo!=='nada'&&(g.modo==='ponto'?g.pts.length===1:g.pts.length>=3);
+const geoInfo=g=>{if(!g||g.modo==='nada')return '';if(!g.pts.length)return 'Nada marcado ainda.';if(g.modo==='ponto')return 'Ponto: '+dmsPair(g.pts[0]);
+ if(g.pts.length<3)return `${g.pts.length} vértice(s) – marque pelo menos 3.`;return `Área: ${fmtArea(areaM2(g.pts))} · ${g.pts.length} vértices · perímetro ${fmtN(perim(g.pts))} m`};
+const coordMed=()=>{const g=D.med&&D.med.geo;if(geoOk(g))return (g.modo==='area'?'centro da área: ':'')+dmsPair(g.modo==='area'?centroid(g.pts):g.pts[0]);return D.coord||''};
+const areaTxt=()=>{const g=D.med&&D.med.geo;return g&&g.modo==='area'&&g.pts.length>2?fmtArea(areaM2(g.pts)):''};
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+async function mapSnap(g,noTiles){if(!geoOk(g))return null;const W=1000,H=620,pts=g.pts;
+ const X=(lon,z)=>(lon+180)/360*256*2**z,Y=(lat,z)=>{const s=Math.sin(lat*rad);return (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+ let z=18;if(g.modo==='area'){for(z=19;z>3;z--){const xs=pts.map(p=>X(p[1],z)),ys=pts.map(p=>Y(p[0],z));if(Math.max(...xs)-Math.min(...xs)<W*.62&&Math.max(...ys)-Math.min(...ys)<H*.62)break}}
+ const xs=pts.map(p=>X(p[1],z)),ys=pts.map(p=>Y(p[0],z)),ox=(Math.max(...xs)+Math.min(...xs))/2-W/2,oy=(Math.max(...ys)+Math.min(...ys))/2-H/2;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#dfe5e2';x.fillRect(0,0,W,H);let ok=0;
+ if(!noTiles){const tl=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++)tl.push([tx,ty]);
+  await Promise.all(tl.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,9000);im.onload=()=>{clearTimeout(t);x.drawImage(im,tx*256-ox,ty*256-oy);ok++;res()};im.onerror=()=>{clearTimeout(t);res()};im.src=ESRI.replace('{z}',z).replace('{y}',ty).replace('{x}',tx)})))}
+ const P=p=>[X(p[1],z)-ox,Y(p[0],z)-oy];
+ if(g.modo==='area'){x.beginPath();pts.forEach((p,i)=>{const [a,b]=P(p);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fillStyle='rgba(255,59,48,.24)';x.fill();x.lineWidth=4;x.strokeStyle='#FF3B30';x.stroke();
+  x.font='bold 20px Arial';pts.forEach((p,i)=>{const [a,b]=P(p);x.beginPath();x.arc(a,b,6,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle='#FF3B30';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText('P'+(i+1),a+9,b-9);x.fillStyle='#fff';x.fillText('P'+(i+1),a+9,b-9)})}
+ else{const [a,b]=P(pts[0]);x.beginPath();x.arc(a,b,13,0,7);x.fillStyle='#FF3B30';x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}
+ const la=centroid(pts)[0],mpp=156543.03392*Math.cos(la*rad)/2**z;let len=mpp*160;const e10=10**Math.floor(Math.log10(len)),f=len/e10;len=(f<2?1:f<5?2:5)*e10;const px=len/mpp;
+ x.fillStyle='rgba(255,255,255,.88)';x.fillRect(14,H-50,px+24,36);x.fillStyle='#111';x.fillRect(26,H-24,px,5);x.font='bold 16px Arial';x.fillText(len>=1000?fmtN(len/1000,1)+' km':fmtN(len)+' m',26,H-30);
+ x.fillStyle='rgba(255,255,255,.88)';x.beginPath();x.arc(W-40,42,26,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(W-40,22);x.lineTo(W-50,50);x.lineTo(W-40,44);x.lineTo(W-30,50);x.closePath();x.fill();x.font='bold 14px Arial';x.fillText('N',W-45,64);
+ const at=ok?'Imagem: Esri World Imagery':'Sem imagem de satélite (sem internet)';x.font='13px Arial';const aw=x.measureText(at).width;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(W-aw-18,H-24,aw+12,20);x.fillStyle='#333';x.fillText(at,W-aw-12,H-9);
+ try{return c.toDataURL('image/jpeg',.8)}catch(e){return noTiles?null:mapSnap(g,true)}}
 
 /* ---------- Navegação ---------- */
-const show=()=>{
- $$('.step').forEach(s=>s.hidden=true);
- const isForm=view==='form';$('#steps').hidden=!isForm;
- if(isForm){$('#s'+step).hidden=false;$$('#steps button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.s===step);b.classList.toggle('done',+b.dataset.s<step)})}
- else $(view==='hist'?'#sHist':'#sCfg').hidden=false;
- $('#ttl').firstChild.nodeValue=isForm?['Dados','Itens e prazos','Assinaturas','Documento'][step]:view==='hist'?'Salvas':'Ajustes';
- $('#sub').textContent=isForm?`Nº ${numTxt()}${N.nome?' · '+N.nome:''}`:'SEMA · Fiscalização Ambiental';
+const EDIT={not:['#sItens','#sTexto','#sSig','#sDoc'],med:['#sMedidas','#sArea','#sSig','#sDoc']};
+const STEPN={not:['Itens','Texto','Assinaturas','Documento'],med:['Medidas','Área','Assinaturas','Documento']};
+const ed=()=>view==='not'||view==='med';
+const subTxt=()=>view==='home'?`SEMA · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
+function show(){
+ $$('.view').forEach(v=>v.hidden=true);
+ if(ed())$(EDIT[view][step]).hidden=false;else $({home:'#vHome',den:'#vDen',cfg:'#vCfg'}[view]).hidden=false;
+ const st=$('#steps');st.hidden=!ed();
+ if(ed()){st.innerHTML=STEPN[view].map((n,i)=>`<button data-s="${i}" aria-current="${i===step}" class="${i<step?'done':''}"><b>${i+1}</b>${n}</button>`).join('')}
+ $('#bBack').hidden=view==='home';$('#bNew').hidden=view!=='home';
+ $('#ttl').firstChild.nodeValue=view==='home'?'Denúncias':view==='den'?(D.denuncia?'Denúncia '+D.denuncia:'Nova denúncia'):view==='cfg'?'Ajustes':STEPN[view][step];
+ $('#sub').textContent=subTxt();
  renderFoot();
- if(isForm)[r0,r1,r2,r3][step]();else if(view==='hist')rHist();else rCfg();
- scrollTo(0,0);
-};
+ if(view==='home')rHome();else if(view==='den')rDen();else if(view==='cfg')rCfg();else (view==='not'?[rItens,rTexto,rSig,rDoc]:[rMedidas,rArea,rSig,rDoc])[step]();
+ scrollTo(0,0)}
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b){step=+b.dataset.s;show()}};
-$('#bHist').onclick=()=>{view=view==='hist'?'form':'hist';show()};
-$('#bCfg').onclick=()=>{view=view==='cfg'?'form':'cfg';show()};
-$('#bNew').onclick=async()=>{if((N.nome||N.itens.length)&&N.status!=='finalizada'&&!await ask('Nova notificação','O rascunho atual será guardado na lista de salvas. Começar outra?'))return;
- if(N.nome||N.itens.length)storeN();N=blank();put('ns.draft',N);view='form';step=0;show()};
-
-const ico={back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',pdf:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wa:'<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5z"/>'};
+const emptyDen=d=>!d.denuncia&&!d.nome&&!d.endFisc&&!d.not&&!d.med;
+$('#bBack').onclick=()=>{if(view==='cfg')view=prevView;else if(ed()){view='den';sub0=3}else if(view==='den'){if(emptyDen(D)){DB=DB.filter(x=>x!==D);save()}D=null;view='home'}show()};
+$('#bNew').onclick=()=>{D=newDen();DB.unshift(D);save();view='den';sub0=0;show()};
+$('#bCfg').onclick=()=>{if(view!=='cfg'){prevView=view;view='cfg'}show()};
+const ico={back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',pdf:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wa:'<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5z"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
-const renderFoot=()=>{const f=$('#foot');
- if(view!=='form'){f.innerHTML=`<button class="btn p" id="fBack">${svg('back')}Voltar à notificação</button>`;$('#fBack').onclick=()=>{view='form';show()};return}
- if(step<3){f.innerHTML=`${step?`<button class="btn" id="fPrev">${svg('back')}Voltar</button>`:''}<button class="btn p" id="fNext">${step===2?'Ver documento':'Próximo'}${svg('next')}</button>`;
-  if($('#fPrev'))$('#fPrev').onclick=()=>{step--;if(step===0)sub0=3;show()};$('#fNext').onclick=()=>{if(step===0&&sub0<3){sub0++;r0();scrollTo(0,0)}else{step++;show()}};return}
- f.innerHTML=`<button class="btn" id="fPdf">${svg('pdf')}PDF</button><button class="btn g" id="fWa">${svg('wa')}WhatsApp</button><button class="btn p" id="fMail">${svg('mail')}E-mail</button>`;
- $('#fPdf').onclick=()=>out('baixar');$('#fWa').onclick=()=>out('whats');$('#fMail').onclick=()=>out('email');
-};
+function renderFoot(){const f=$('#foot'),w=$('#footWrap');w.hidden=false;
+ if(view==='home'){f.innerHTML=`<button class="btn p" id="fNew">${svg('plus')}Nova denúncia</button>`;$('#fNew').onclick=()=>$('#bNew').click();return}
+ if(view==='cfg'){f.innerHTML=`<button class="btn p" id="fBack">${svg('back')}Voltar</button>`;$('#fBack').onclick=()=>$('#bBack').click();return}
+ if(view==='den'){if(sub0>=3){w.hidden=true;return}f.innerHTML=`<button class="btn p" id="fNext">Próximo${svg('next')}</button>`;$('#fNext').onclick=()=>{sub0++;rDen();scrollTo(0,0);renderFoot()};return}
+ if(step<3){f.innerHTML=`<button class="btn" id="fPrev">${svg('back')}Voltar</button><button class="btn p" id="fNext">${step===2?'Ver documento':'Próximo'}${svg('next')}</button>`;
+  $('#fPrev').onclick=()=>{if(step===0){view='den';sub0=3}else step--;show()};$('#fNext').onclick=()=>{step++;show()};return}
+ const k=[view];f.innerHTML=`<button class="btn" id="fPdf">${svg('pdf')}PDF</button><button class="btn g" id="fWa">${svg('wa')}WhatsApp</button><button class="btn p" id="fMail">${svg('mail')}E-mail</button>`;
+ $('#fPdf').onclick=()=>out(k,'baixar');$('#fWa').onclick=()=>out(k,'whats');$('#fMail').onclick=()=>out(k,'email')}
 
-/* ---------- Etapa 1: dados ---------- */
-const bind=root=>{root.querySelectorAll('[data-k]').forEach(el=>{el.value=N[el.dataset.k]??'';el.oninput=()=>{N[el.dataset.k]=el.value;saveDraft();
- if(['nome','doc','endFisc','endNot','coord','vinculo'].includes(el.dataset.k)&&N.intro===null)$('#intro').value=introAuto();if(el.dataset.k==='cienTipo')$('#cargoBox').hidden=el.value!=='funcionario';if(el.dataset.k==='numMan')$('#numAuto').textContent=numHint();
- if(['numMan','nome'].includes(el.dataset.k))$('#sub').textContent=`Nº ${numTxt()}${N.nome?' · '+N.nome:''}`}})};
-const numHint=()=>N.modo==='manual'?`Sai como “${numTxt()}”. Não altera a sequência do app (próxima: ${C.prefixo||'NC'} ${String(C.proxNum).padStart(3,'0')}).`:(numLock()?`${numTxt()} · número definitivo`:`${numTxt()} · provisório, confirmado ao gerar o PDF`);
-function r0(){
- $$('#subnav button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.u===sub0);b.onclick=()=>{sub0=+b.dataset.u;r0()}});
- $$('#s0 .card').forEach(c=>c.hidden=+c.dataset.u!==sub0);
+/* ---------- Ligação de campos ---------- */
+const bindTo=(root,attr,obj,after)=>root.querySelectorAll(`[data-${attr}]`).forEach(el=>{const k=el.dataset[attr];el.value=obj[k]??'';el.oninput=()=>{obj[k]=el.value;save();after&&after(k,el)}});
+
+/* ---------- Lista de denúncias ---------- */
+const chip=(t,k,n)=>t?`<span class="chip ${t.status==='finalizada'?'ok':'rs'}">${n} ${esc(t.modo==='manual'||t.numAuto?numOf(t,k):'· rascunho')}</span>`:'';
+function rHome(){const q=$('#q').value.toLowerCase();const it=DB.filter(d=>[d.denuncia,d.nome,d.endFisc,d.not&&numOf(d.not,'not'),d.med&&numOf(d.med,'med')].join(' ').toLowerCase().includes(q));
+ $('#denList').innerHTML=it.length?it.map(d=>`<div class="li" data-o="${esc(d.id)}"><b>${esc(d.denuncia?'Denúncia '+d.denuncia:'Denúncia sem número')}</b><small>${esc(d.nome||'Sem notificado')} · ${esc(br(parseD(d.data)))}</small>${d.endFisc?`<small>${esc(d.endFisc)}</small>`:''}<div class="chips">${chip(d.not,'not','Notificação')}${chip(d.med,'med','Termo')}${!d.not&&!d.med?'<span class="chip">Sem documentos</span>':''}</div></div>`).join('')
+  :`<div class="empty">${DB.length?'Nada encontrado.':'Nenhuma denúncia ainda. Toque em “Nova denúncia” para começar.'}</div>`}
+$('#q').oninput=rHome;
+$('#denList').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;D=DB.find(x=>x.id===o.dataset.o);view='den';sub0=(D.not||D.med)?3:0;show()};
+
+/* ---------- Denúncia ---------- */
+function rDen(){
+ $$('#subnav button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.u===sub0);b.onclick=()=>{sub0=+b.dataset.u;rDen();renderFoot()}});
+ $$('#vDen [data-u]').forEach(c=>{if(c.tagName!=='BUTTON')c.hidden=+c.dataset.u!==sub0});
  $('#selFiscal').innerHTML=C.fiscais.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
- bind($('#s0'));
- $('#vinc').placeholder=vincDef();
- $$('#segTipo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===N.tipo);b.onclick=()=>{N.tipo=b.dataset.v;saveDraft();if(N.intro===null)$('#intro').value=introAuto();r0()}});
- $$('#segNum button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===N.modo);b.onclick=()=>{N.modo=b.dataset.v;saveDraft();r0();$('#sub').textContent=`Nº ${numTxt()}${N.nome?' · '+N.nome:''}`;if(N.modo==='manual')$('#numMan').focus()}});
- $('#numMan').hidden=N.modo!=='manual';$('#numAuto').textContent=numHint();
- $('#lbNome').textContent=N.tipo==='pj'?'Razão social':'Nome completo';$('#lbDoc').textContent=N.tipo==='pj'?'CNPJ':'CPF';
- const ti=$('#intro');ti.value=introTxt();ti.oninput=()=>{N.intro=ti.value;saveDraft()};
-}
-$('#bIntroReset').onclick=()=>{N.intro=null;$('#intro').value=introAuto();saveDraft()};
-const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf);let sec=((mf-m)*60).toFixed(1);return `${d}°${pad2(m)}'${sec.padStart(4,'0')}"${v<0?n:p}`};
+ bindTo($('#vDen'),'k',D,k=>{if(k==='denuncia')$('#ttl').firstChild.nodeValue=D.denuncia?'Denúncia '+D.denuncia:'Nova denúncia';if(k==='nome')$('#sub').textContent=subTxt()});
+ $$('#segTipo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===D.tipo);b.onclick=()=>{D.tipo=b.dataset.v;save();rDen()}});
+ const pj=D.tipo==='pj';$('#lbNome').textContent=pj?'Razão social':'Nome completo';$('#lbDoc').textContent=pj?'CNPJ':'CPF';$('#rgBox').hidden=pj;$('#vinc').placeholder=vincDef();
+ const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='finalizada'?'gerado':'rascunho'}${n?' · '+n:''}`:'Ainda não criado.';
+ $('#stNot').textContent=st(D.not,'not',D.not?`${D.not.itens.length+(D.not.compOn?1:0)} item(ns)`:'');
+ $('#stMed').textContent=st(D.med,'med',D.med?(D.med.medidas.map(id=>MEDS.find(m=>m.id===id).nome.split(' ')[0]).join(', ')||'nenhuma medida marcada'):'');
+ $('#bOpenNot').textContent=D.not?'Abrir':'Criar notificação';$('#bOpenMed').textContent=D.med?'Abrir':'Criar termo';
+ $('#bDelNot').hidden=!D.not;$('#bDelMed').hidden=!D.med;$('#allCard').hidden=!(D.not||D.med);
+ $('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):''}
+$('#bOpenNot').onclick=()=>{if(!D.not){D.not=newNot();save()}T=D.not;view='not';step=0;show()};
+$('#bOpenMed').onclick=()=>{if(!D.med){D.med=newMed();save()}T=D.med;view='med';step=0;show()};
+$('#bDelNot').onclick=async()=>{if(await ask('Excluir notificação','Excluir a notificação desta denúncia? Não dá para desfazer.')){D.not=null;save();rDen()}};
+$('#bDelMed').onclick=async()=>{if(await ask('Excluir termo','Excluir o termo de medida cautelar desta denúncia? Não dá para desfazer.')){D.med=null;save();rDen()}};
+$('#bDelDen').onclick=async()=>{if(await ask('Excluir denúncia','Excluir esta denúncia e seus documentos deste aparelho? Não dá para desfazer.')){DB=DB.filter(x=>x!==D);save();D=null;view='home';show()}};
+const selK=()=>{const k=[];if(D.not&&$('#selNot').checked)k.push('not');if(D.med&&$('#selMed').checked)k.push('med');if(!k.length)toast('Marque pelo menos um documento.');return k};
+$('#allPdf').onclick=()=>{const k=selK();if(k.length)out(k,'baixar')};$('#allWa').onclick=()=>{const k=selK();if(k.length)out(k,'whats')};$('#allMail').onclick=()=>{const k=selK();if(k.length)out(k,'email')};
+
+/* GPS */
 const UF={'Acre':'AC','Alagoas':'AL','Amapá':'AP','Amazonas':'AM','Bahia':'BA','Ceará':'CE','Distrito Federal':'DF','Espírito Santo':'ES','Goiás':'GO','Maranhão':'MA','Mato Grosso':'MT','Mato Grosso do Sul':'MS','Minas Gerais':'MG','Pará':'PA','Paraíba':'PB','Paraná':'PR','Pernambuco':'PE','Piauí':'PI','Rio de Janeiro':'RJ','Rio Grande do Norte':'RN','Rio Grande do Sul':'RS','Rondônia':'RO','Roraima':'RR','Santa Catarina':'SC','São Paulo':'SP','Sergipe':'SE','Tocantins':'TO'};
 const fmtEnd=a=>{const rua=a.road||a.pedestrian||a.footway||a.path||'',bai=a.suburb||a.neighbourhood||a.quarter||a.hamlet||a.village||'',cid=a.city||a.town||a.municipality||'',uf=UF[a.state]||((a['ISO3166-2-lvl4']||'').split('-')[1]||'');
  return [rua?(rua+(a.house_number?', nº '+a.house_number:'')):'',bai?'Bairro '+bai:'',cid?(cid+(uf?'/'+uf:'')):'',a.postcode?'CEP '+a.postcode:''].filter(Boolean).join(', ')};
-let gpsEnd='';
-const showSug=t=>{gpsEnd=t;$('#gpsTxt').textContent=t;$('#gpsSug').hidden=!t};
-$('#gpsUse').onclick=()=>{N.endFisc=gpsEnd;$('[data-k=endFisc]').value=gpsEnd;if(N.intro===null)$('#intro').value=introAuto();saveDraft();showSug('');toast('Endereço preenchido. Confira o número e o bairro.')};
+let gpsEnd='';const showSug=t=>{gpsEnd=t;$('#gpsTxt').textContent=t;$('#gpsSug').hidden=!t};
+$('#gpsUse').onclick=()=>{D.endFisc=gpsEnd;$('#vDen [data-k=endFisc]').value=gpsEnd;save();showSug('');toast('Endereço preenchido. Confira o número e o bairro.')};
 $('#gpsNo').onclick=()=>showSug('');
-$('#bGps').onclick=()=>{if(!navigator.geolocation)return toast('GPS indisponível neste aparelho.');toast('Buscando localização…');
- navigator.geolocation.getCurrentPosition(async p=>{const {latitude:la,longitude:lo,accuracy:ac}=p.coords;N.coord=`${dms(la,'N','S')} e ${dms(lo,'L','O')}`;N.gps=[la,lo];$('[data-k=coord]').value=N.coord;if(N.intro===null)$('#intro').value=introAuto();saveDraft();
-  toast(`Localização obtida (±${Math.round(ac)} m). Buscando endereço…`);
-  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
-   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=pt-BR`,{signal:ctl.signal,headers:{'Accept':'application/json'}});clearTimeout(t);
-   const j=await r.json();const e=j&&j.address?fmtEnd(j.address):'';if(!e)throw 0;
-   if(!N.endFisc.trim()){N.endFisc=e;$('[data-k=endFisc]').value=e;if(N.intro===null)$('#intro').value=introAuto();saveDraft();toast('Endereço sugerido pelo GPS. Confira o número.')}else showSug(e)}
-  catch(err){toast('Coordenadas salvas. Sem internet para buscar o endereço agora.')}},
- ()=>toast('Não foi possível obter o GPS. Verifique a permissão de localização.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+const getPos=()=>new Promise((res,rej)=>{if(!navigator.geolocation)return rej();navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+$('#bGps').onclick=async()=>{toast('Buscando localização…');let p;try{p=await getPos()}catch(e){return toast('Não foi possível obter o GPS. Verifique a permissão de localização.')}
+ const {latitude:la,longitude:lo,accuracy:ac}=p.coords;D.gps=[la,lo];D.coord=dmsPair([la,lo]);$('#vDen [data-k=coord]').value=D.coord;save();toast(`Localização obtida (±${Math.round(ac)} m). Buscando endereço…`);
+ try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=pt-BR`,{signal:ctl.signal,headers:{'Accept':'application/json'}});clearTimeout(t);
+  const j=await r.json();const e=j&&j.address?fmtEnd(j.address):'';if(!e)throw 0;
+  if(!D.endFisc.trim()){D.endFisc=e;$('#vDen [data-k=endFisc]').value=e;save();toast('Endereço sugerido pelo GPS. Confira o número.')}else showSug(e)}
+ catch(err){toast('Coordenadas salvas. Sem internet para buscar o endereço agora.')}};
 
-/* ---------- Etapa 2: itens ---------- */
-function r1(){
- const box=$('#itens');
- box.innerHTML=N.itens.length?N.itens.map((it,i)=>{const [a,b]=prazoTxt(it);return `<div class="it" data-i="${i}">
+/* ---------- Numeração (notificação e termo) ---------- */
+function rNum(kind){const box=$(`.numbox[data-kind=${kind}]`),t=T,lockd=t.modo!=='manual'&&!!t.numAuto;
+ box.innerHTML=`<div class="f"><span>${kind==='not'?'Notificação nº':'Termo nº'}</span><div class="seg" role="group"><button data-v="auto">Sequência do app</button><button data-v="manual">Manual</button></div>
+ <input class="in nm" placeholder="ex.: 159/2026" autocomplete="off" style="margin-top:10px"><div class="hint nh"></div></div>`;
+ const inp=box.querySelector('.nm'),hint=box.querySelector('.nh');inp.value=t.numMan||'';inp.hidden=t.modo!=='manual';
+ const upd=()=>{hint.textContent=t.modo==='manual'?`Sai como “${numOf(t,kind)}”. Não altera a sequência do app.`:(lockd?`${numOf(t,kind)} · número definitivo`:`${numOf(t,kind)} · provisório, confirmado ao gerar o PDF`);$('#sub').textContent=subTxt()};
+ box.querySelectorAll('.seg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===t.modo);b.onclick=()=>{t.modo=b.dataset.v;save();rNum(kind);if(t.modo==='manual')box.querySelector('.nm').focus()}});
+ inp.oninput=()=>{t.numMan=inp.value;save();upd()};upd()}
+
+/* ---------- Notificação: itens ---------- */
+function rItens(){const n=T,box=$('#itens');
+ box.innerHTML=n.itens.length?n.itens.map((it,i)=>{const [a,b]=prazoTxt(it);return `<div class="it" data-i="${i}">
   <header><span class="n">${i+1}</span><input class="in t" data-f="titulo" value="${esc(it.titulo)}" style="min-height:38px;padding:6px 10px;font-size:15px" aria-label="Título do item">
-  <button class="mini" data-a="up" aria-label="Subir">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>'}</button>
+  <button class="mini" data-a="up" aria-label="Subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
   <button class="mini" data-a="del" aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <textarea class="in" data-f="texto" placeholder="Descreva a providência exigida">${esc(it.texto)}</textarea>
   <div class="pz"><label class="f"><span>Prazo</span><select class="in" data-f="modo"><option value="dias">Em dias</option><option value="imediato">Imediato</option><option value="continuo">Permanente (determinação)</option></select></label>
   <label class="f"${it.modo==='dias'?'':' hidden'}><span>Dias</span><input class="in" type="number" min="0" inputmode="numeric" data-f="prazo" value="${esc(it.prazo)}"></label>
   <span class="due">${esc(a)}${b?' · '+esc(b):''}</span></div></div>`}).join('')
   :'<div class="empty">Nenhum item ainda. Escolha do catálogo ou crie um item em branco.</div>';
- box.querySelectorAll('.it').forEach(el=>{const it=N.itens[+el.dataset.i];el.querySelector('[data-f=modo]').value=it.modo;
-  el.querySelectorAll('[data-f]').forEach(f=>{f.oninput=()=>{it[f.dataset.f]=f.value;saveDraft();if(f.dataset.f!=='texto'&&f.dataset.f!=='titulo'){if(f.dataset.f==='modo')r1();else{const [a,b]=prazoTxt(it);el.querySelector('.due').textContent=a+(b?' · '+b:'')}}}});
-  el.querySelector('[data-a=up]').onclick=()=>{const i=+el.dataset.i;if(i){[N.itens[i-1],N.itens[i]]=[N.itens[i],N.itens[i-1]];saveDraft();r1()}};
-  el.querySelector('[data-a=del]').onclick=()=>{N.itens.splice(+el.dataset.i,1);saveDraft();r1()}});
- $('#compOn').checked=N.compOn;$('#compBox').hidden=!N.compOn;bind($('#compBox'));
-}
-$('#compOn').onchange=e=>{N.compOn=e.target.checked;saveDraft();r1()};
-$('#bAddBlank').onclick=()=>{N.itens.push({titulo:'Item livre',texto:'',prazo:15,modo:'dias'});saveDraft();r1();const t=$$('#itens textarea').pop();t&&t.focus()};
+ box.querySelectorAll('.it').forEach(el=>{const it=n.itens[+el.dataset.i];el.querySelector('[data-f=modo]').value=it.modo;
+  el.querySelectorAll('[data-f]').forEach(f=>{f.oninput=()=>{it[f.dataset.f]=f.value;save();if(f.dataset.f==='modo')rItens();else if(f.dataset.f==='prazo'){const [a,b]=prazoTxt(it);el.querySelector('.due').textContent=a+(b?' · '+b:'')}}});
+  el.querySelector('[data-a=up]').onclick=()=>{const i=+el.dataset.i;if(i){[n.itens[i-1],n.itens[i]]=[n.itens[i],n.itens[i-1]];save();rItens()}};
+  el.querySelector('[data-a=del]').onclick=()=>{n.itens.splice(+el.dataset.i,1);save();rItens()}});
+ $('#compOn').checked=n.compOn;$('#compBox').hidden=!n.compOn;bindTo($('#compBox'),'t',n)}
+$('#compOn').onchange=e=>{T.compOn=e.target.checked;save();rItens()};
+$('#bAddBlank').onclick=()=>{T.itens.push({titulo:'Item livre',texto:'',prazo:15,modo:'dias'});save();rItens();const t=$$('#itens textarea').pop();t&&t.focus()};
 const catRender=()=>{const q=$('#catQ').value.toLowerCase();$('#catList').innerHTML=C.cat.filter(c=>(c.titulo+' '+c.texto).toLowerCase().includes(q)).map(c=>{
  const p=c.modo==='dias'?`${c.prazo} dias`:c.modo==='imediato'?'Imediato':'Permanente';
  return `<label class="ci"><input type="checkbox" value="${esc(c.id)}"><span><b>${esc(c.titulo)}</b><small>${esc(p)} · ${esc(c.texto.slice(0,110))}…</small></span></label>`}).join('')||'<p class="hint">Nada encontrado.</p>'};
 $('#bAddCat').onclick=()=>{$('#catQ').value='';catRender();$('#mCat').hidden=false};
 $('#catQ').oninput=catRender;
-$('#bCatOk').onclick=()=>{const ids=$$('#catList input:checked').map(i=>i.value);C.cat.filter(c=>ids.includes(c.id)).forEach(c=>N.itens.push({cid:c.id,titulo:c.titulo,texto:c.texto,prazo:c.prazo,modo:c.modo}));
- $('#mCat').hidden=true;saveDraft();r1();if(ids.length)toast(`${ids.length} item(ns) adicionado(s).`)};
+$('#bCatOk').onclick=()=>{const ids=$$('#catList input:checked').map(i=>i.value);C.cat.filter(c=>ids.includes(c.id)).forEach(c=>T.itens.push({cid:c.id,titulo:c.titulo,texto:c.texto,prazo:c.prazo,modo:c.modo}));
+ $('#mCat').hidden=true;save();rItens();if(ids.length)toast(`${ids.length} item(ns) adicionado(s).`)};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').hidden=true);
 
-/* ---------- Etapa 3: assinaturas ---------- */
-const stampCien=()=>{if(!N.cienData){N.cienData=today();N.cienHora=nowHM()}};
-const sigBox=(el,s,ph)=>{el.classList.toggle('ok',!!s);el.innerHTML=s?`<img src="${s.src}" alt="Assinatura">`:`<span class="ph">${ph}</span>`};
-function r2(){const f=fiscal();
- if(!N.sigF&&f.sig){N.sigF=f.sig;saveDraft()}
- sigBox($('#sigF'),N.sigF,'Toque para assinar (fiscal)');$('#sigFName').textContent=`${f.nome} – ${f.cargo}`;
- sigBox($('#sigN'),N.sigN,N.recusa?'Recusou-se a assinar':'Toque para o notificado assinar');
- $('#saveSig').checked=!!(f.sig&&N.sigF&&f.sig.src===N.sigF.src);
- $('#recusa').checked=N.recusa;$('#testBox').hidden=!N.recusa;$('#cargoBox').hidden=N.cienTipo!=='funcionario';if(!N.recContato&&N.fone){N.recContato=N.fone}$('#lbCien').textContent=N.recusa?'Data da recusa':'Data da ciência';bind($('#s2'));
-}
-$('#saveSig').onchange=e=>{const f=C.fiscais.find(x=>x.id===N.fiscalId);if(!f)return;f.sig=e.target.checked&&N.sigF?N.sigF:null;saveCfg();toast(e.target.checked?'Assinatura padrão guardada neste aparelho.':'Assinatura padrão removida.')};
-$('#recusa').onchange=e=>{N.recusa=e.target.checked;if(N.recusa){N.sigN=null;stampCien()}saveDraft();r2()};
-$('#sigF').onclick=()=>openPad('Assinatura do fiscal',s=>{N.sigF=s;saveDraft();r2()});
-$('#sigN').onclick=()=>{if(N.recusa)return;openPad('Assinatura do notificado',s=>{N.sigN=s;stampCien();saveDraft();r2()})};
+/* ---------- Notificação: texto ---------- */
+function rTexto(){rNum('not');const ti=$('#intro');ti.value=introTxt(T);ti.oninput=()=>{T.intro=ti.value;save()};bindTo($('#sTexto'),'t',T)}
+$('#bIntroReset').onclick=()=>{T.intro=null;$('#intro').value=introAuto();save()};
 
+/* ---------- Termo: medidas e infrações ---------- */
+function rMedidas(){const m=T;rNum('med');
+ if(m.motivos===null){m.motivos=C.tm.motivos.replace('{data}',br(parseD(D.data))||'___');save()}
+ $('#mlist').innerHTML=MEDS.map(x=>`<label><input type="checkbox" value="${x.id}" ${m.medidas.includes(x.id)?'checked':''}><span><b>${esc(x.nome)}</b><small>Art. 101, ${x.inc}</small></span></label>`).join('');
+ $$('#mlist input').forEach(i=>i.onchange=()=>{m.medidas=MEDS.filter(x=>$(`#mlist input[value=${x.id}]`).checked).map(x=>x.id);save();$('#sub').textContent=subTxt()});
+ $('#infSel').innerHTML=m.infr.length?m.infr.map(id=>{const f=INF0.find(x=>x.id===id);return f?`<div class="inf"><div><b>${esc(f.ref)} – ${esc(f.norma)}</b><small>${esc(f.resumo)}</small></div><button class="mini" data-rm="${esc(id)}" aria-label="Remover" style="width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer">✕</button></div>`:''}).join(''):'<p class="hint" style="margin:0 0 10px">Nenhum artigo escolhido.</p>';
+ $$('#infSel [data-rm]').forEach(b=>b.onclick=()=>{m.infr=m.infr.filter(x=>x!==b.dataset.rm);save();rMedidas()});
+ bindTo($('#sMedidas'),'t',m)}
+const infRender=()=>{const q=$('#infQ').value.toLowerCase();let g='';$('#infList').innerHTML=INF0.filter(f=>(f.ref+' '+f.resumo+' '+f.texto+' '+f.grupo).toLowerCase().includes(q)).map(f=>{const h=f.grupo!==g?`<div style="font-size:12px;font-weight:800;color:var(--accText);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 2px">${esc(g=f.grupo)}</div>`:'';
+ return h+`<label class="ci"><input type="checkbox" value="${esc(f.id)}" ${T.infr.includes(f.id)?'checked':''}><span><b>${esc(f.ref)} · ${esc(f.resumo)}</b><small>${esc(f.norma)} · ${esc(f.multa)}</small></span></label>`}).join('')||'<p class="hint">Nada encontrado.</p>'};
+$('#bAddInf').onclick=()=>{$('#infQ').value='';infRender();$('#mInf').hidden=false};
+$('#infQ').oninput=infRender;
+$('#bInfOk').onclick=()=>{const on=$$('#infList input').filter(i=>i.checked).map(i=>i.value),off=$$('#infList input').filter(i=>!i.checked).map(i=>i.value);
+ T.infr=[...T.infr.filter(x=>!off.includes(x)),...on.filter(x=>!T.infr.includes(x))];$('#mInf').hidden=true;save();rMedidas()};
+$('#bSugDesc').onclick=async()=>{const m=T;if(!m.medidas.length)return toast('Marque pelo menos uma medida.');
+ if(m.descricao.trim()&&!await ask('Sugerir texto','Substituir a descrição atual pela sugestão?','Substituir'))return;
+ const a=areaTxt();m.descricao=m.medidas.map(id=>MEDS.find(x=>x.id===id).sug.replace('{area}',a?`, com área aproximada de ${a}`:'')).join('\n');$('#sMedidas [data-t=descricao]').value=m.descricao;save()};
+
+/* ---------- Termo: área no mapa ---------- */
+let map=null,lyr=null;
+function drawGeo(){const g=T.geo,Lf=window.L;if(lyr&&Lf){lyr.clearLayers();
+  if(g.modo==='area'&&g.pts.length){(g.pts.length>2?Lf.polygon(g.pts,{color:'#FF3B30',weight:3,fillOpacity:.22}):Lf.polyline(g.pts,{color:'#FF3B30',weight:3})).addTo(lyr);g.pts.forEach(p=>Lf.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#FF3B30',fillOpacity:1}).addTo(lyr))}
+  if(g.modo==='ponto'&&g.pts.length)Lf.circleMarker(g.pts[0],{radius:10,color:'#fff',weight:3,fillColor:'#FF3B30',fillOpacity:1}).addTo(lyr)}
+ $('#mapInfo').textContent=geoInfo(g)}
+const addPt=p=>{const g=T.geo;p=[+p[0].toFixed(7),+p[1].toFixed(7)];if(g.modo==='ponto')g.pts=[p];else g.pts.push(p);T.mapImg=null;save();drawGeo()};
+function rArea(){const g=T.geo,Lf=window.L;
+ $$('#segGeo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===g.modo);b.onclick=()=>{if(b.dataset.v!==g.modo){g.modo=b.dataset.v;if(g.modo==='ponto'&&g.pts.length>1)g.pts=[g.pts[g.pts.length-1]];T.mapImg=null;save()}rArea()}});
+ const nada=g.modo==='nada';$('#map').hidden=nada;$('.maptools').hidden=nada;
+ $('#mapHint').textContent=nada?'O termo sai sem croqui; as coordenadas da denúncia continuam no texto.':g.modo==='area'?'Toque no mapa para marcar os vértices da área, na ordem. “Minha posição” adiciona um vértice onde você está (dá para contornar a área a pé).':'Toque no mapa para marcar o ponto, ou use “Minha posição”.';
+ if(nada){$('#mapInfo').textContent='';return}
+ if(!Lf){$('#map').innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border-radius:0">Mapa indisponível sem internet.<br>Use “Minha posição” para marcar pelo GPS.</div>';drawGeo();return}
+ if(!map){map=Lf.map('map',{zoomControl:true});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);lyr=Lf.layerGroup().addTo(map);map.on('click',e=>addPt([e.latlng.lat,e.latlng.lng]))}
+ setTimeout(()=>{map.invalidateSize();if(g.pts.length>1)map.fitBounds(Lf.latLngBounds(g.pts).pad(.35));else if(g.pts.length)map.setView(g.pts[0],18);else if(D.gps)map.setView(D.gps,18);else map.setView([-29.944,-50.9919],14);drawGeo()},60)}
+$('#mUndo').onclick=()=>{T.geo.pts.pop();T.mapImg=null;save();drawGeo()};
+$('#mClear').onclick=async()=>{if(T.geo.pts.length&&!await ask('Limpar marcação','Apagar todos os pontos marcados?','Apagar'))return;T.geo.pts=[];T.mapImg=null;save();drawGeo()};
+$('#mGps').onclick=async()=>{toast('Buscando localização…');try{const p=await getPos(),ll=[p.coords.latitude,p.coords.longitude];addPt(ll);if(map)map.setView(ll,Math.max(map.getZoom(),18));toast(`Ponto marcado (±${Math.round(p.coords.accuracy)} m).`)}catch(e){toast('Não foi possível obter o GPS.')}};
+
+/* ---------- Assinaturas (comuns aos dois documentos) ---------- */
+const stampCien=S=>{if(!S.cienData){S.cienData=today();S.cienHora=nowHM()}};
+const sigBox=(el,s,ph)=>{el.classList.toggle('ok',!!s);el.innerHTML=s?`<img src="${s.src}" alt="Assinatura">`:`<span class="ph">${ph}</span>`};
+function rSig(){const f=fiscal(),S=D.sig;
+ if(!S.sigF&&f.sig){S.sigF=f.sig;save()}
+ sigBox($('#sigF'),S.sigF,'Toque para assinar (fiscal)');$('#sigFName').textContent=`${f.nome} – ${f.cargo}`;
+ sigBox($('#sigN'),S.sigN,S.recusa?'Recusou-se a assinar':'Toque para o notificado assinar');
+ $('#saveSig').checked=!!(f.sig&&S.sigF&&f.sig.src===S.sigF.src);
+ if(!S.recContato&&D.fone)S.recContato=D.fone;
+ $('#recusa').checked=S.recusa;$('#testBox').hidden=!S.recusa;$('#cargoBox').hidden=S.cienTipo!=='funcionario';$('#lbCien').textContent=S.recusa?'Data da recusa':'Data da ciência';
+ bindTo($('#sSig'),'s',S,(k,el)=>{if(k==='cienTipo')$('#cargoBox').hidden=el.value!=='funcionario'})}
+$('#saveSig').onchange=e=>{const f=C.fiscais.find(x=>x.id===D.fiscalId);if(!f)return;f.sig=e.target.checked&&D.sig.sigF?D.sig.sigF:null;saveCfg();toast(e.target.checked?'Assinatura padrão guardada neste aparelho.':'Assinatura padrão removida.')};
+$('#recusa').onchange=e=>{const S=D.sig;S.recusa=e.target.checked;if(S.recusa){S.sigN=null;stampCien(S)}save();rSig()};
+$('#sigF').onclick=()=>openPad('Assinatura do fiscal',s=>{D.sig.sigF=s;save();rSig()});
+$('#sigN').onclick=()=>{if(D.sig.recusa)return;openPad('Assinatura do notificado',s=>{D.sig.sigN=s;stampCien(D.sig);save();rSig()})};
 const cv=$('#cv');let ctx,drawing=false,last=null,bb,empty=true,padCb;
 const sizeCv=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx=cv.getContext('2d');ctx.scale(d,d);
  ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a63';empty=true;bb={x0:1e9,y0:1e9,x1:-1,y1:-1}};
@@ -657,55 +945,71 @@ $('#padOk').onclick=()=>{if(empty)return toast('Assine no espaço em branco.');c
  o.getContext('2d').drawImage(cv,x*d,y*d,w*d,h*d,0,0,o.width,o.height);
  $('#pad').hidden=true;padCb({src:o.toDataURL('image/png'),w:o.width,h:o.height})};
 
-/* ---------- Etapa 4: documento ---------- */
+/* ---------- Prévia em HTML ---------- */
 const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
-function docHTML(){const f=fiscal(),cd=parseD(N.cienData),hi=headImg(),qi=qrImg(),sel=ciSel();
- const notif=(N.nome||'__________').toUpperCase()+(N.denuncia?' – Denúncia nº '+N.denuncia:'')+(N.relatorio?` (Relatório de Fiscalização nº ${N.relatorio})`:'');
- const rod=C.t.rodape.replace('{numero}',numTxt()).split('\n');
- const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;
- const recNome=N.recusa?'':(N.recNome||(N.sigN?N.nome:''));
- return `${hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd">${C.logo?`<img src="${C.logo}" alt="">`:''}<div><b>${esc(C.cab1)}</b>${esc(C.cab2)}<br>${esc(C.cab3)}<br>${esc(C.cab4)}</div></div>`}
- <p class="dt">${esc(dataExt())}</p>
- <div class="lb">${N.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(N.processo)}</p>`:''}<p><b>Notificação Nº:</b> ${esc(numTxt())}</p>${N.modo!=='manual'?'<p class="nc"><span class="nci">!</span>Notificação de campo</p>':''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
- <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt())}</p>
- <ol>${docItems().map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
- ${N.obs?`<p class="in1">${rh(N.obs)}</p>`:''}
+const headHTML=()=>{const hi=headImg();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd">${C.logo?`<img src="${C.logo}" alt="">`:''}<div><b>${esc(C.cab1)}</b>${esc(C.cab2)}<br>${esc(C.cab3)}<br>${esc(C.cab4)}</div></div>`};
+const markHTML=t=>`<p class="nc"><span class="nci">!</span>${t}</p>`;
+function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
+ const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+ return `<div class="fs"><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
+ <p class="dt2">${esc(dataCurta())}</p>
+ <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)} <b>Contato:</b> ${u(S.recusa?'':S.recContato,7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:''}</div>
+ <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
+ <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
+const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft"><b>${esc(r[0]||'')}</b><br>${esc(r.slice(1).join(' '))}</div>`};
+function docNot(){const n=D.not,qi=qrImg();
+ const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'')+(D.relatorio?` (Relatório de Fiscalização nº ${D.relatorio})`:'');
+ return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
+ <div class="lb">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificação Nº:</b> ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML('Notificação de campo'):''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
+ <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
+ <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
+ ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
  <p class="in1"><b>${esc(C.t.fechamento)}</b></p>
  <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box">${rh(C.t.cumprimento)}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
  ${C.obsDocOn?`<p class="nd">${esc(C.t.obsDoc)}</p>`:''}
- <div class="fs"><div class="im">${N.sigF?`<img src="${N.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
- <p class="dt2">${esc(dataCurta())}</p>
- <div class="ci"><b>CIÊNCIA DO NOTIFICADO</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(N.cienHora?' às '+N.cienHora:''):'',7)} <b>Contato:</b> ${u(N.recusa?'':N.recContato,7)}</p>${N.recusa&&N.testemunha?`<p><b>Testemunha:</b> ${esc(N.testemunha)}</p>`:''}</div>
- <div class="cis"><div class="im">${N.sigN?`<img src="${N.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do notificado</small></div></div></div>
- <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t())}`).join(' ')}</p>
- <div class="ft"><b>${esc(rod[0]||'')}</b><br>${esc(rod.slice(1).join(' '))}</div>`}
+ ${sigHTML('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
+function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;const sec=t=>`<h4 class="sec">${++sn}. ${esc(t)}</h4>`;
+ const fl=(l,v)=>`<p class="fl"><b>${esc(l)}:</b> ${v?esc(v):'—'}</p>`;
+ const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
+ return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
+ <div class="tt2">TERMO DE MEDIDA ADMINISTRATIVA DE CARÁTER CAUTELAR<br>Nº ${esc(numOf(m,'med'))}</div>${m.modo!=='manual'?`<div style="display:flex;justify-content:center">${markHTML('Emitido em campo')}</div>`:''}
+ <div class="lb" style="margin-top:10px">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}${D.denuncia?`<p><b>Denúncia nº:</b> ${esc(D.denuncia)}${D.relatorio?` (Relatório de Fiscalização nº ${esc(D.relatorio)})`:''}</p>`:''}${D.auto?`<p><b>Auto de Infração nº:</b> ${esc(D.auto)}</p>`:''}</div>
+ ${sec('Identificação do autuado')}${fl(pj?'Razão social':'Nome',(D.nome||'').toUpperCase())}${fl(pj?'CNPJ':'CPF',D.doc+(D.rg&&!pj?' · RG '+D.rg:''))}${fl('Endereço para notificações',D.endNot||D.endFisc)}${D.fone||D.email?fl('Contato',[D.fone,D.email].filter(Boolean).join(' · ')):''}
+ ${sec('Dados da infração')}${fl('Constatação',`${br(parseD(D.data))} às ${D.hora}`)}${fl('Local',D.endFisc)}${D.ref?fl('Ponto de referência',D.ref):''}${fl('Coordenadas (SIRGAS 2000)',coordMed())}${areaTxt()?fl('Área',areaTxt()):''}
+ ${infs.length?`<p class="fl"><b>Dispositivos infringidos:</b></p>${infs.map(f=>`<p class="inf2"><b>${esc(f.ref)} do ${esc(f.norma)}:</b> ${esc(f.texto)}<br><i>Penalidade prevista: ${esc(f.multa)}</i></p>`).join('')}`:''}
+ ${sec('Medida administrativa de caráter cautelar aplicada')}<p class="in1">${rh(C.tm.intro)}</p>
+ <div class="mk">${MEDS.map(x=>`<p>${m.medidas.includes(x.id)?'☒ <b>':'☐ '}${esc(x.nome.toUpperCase())}${m.medidas.includes(x.id)?'</b>':''} <small>(art. 101, ${x.inc})</small></p>`).join('')}${m.outra?`<p>☒ <b>${esc(m.outra.toUpperCase())}</b></p>`:''}</div>
+ ${m.descricao?`<p><b>Descrição da medida:</b> ${rh(m.descricao)}</p>`:''}${m.motivos?`<p><b>Motivos:</b> ${rh(m.motivos)}</p>`:''}${m.medidas.includes('embargo')?`<p class="in1">${rh(C.tm.embargo)}</p>`:''}
+ ${geoOk(g)?`${sec(g.modo==='area'?'Croqui da área':'Localização')}<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}<small>${esc(geoInfo(g))}${g.modo==='area'?'<br>Vértices (SIRGAS 2000): '+esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; ')):''}</small></div>`:''}
+ ${sec('Advertências')}<p class="in1">${rh(C.tm.advert)}</p>
+ ${sigHTML('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-const guiaSug=()=>{const ids=N.itens.map(i=>i.cid);const g=[];if(ids.some(i=>['i-lic-reg','i-lo','i-cessar','i-autlic'].includes(i)))g.push('g-licenca');if(ids.includes('i-arb'))g.push('g-arvore');return g};
-const guiaSel=()=>C.guias.filter(g=>(N.guias||[]).includes(g.id));
-const guiaMsg=()=>{const gs=guiaSel();if(!gs.length)return '';return `Olá! Seguem as orientações da SEMA Gravataí referentes à Notificação de Fiscalização nº ${numTxt()}${N.denuncia?' (Denúncia nº '+N.denuncia+')':''}:\n\n`+gs.map(g=>g.texto.trim()).join('\n\n— — —\n\n')};
-const waLink=t=>{const f=(N.fone||N.recContato||'').replace(/\D/g,'');return `https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(t)}`};
-function rGuias(){if(N.guias===null){N.guias=guiaSug();saveDraft()}
- $('#guiaList').innerHTML=C.guias.length?C.guias.map(g=>`<label class="ci" style="border-bottom:1px solid var(--line)"><input type="checkbox" value="${esc(g.id)}" ${N.guias.includes(g.id)?'checked':''}><span><b>${esc(g.titulo)}</b></span></label>`).join(''):'<p class="hint">Nenhum passo a passo cadastrado. Adicione em Ajustes.</p>';
- $$('#guiaList input').forEach(i=>i.onchange=()=>{N.guias=$$('#guiaList input:checked').map(x=>x.value);saveDraft();if(!$('#guiaPrev').hidden)$('#guiaPrev').textContent=guiaMsg()||'Nenhum marcado.'});
+async function rDoc(){$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+ const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
+ $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
+ if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
+
+/* ---------- Passo a passo ---------- */
+const guiaSug=()=>{const ids=D.not.itens.map(i=>i.cid);const g=[];if(ids.some(i=>['i-lic-reg','i-lo','i-cessar','i-autlic'].includes(i)))g.push('g-licenca');if(ids.includes('i-arb'))g.push('g-arvore');return g};
+const guiaMsg=()=>{if(!D.not)return '';const gs=C.guias.filter(g=>(D.not.guias||[]).includes(g.id));if(!gs.length)return '';return `Olá! Seguem as orientações da SEMA Gravataí referentes à Notificação de Fiscalização nº ${numOf(D.not,'not')}${D.denuncia?' (Denúncia nº '+D.denuncia+')':''}:\n\n`+gs.map(g=>g.texto.trim()).join('\n\n— — —\n\n')};
+const waLink=t=>{const f=(D.fone||D.sig.recContato||'').replace(/\D/g,'');return `https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(t)}`};
+function rGuias(){const n=D.not;if(n.guias===null){n.guias=guiaSug();save()}
+ $('#guiaList').innerHTML=C.guias.length?C.guias.map(g=>`<label class="ci" style="border-bottom:1px solid var(--line)"><input type="checkbox" value="${esc(g.id)}" ${n.guias.includes(g.id)?'checked':''}><span><b>${esc(g.titulo)}</b></span></label>`).join(''):'<p class="hint">Nenhum passo a passo cadastrado. Adicione em Ajustes.</p>';
+ $$('#guiaList input').forEach(i=>i.onchange=()=>{n.guias=$$('#guiaList input:checked').map(x=>x.value);save();if(!$('#guiaPrev').hidden)$('#guiaPrev').textContent=guiaMsg()||'Nenhum marcado.'});
  $('#guiaPrev').hidden=true}
 $('#bGuiaCopy').onclick=async()=>{const t=guiaMsg();if(!t)return toast('Marque pelo menos um passo a passo.');try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){$('#guiaPrev').hidden=false;$('#guiaPrev').textContent=t;toast('Selecione o texto abaixo para copiar.')}};
 $('#bGuiaVer').onclick=()=>{const p=$('#guiaPrev');p.hidden=!p.hidden;p.textContent=guiaMsg()||'Nenhum marcado.'};
-function r3(){$('#paper').innerHTML=docHTML();rGuias();
- const miss=[];if(!N.nome)miss.push('nome do notificado');if(!N.itens.length)miss.push('itens');if(!N.sigF)miss.push('assinatura do fiscal');if(!N.sigN&&!N.recusa)miss.push('ciência do notificado');
- $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+
-  (canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.')}
 
 /* ---------- PDF ---------- */
-const clean=s=>String(s??'').replace(/→/g,'->').replace(/›/g,'>').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—•€]/g,'');
-function buildPDF(){
- const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=22,CW=W-2*M,BOT=H-24;
- const hi=headImg(),qi=qrImg(),T0=hi?37:36;let y=T0;
+const clean=s=>String(s??'').replace(/→/g,'->').replace(/›/g,'>').replace(/m²/g,'m2').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—•€]/g,'');
+function buildPDF(kinds){
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=22,CW=W-2*M,BOT=H-24,IND=12.5;
+ const hi=headImg(),qi=qrImg(),T0=hi?37:36;let y=T0;const ranges=[];
  const FS=(b,i)=>b&&i?'bolditalic':b?'bold':i?'italic':'normal';
  const font=(sz,b,i)=>{doc.setFont('times',FS(b,i));doc.setFontSize(sz)};
  const lhOf=sz=>sz*0.3528*1.42;
  const need=h=>{if(y+h>BOT){doc.addPage();y=T0;return true}return false};
- // texto rico: **negrito**, quebra manual, justificado
- const units=(p)=>{const out=[];let cur=[],b=false;p.split('**').forEach((seg,k)=>{if(k>0)b=!b;seg.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){if(cur.length){out.push(cur);cur=[]}return}cur.push({t:w,b})})});if(cur.length)out.push(cur);return out};
+ const units=p=>{const out=[];let cur=[],b=false;p.split('**').forEach((seg,k)=>{if(k>0)b=!b;seg.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){if(cur.length){out.push(cur);cur=[]}return}cur.push({t:w,b})})});if(cur.length)out.push(cur);return out};
  const layout=(text,w,first,sz,it)=>{const paras=[];clean(text).split('\n').forEach(p=>{const us=units(p).map(u=>({u,w:u.reduce((a,pc)=>{font(sz,pc.b,it);return a+doc.getTextWidth(pc.t)},0)}));
   font(sz,false,it);const sp=doc.getTextWidth(' ');const lines=[];let cur=[],cw=0,av=w-first;
   us.forEach(x=>{if(cur.length&&cw+sp+x.w>av){lines.push({us:cur,nat:cw,av,first:lines.length===0});cur=[];cw=0;av=w}cw+=(cur.length?sp:0)+x.w;cur.push(x)});
@@ -715,87 +1019,97 @@ function buildPDF(){
    if(lead&&pi===0&&li===0){font(sz,true,false);doc.text(clean(lead),x-6,yy)}
    let xx=x+(ln.first?first:0),g=p.sp;const n=ln.us.length,wsum=ln.nat-p.sp*(n-1);
    if(al==='justify'&&!ln.last&&n>1)g=(ln.av-wsum)/(n-1);else if(al==='center')xx+=(ln.av-ln.nat)/2;else if(al==='right')xx+=ln.av-ln.nat;
-   ln.us.forEach(x0=>{x0.u.forEach(pc=>{font(sz,pc.b,it);doc.text(pc.t,xx,yy);xx+=doc.getTextWidth(pc.t)});xx+=g});y+=l})});y+=gap};
- const IND=12.5;
- draw(dataExt(),{al:'right',gap:7});
- const notif=(N.nome||'__________').toUpperCase()+(N.denuncia?' – Denúncia nº '+N.denuncia:'')+(N.relatorio?` (Relatório de Fiscalização nº ${N.relatorio})`:'');
- if(N.processo)draw(`**Processo Administrativo Nº:** ${N.processo}`,{al:'left',gap:0});
- draw(`**Notificação Nº:** ${numTxt()}`,{al:'left',gap:0});
- if(N.modo!=='manual'){doc.setDrawColor(90);doc.setLineWidth(.2);doc.circle(M+1.5,y+1.6,1.4,'S');doc.setTextColor(80);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text('!',M+1.5,y+2.45,{align:'center'});
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text(clean('Notificação de campo'),M+3.8,y+2.6);doc.setTextColor(0);doc.setDrawColor(0);y+=4.6}
- draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
- draw(C.t.saudacao,{al:'left',gap:2});
- draw(introTxt(),{first:IND});
- docItems().forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,first:0,gap:1.6}));
- // número do item: desenhado no recuo
- y+=1.5;
- if(N.obs)draw(N.obs,{first:IND});
- draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
- // quadro de cumprimento + QR
- {const qs=17,bw=qi?CW-qs-4:CW,txt=C.t.cumprimento,sz=10,ps=layout(txt,bw-6,0,sz,false),n=ps.reduce((a,p)=>a+p.lines.length,0),l=lhOf(sz),h=Math.max(n*l+3.6,qi?qs:0);
-  need(h+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,h);
-  if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(h-qs)/2,qs,qs)}catch(e){}}
-  y=y0+(h-n*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
- if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
- // assinatura do fiscal
- need(36);y+=6;const f=fiscal(),fit=(s,cx,bottom,mw,mh)=>{if(!s)return;const r=Math.min(mw/s.w,mh/s.h),w=s.w*r,h=s.h*r;try{doc.addImage(s.src,'PNG',cx-w/2,bottom-h,w,h)}catch(e){}};
- fit(N.sigF,W/2,y+17,60,17);doc.setLineWidth(.3);doc.line(W/2-38,y+18,W/2+38,y+18);
- font(12,true);doc.text(clean(f.nome),W/2,y+22.5,{align:'center'});font(9.5);doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),W/2,y+26.5,{align:'center'});y+=31;
- draw(dataCurta(),{al:'right',gap:3});
- // ciência do notificado
- need(40);{const h=29,y0=y,cd=parseD(N.cienData);doc.setLineWidth(.35);doc.rect(M,y0,CW,h);font(9.5,true);doc.text(clean('CIÊNCIA DO NOTIFICADO'),M+3,y0+5.5);
-  const val=(lab,v,x,yy,lw)=>{font(9.5,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){font(9.5);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw)+4};
-  const recNome=N.recusa?'':(N.recNome||(N.sigN?N.nome:''));
-  val('Nome:',recNome,M+3,y0+12,62);const x3=val('Data:',cd?br(cd)+(N.cienHora?' às '+N.cienHora:''):'',M+3,y0+18,22);val('Contato:',N.recusa?'':N.recContato,x3,y0+18,22);
-  if(N.recusa&&N.testemunha)val('Testemunha:',N.testemunha,M+3,y0+24,40);
-  const cx=M+CW*.75;fit(N.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text('Assinatura do notificado',cx,y0+25,{align:'center'});y=y0+h+4}
- // rodapé de ciência com caixas
- {const sel=ciSel();let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
-  CIOPT.forEach(([k,t])=>{const s=clean(t()),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}
- // cabeçalho e rodapé em todas as páginas
- const n=doc.getNumberOfPages(),rod=clean(C.t.rodape.replace('{numero}',numTxt())).split('\n');
- for(let i=1;i<=n;i++){doc.setPage(i);
-  if(hi){try{doc.addImage(hi,'JPEG',15,8,180,22.8)}catch(e){}}
-  else{const tx=C.logo?M+22:M;if(C.logo){try{doc.addImage(C.logo,'PNG',M,9,18,18)}catch(e){}}font(14,true);doc.text(clean(C.cab1),tx,14);font(8.5);[C.cab2,C.cab3,C.cab4].forEach((t,k)=>doc.text(clean(t),tx,19+k*3.6))}
-  doc.setDrawColor(150,160,170);doc.setLineWidth(.25);doc.line(M,H-18,W-M,H-18);doc.setTextColor(31,56,100);
-  font(7.5,true);doc.text(rod[0]||'',W/2,H-14.5,{align:'center'});font(7.5);doc.text(rod.slice(1).join(' '),W/2,H-11.3,{align:'center'});
-  doc.setTextColor(0);font(8.5);doc.text(`Página ${i} de ${n}`,W-M,H-6,{align:'right'})}
+   if(al==='justify'&&!ln.last&&n>1)ln.us.forEach(x0=>{x0.u.forEach(pc=>{font(sz,pc.b,it);doc.text(pc.t,xx,yy);xx+=doc.getTextWidth(pc.t)});xx+=g});
+   else{const runs=[];ln.us.forEach((x0,ui)=>x0.u.forEach((pc,pi)=>{const t=(ui&&pi===0?' ':'')+pc.t,r=runs[runs.length-1];if(r&&r.b===pc.b)r.t+=t;else runs.push({b:pc.b,t})}));runs.forEach(r=>{font(sz,r.b,it);doc.text(r.t,xx,yy);xx+=doc.getTextWidth(r.t)})}
+   y+=l})});y+=gap};
+ const fit=(s,cx,bottom,mw,mh)=>{if(!s)return;const r=Math.min(mw/s.w,mh/s.h),w=s.w*r,h=s.h*r;try{doc.addImage(s.src,'PNG',cx-w/2,bottom-h,w,h)}catch(e){}};
+ const cbx=(x,yy,on)=>{doc.setLineWidth(.2);doc.setDrawColor(0);doc.rect(x,yy-2.6,2.9,2.9);if(on){doc.line(x,yy-2.6,x+2.9,yy+.3);doc.line(x+2.9,yy-2.6,x,yy+.3)}};
+ const mark=(t,cx)=>{const tw=(doc.setFont('helvetica','normal'),doc.setFontSize(7.5),doc.getTextWidth(clean(t))),x0=cx===undefined?M:cx-(tw+3.8)/2;doc.setDrawColor(90);doc.setLineWidth(.2);doc.circle(x0+1.5,y+1.6,1.4,'S');doc.setTextColor(80);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text('!',x0+1.5,y+2.45,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text(clean(t),x0+3.8,y+2.6);doc.setTextColor(0);doc.setDrawColor(0);y+=4.6};
+ const sigBlock=quem=>{const S=D.sig,f=fiscal();need(84);y+=6;
+  fit(S.sigF,W/2,y+17,60,17);doc.setLineWidth(.3);doc.setDrawColor(0);doc.line(W/2-38,y+18,W/2+38,y+18);
+  font(12,true);doc.text(clean(f.nome),W/2,y+22.5,{align:'center'});font(9.5);doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),W/2,y+26.5,{align:'center'});y+=31;
+  draw(dataCurta(),{al:'right',gap:3});
+  need(40);{const h=29,y0=y,cd=parseD(S.cienData);doc.setLineWidth(.35);doc.rect(M,y0,CW,h);font(9.5,true);doc.text(clean('CIÊNCIA DO '+quem),M+3,y0+5.5);
+   const val=(lab,v,x,yy,lw)=>{font(9.5,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){font(9.5);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw)+4};
+   const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+   val('Nome:',recNome,M+3,y0+12,62);const x3=val('Data:',cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',M+3,y0+18,22);val('Contato:',S.recusa?'':S.recContato,x3,y0+18,22);
+   if(S.recusa&&S.testemunha)val('Testemunha:',S.testemunha,M+3,y0+24,40);
+   const cx=M+CW*.75;fit(S.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
+  {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
+   CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
+ const renderNot=()=>{const n=D.not;
+  draw(dataExt(),{al:'right',gap:7});
+  const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'')+(D.relatorio?` (Relatório de Fiscalização nº ${D.relatorio})`:'');
+  if(D.processo)draw(`**Processo Administrativo Nº:** ${D.processo}`,{al:'left',gap:0});
+  draw(`**Notificação Nº:** ${numOf(n,'not')}`,{al:'left',gap:0});if(n.modo!=='manual')mark('Notificação de campo');
+  draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
+  draw(C.t.saudacao,{al:'left',gap:2});draw(introTxt(n),{first:IND});
+  docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
+  if(n.obs)draw(n.obs,{first:IND});
+  draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
+  {const qs=17,bw=qi?CW-qs-4:CW,txt=C.t.cumprimento,sz=10,ps=layout(txt,bw-6,0,sz,false),nl=ps.reduce((a,p)=>a+p.lines.length,0),l=lhOf(sz),h=Math.max(nl*l+3.6,qi?qs:0);
+   need(h+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,h);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(h-qs)/2,qs,qs)}catch(e){}}
+   y=y0+(h-nl*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
+  if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
+  sigBlock('NOTIFICADO')};
+ const renderMed=()=>{const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
+  const sec=t=>{need(14);y+=2.5;font(10.5,true);doc.setTextColor(20,40,32);doc.text(clean(`${++sn}. ${t}`.toUpperCase()),M,y+4);doc.setTextColor(0);doc.setDrawColor(150);doc.setLineWidth(.25);doc.line(M,y+5.6,W-M,y+5.6);doc.setDrawColor(0);y+=8.5};
+  const fl=(l,v)=>draw(`**${l}:** ${v||'—'}`,{al:'left',gap:.5,sz:11});
+  draw(dataExt(),{al:'right',gap:5});
+  draw('**TERMO DE MEDIDA ADMINISTRATIVA DE CARÁTER CAUTELAR**',{al:'center',sz:13,gap:.4});
+  draw(`**Nº ${numOf(m,'med')}**`,{al:'center',sz:12,gap:1});if(m.modo!=='manual')mark('Emitido em campo',W/2);y+=2;
+  if(D.processo)fl('Processo Administrativo Nº',D.processo);if(D.denuncia)fl('Denúncia nº',D.denuncia+(D.relatorio?` (Relatório de Fiscalização nº ${D.relatorio})`:''));if(D.auto)fl('Auto de Infração nº',D.auto);
+  sec('Identificação do autuado');fl(pj?'Razão social':'Nome',(D.nome||'').toUpperCase());fl(pj?'CNPJ':'CPF',D.doc+(D.rg&&!pj?' · RG '+D.rg:''));fl('Endereço para notificações',D.endNot||D.endFisc);if(D.fone||D.email)fl('Contato',[D.fone,D.email].filter(Boolean).join(' · '));
+  sec('Dados da infração');fl('Constatação',`${br(parseD(D.data))} às ${D.hora}`);fl('Local',D.endFisc);if(D.ref)fl('Ponto de referência',D.ref);fl('Coordenadas (SIRGAS 2000)',coordMed());if(areaTxt())fl('Área',areaTxt());
+  const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
+  if(infs.length){y+=1;draw('**Dispositivos infringidos:**',{al:'left',gap:.6,sz:11});infs.forEach(f=>{draw(`**${f.ref} do ${f.norma}:** ${f.texto}`,{x:M+4,w:CW-4,sz:10.5,gap:.3});draw(`Penalidade prevista: ${f.multa}`,{x:M+4,w:CW-4,sz:10,it:true,al:'left',gap:1.6})})}
+  sec('Medida administrativa de caráter cautelar aplicada');draw(C.tm.intro,{first:IND,sz:11.5});
+  [...MEDS.map(x=>({on:m.medidas.includes(x.id),t:`${x.nome.toUpperCase()} (art. 101, ${x.inc})`})),...(m.outra?[{on:true,t:m.outra.toUpperCase()}]:[])].forEach(o=>{need(5.4);cbx(M+4,y+3.6,o.on);font(10.5,o.on);const ls=doc.splitTextToSize(clean(o.t),CW-12);doc.text(ls,M+9,y+3.6);y+=ls.length*4.6+.8});y+=2;
+  if(m.descricao)draw(`**Descrição da medida:** ${m.descricao}`,{sz:11.5});
+  if(m.motivos)draw(`**Motivos:** ${m.motivos}`,{sz:11.5});
+  if(m.medidas.includes('embargo'))draw(C.tm.embargo,{first:IND,sz:11.5});
+  if(geoOk(g)){sec(g.modo==='area'?'Croqui da área':'Localização');if(m.mapImg){const iw=CW*.86,ih=iw*620/1000;need(ih+4);try{doc.addImage(m.mapImg,'JPEG',M+(CW-iw)/2,y,iw,ih)}catch(e){}doc.setDrawColor(120);doc.setLineWidth(.2);doc.rect(M+(CW-iw)/2,y,iw,ih);y+=ih+2.5}
+   draw(geoInfo(g)+(g.modo==='area'?'\nVértices (SIRGAS 2000): '+g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '):''),{sz:9,al:'left',gap:2})}
+  sec('Advertências');draw(C.tm.advert,{first:IND,sz:11});
+  sigBlock('AUTUADO')};
+ kinds.forEach((k,i)=>{if(i){doc.addPage();y=T0}const start=doc.getNumberOfPages();if(k==='not')renderNot();else renderMed();ranges.push({k,start,end:doc.getNumberOfPages()})});
+ ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
+  for(let p=r.start;p<=r.end;p++){doc.setPage(p);
+   if(hi){try{doc.addImage(hi,'JPEG',15,8,180,22.8)}catch(e){}}
+   else{const tx=C.logo?M+22:M;if(C.logo){try{doc.addImage(C.logo,'PNG',M,9,18,18)}catch(e){}}font(14,true);doc.text(clean(C.cab1),tx,14);font(8.5);[C.cab2,C.cab3,C.cab4].forEach((t,k)=>doc.text(clean(t),tx,19+k*3.6))}
+   doc.setDrawColor(150,160,170);doc.setLineWidth(.25);doc.line(M,H-18,W-M,H-18);doc.setTextColor(31,56,100);
+   font(7.5,true);doc.text(rod[0]||'',W/2,H-14.5,{align:'center'});font(7.5);doc.text(rod.slice(1).join(' '),W/2,H-11.3,{align:'center'});
+   doc.setTextColor(0);font(8.5);doc.text(`Página ${p-r.start+1} de ${tot}`,W-M,H-6,{align:'right'})}});
  return doc}
 
-const fname=()=>`Notificacao_${numTxt().replace(/[^A-Za-z0-9]+/g,'-')}${N.nome?'_'+N.nome.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,30):''}.pdf`;
-function storeN(final){if(final){if(N.modo!=='manual'&&!N.numAuto){N.numAuto=C.proxNum;C.proxNum++;saveCfg()}N.status='finalizada'}
- N.salvo=new Date().toLocaleString('pt-BR');const i=L.findIndex(x=>x.id===N.id);i>=0?L[i]=N:L.unshift(N);put('ns.list',L);put('ns.draft',N)}
+/* ---------- Saída ---------- */
+const slug=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30);
 const dl=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-async function out(kind){
+const docName=k=>k==='not'?`Notificação de Fiscalização nº ${numOf(D.not,'not')}`:`Termo de Medida Administrativa Cautelar nº ${numOf(D.med,'med')}`;
+async function out(kinds,kind){
  if(!window.jspdf)return toast('Gerador de PDF ainda carregando. Tente de novo em instantes.');
- if(!N.sigN&&!N.recusa&&!await ask('Sem ciência do notificado','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?'))return;
- let doc;try{doc=buildPDF()}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
- storeN(true);$('#sub').textContent=`Nº ${numTxt()} · finalizada`;
- const blob=doc.output('blob'),name=fname(),file=new File([blob],name,{type:'application/pdf'});
- const msg=`${C.t.orgao}\nNotificação de Fiscalização Ambiental nº ${numTxt()}${N.denuncia?' (Denúncia nº '+N.denuncia+')':''}.\nSegue a notificação em PDF. Atenciosamente, ${fiscal().nome}.`;
- const gm=guiaMsg(),plain=gm.replace(/\*/g,'');
- if(kind!=='baixar'&&canShare()){try{await navigator.share({files:[file],title:`Notificação nº ${numTxt()}`,text:gm?msg+'\n\n'+(kind==='email'?plain:gm):msg});
+ if(kinds.some(k=>!D[k]))return;
+ const S=D.sig;if(!S.sigN&&!S.recusa&&!await ask('Sem ciência','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?','Gerar'))return;
+ if(kinds.includes('med')&&geoOk(D.med.geo)&&!D.med.mapImg){toast('Preparando o croqui…');D.med.mapImg=await mapSnap(D.med.geo);save()}
+ let docs;try{docs=kinds.map(k=>({k,doc:buildPDF([k])}))}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
+ kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();
+ const files=docs.map(({k,doc})=>{const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}${D.nome?'_'+slug(D.nome):''}.pdf`,blob=doc.output('blob');return {name,blob,file:new File([blob],name,{type:'application/pdf'})}});
+ const msg=`${C.t.orgao}\n${kinds.map(docName).join('\n')}${D.denuncia?'\nDenúncia nº '+D.denuncia:''}\nSegue${files.length>1?'m':''} em PDF. Atenciosamente, ${fiscal().nome}.`;
+ const gm=kinds.includes('not')?guiaMsg():'',plain=gm.replace(/\*/g,'');
+ const canFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:files.map(f=>f.file)}))}catch(e){return false}};
+ if(kind!=='baixar'&&canFiles()){try{await navigator.share({files:files.map(f=>f.file),title:kinds.map(docName).join(' e '),text:gm?msg+'\n\n'+(kind==='email'?plain:gm):msg});
   if(kind==='whats'&&gm&&await ask('Passo a passo','O WhatsApp às vezes não leva o texto junto com o PDF. Se o passo a passo não apareceu na conversa, envie agora como mensagem.','Enviar mensagem','Já foi junto'))location.href=waLink(gm);return}catch(e){if(e.name==='AbortError')return}}
- try{dl(blob,name)}catch(e){return toast('Este navegador bloqueou o download. Abra o app instalado.')}
- if(kind==='whats'){const f=(N.fone||'').replace(/\D/g,'');location.href=`https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(msg+'\n(Anexe o PDF baixado.)'+(gm?'\n\n'+gm:''))}`}
- else if(kind==='email'){location.href=`mailto:${encodeURIComponent(N.email||'')}?subject=${encodeURIComponent('Notificação de Fiscalização Ambiental nº '+numTxt())}&body=${encodeURIComponent(msg+'\n\n(Anexe o PDF baixado: '+name+')'+(gm?'\n\n'+plain:''))}`}
- else toast('PDF salvo em Downloads: '+name)}
-
-/* ---------- Lista ---------- */
-function rHist(){const q=$('#q').value.toLowerCase();const it=L.filter(n=>[n.nome,numOf(n),n.denuncia,n.endFisc].join(' ').toLowerCase().includes(q));
- $('#list').innerHTML=it.length?it.map(n=>`<div class="li"><div class="x" data-o="${esc(n.id)}"><b>Nº ${esc(n.modo==='manual'||n.numAuto?numOf(n):'(provisório)')}</b><span class="tag ${n.status==='finalizada'?'ok':''}">${n.status==='finalizada'?'Finalizada':'Rascunho'}</span>
- <small>${esc(n.nome||'Sem nome')} · ${esc(br(parseD(n.data)))}${n.denuncia?' · Den. '+esc(n.denuncia):''}</small><small>${esc(n.endFisc||'')}</small></div>
- <button class="btn sm" data-dup="${esc(n.id)}">Duplicar</button><button class="btn sm" data-del="${esc(n.id)}" aria-label="Excluir">Excluir</button></div>`).join(''):'<div class="empty">Nenhuma notificação salva neste aparelho.</div>'}
-$('#q').oninput=rHist;
-$('#list').onclick=async e=>{const o=e.target.closest('[data-o]'),du=e.target.closest('[data-dup]'),de=e.target.closest('[data-del]');
- if(o){N=mig(JSON.parse(JSON.stringify(L.find(x=>x.id===o.dataset.o))));sub0=0;put('ns.draft',N);view='form';step=N.status==='finalizada'?3:0;show()}
- if(du){const s=L.find(x=>x.id===du.dataset.dup);N={...blank(),...JSON.parse(JSON.stringify(s)),id:blank().id,numAuto:0,numMan:'',modo:'auto',ano:C.ano,data:today(),hora:nowHM(),sigN:null,recNome:'',recDoc:'',recusa:false,testemunha:'',cienData:'',cienHora:'',status:'rascunho'};put('ns.draft',N);view='form';step=0;show();toast('Cópia criada com novo número.')}
- if(de&&await ask('Excluir notificação','Excluir esta notificação deste aparelho? Não dá para desfazer.')){L=L.filter(x=>x.id!==de.dataset.del);put('ns.list',L);rHist()}};
-
+ try{for(const f of files){dl(f.blob,f.name);await new Promise(r=>setTimeout(r,700))}}catch(e){return toast('Este navegador bloqueou o download. Abra o app instalado.')}
+ const nm=files.map(f=>f.name).join(', ');
+ if(kind==='whats')location.href=waLink(msg+`\n(Anexe ${files.length>1?'os PDFs baixados':'o PDF baixado'}.)`+(gm?'\n\n'+gm:''));
+ else if(kind==='email')location.href=`mailto:${encodeURIComponent(D.email||'')}?subject=${encodeURIComponent(kinds.map(docName).join(' e '))}&body=${encodeURIComponent(msg+'\n\n(Anexe: '+nm+')'+(gm?'\n\n'+plain:''))}`;
+ else toast((files.length>1?'PDFs salvos em Downloads: ':'PDF salvo em Downloads: ')+nm)}
 /* ---------- Configurações ---------- */
 function rCfg(){
- $$('#sCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=el.dataset.c==='proxNum'?(parseInt(el.value)||1):el.value;saveCfg()}});
- $$('#sCfg [data-t]').forEach(el=>{el.value=C.t[el.dataset.t]??'';el.oninput=()=>{C.t[el.dataset.t]=el.value;saveCfg()}});
+ $$('#vCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=['proxNum','proxMed'].includes(el.dataset.c)?(parseInt(el.value)||1):el.value;saveCfg()}});
+ $$('#vCfg [data-tm]').forEach(el=>{el.value=C.tm[el.dataset.tm]??'';el.oninput=()=>{C.tm[el.dataset.tm]=el.value;saveCfg()}});
+ $$('#vCfg [data-t]').forEach(el=>{el.value=C.t[el.dataset.t]??'';el.oninput=()=>{C.t[el.dataset.t]=el.value;saveCfg()}});
  $('#logoPrev').src=C.logo||'';$('#logoPrev').hidden=!C.logo;$('#banPrev').src=headImg();$('#banPrev').hidden=!headImg();$('#qrPrev').src=qrImg();$('#qrPrev').hidden=!qrImg();$('#obsDocOn').checked=!!C.obsDocOn;
  $('#fiscais').innerHTML=C.fiscais.map((f,i)=>`<div class="it" data-i="${i}"><div class="grid"><label class="f"><span>Nome</span><input class="in" data-ff="nome" value="${esc(f.nome)}"></label><label class="f"><span>Cargo</span><input class="in" data-ff="cargo" value="${esc(f.cargo)}"></label><label class="f"><span>Matrícula</span><input class="in" data-ff="mat" value="${esc(f.mat)}"></label></div>
  <div class="row2" style="margin-top:8px"><label class="row2" style="cursor:pointer"><input type="radio" name="fp" ${C.fiscalPadrao===f.id?'checked':''} style="width:20px;height:20px">Fiscal padrão</label>${f.sig?'<button class="btn sm" data-a="sig">Apagar assinatura guardada</button>':''}<button class="btn sm" data-a="del">Remover</button></div></div>`).join('');
@@ -828,10 +1142,14 @@ $('#banDef').onclick=()=>{C.cabImg='padrao';saveCfg();rCfg()};$('#banOff').oncli
 $('#qrDef').onclick=()=>{C.qrImg='padrao';saveCfg();rCfg()};$('#qrOff').onclick=()=>{C.qrImg='';saveCfg();rCfg()};
 $('#obsDocOn').onchange=e=>{C.obsDocOn=e.target.checked;saveCfg()};
 $('#logoDel').onclick=()=>{C.logo='';saveCfg();rCfg()};
-$('#bExp').onclick=()=>{try{dl(new Blob([JSON.stringify({cfg:C,list:L},null,1)],{type:'application/json'}),`backup_notificacoes_${today()}.json`)}catch(e){toast('Download bloqueado neste navegador.')}};
-$('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.cfg)C=d.cfg;if(Array.isArray(d.list)){const ids=new Set(L.map(x=>x.id));L=[...L,...d.list.filter(x=>!ids.has(x.id))]}saveCfg();put('ns.list',L);rCfg();toast('Backup importado.')}).catch(()=>toast('Arquivo inválido.'))};
-$('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçalho, textos, fiscais e catálogo ao padrão. As notificações salvas continuam.')){const p=C.proxNum;C=CFG0();C.proxNum=p;saveCfg();rCfg()}};
+$('#bExp').onclick=()=>{try{dl(new Blob([JSON.stringify({cfg:C,den:DB},null,1)],{type:'application/json'}),`backup_fiscalizacao_${today()}.json`)}catch(e){toast('Download bloqueado neste navegador.')}};
+$('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.cfg)C=d.cfg;if(Array.isArray(d.den)){const ids=new Set(DB.map(x=>x.id));DB=[...DB,...d.den.filter(x=>!ids.has(x.id))]}saveCfg();put('ns.den',DB);rCfg();toast('Backup importado.')}).catch(()=>toast('Arquivo inválido.'))};
+$('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçalho, textos, fiscais e catálogos ao padrão. As denúncias e o código de acesso continuam.')){const p=C.proxNum,pm=C.proxMed,ph=C.pinHash,am=C.anoMed;C=CFG0();Object.assign(C,{proxNum:p,proxMed:pm,pinHash:ph,anoMed:am,prefMed:'MC',tm:TM0()});saveCfg();rCfg()}};
 
+$('#bPinSave').onclick=()=>{const a=$('#pinNew').value.trim(),b=$('#pinNew2').value.trim();if(a.length<4)return toast('Use pelo menos 4 caracteres.');if(a!==b)return toast('Os dois códigos não conferem.');C.pinHash=sha256('ns:'+a.toLowerCase());saveCfg();$('#pinNew').value=$('#pinNew2').value='';toast('Código trocado.')};
+$('#bLock').onclick=lock;
+
+if(ssGet('ns.ok')!=='1')lock();
 show();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
