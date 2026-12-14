@@ -161,6 +161,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .maptools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .mapinfo{font-weight:700;font-size:15px;margin:4px 0 0}
 .leaflet-container{font:inherit}
+.pinico{background:none;border:0}.pinico svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 </style>
 <style>
 .subnav{display:flex;gap:8px;overflow-x:auto;margin:2px 0 14px;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
@@ -780,7 +781,7 @@ async function mapSnap(g,noTiles){if(!geoOk(g))return null;const W=1000,H=620,pt
  const P=p=>[X(p[1],z)-ox,Y(p[0],z)-oy];
  if(g.modo==='area'){x.beginPath();pts.forEach((p,i)=>{const [a,b]=P(p);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fillStyle='rgba(255,59,48,.24)';x.fill();x.lineWidth=4;x.strokeStyle='#FF3B30';x.stroke();
   x.font='bold 20px Arial';pts.forEach((p,i)=>{const [a,b]=P(p);x.beginPath();x.arc(a,b,6,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle='#FF3B30';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText('P'+(i+1),a+9,b-9);x.fillStyle='#fff';x.fillText('P'+(i+1),a+9,b-9)})}
- else{const [a,b]=P(pts[0]);x.beginPath();x.arc(a,b,13,0,7);x.fillStyle='#FF3B30';x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}
+ else{const [a,b]=P(pts[0]),k=1.5;x.save();x.translate(a-17*k,b-45*k);x.scale(k,k);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;const pth=new Path2D('M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z');x.fillStyle='#FF3B30';x.fill(pth);x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#fff';x.stroke(pth);x.beginPath();x.arc(17,16.5,6,0,7);x.fillStyle='#fff';x.fill();x.restore()}
  const la=centroid(pts)[0],mpp=156543.03392*Math.cos(la*rad)/2**z;let len=mpp*160;const e10=10**Math.floor(Math.log10(len)),f=len/e10;len=(f<2?1:f<5?2:5)*e10;const px=len/mpp;
  x.fillStyle='rgba(255,255,255,.88)';x.fillRect(14,H-50,px+24,36);x.fillStyle='#111';x.fillRect(26,H-24,px,5);x.font='bold 16px Arial';x.fillText(len>=1000?fmtN(len/1000,1)+' km':fmtN(len)+' m',26,H-30);
  x.fillStyle='rgba(255,255,255,.88)';x.beginPath();x.arc(W-40,42,26,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(W-40,22);x.lineTo(W-50,50);x.lineTo(W-40,44);x.lineTo(W-30,50);x.closePath();x.fill();x.font='bold 14px Arial';x.fillText('N',W-45,64);
@@ -940,7 +941,7 @@ $('#bSugDesc').onclick=async()=>{const m=T;if(!m.medidas.length)return toast('Ma
 let map=null,lyr=null;
 function drawGeo(){const g=T.geo,Lf=window.L;if(lyr&&Lf){lyr.clearLayers();
   if(g.modo==='area'&&g.pts.length){(g.pts.length>2?Lf.polygon(g.pts,{color:'#FF3B30',weight:3,fillOpacity:.22}):Lf.polyline(g.pts,{color:'#FF3B30',weight:3})).addTo(lyr);g.pts.forEach(p=>Lf.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#FF3B30',fillOpacity:1}).addTo(lyr))}
-  if(g.modo==='ponto'&&g.pts.length)Lf.circleMarker(g.pts[0],{radius:10,color:'#fff',weight:3,fillColor:'#FF3B30',fillOpacity:1}).addTo(lyr)}
+  if(g.modo==='ponto'&&g.pts.length)Lf.marker(g.pts[0],{icon:Lf.divIcon({className:'pinico',html:"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"46\" viewBox=\"0 0 34 46\"><path d=\"M17 1C8.2 1 1 8 1 16.8 1 28.5 17 45 17 45s16-16.5 16-28.2C33 8 25.8 1 17 1z\" fill=\"#FF3B30\" stroke=\"#fff\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"16.5\" r=\"6\" fill=\"#fff\"/></svg>",iconSize:[34,46],iconAnchor:[17,45]})}).addTo(lyr)}
  $('#mapInfo').textContent=geoInfo(g)}
 const addPt=p=>{const g=T.geo;p=[+p[0].toFixed(7),+p[1].toFixed(7)];if(g.modo==='ponto')g.pts=[p];else g.pts.push(p);T.mapImg=null;save();drawGeo()};
 function rArea(){const g=T.geo,Lf=window.L;
