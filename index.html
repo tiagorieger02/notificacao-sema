@@ -169,6 +169,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  </div>
  <div class="card" data-u="2">
   <label class="f"><span>Endereço da ocorrência</span><textarea class="in" data-k="endFisc" placeholder="Rua, nº, bairro, Gravataí/RS" style="min-height:76px"></textarea></label>
+  <div id="gpsSug" class="it" hidden style="margin:10px 0 0;padding:12px"><div style="font-size:12px;font-weight:800;color:var(--accText);text-transform:uppercase;letter-spacing:.07em">Prévia pelo GPS</div><div id="gpsTxt" style="margin:4px 0 10px"></div><div class="row2"><button class="btn sm p" id="gpsUse">Usar este endereço</button><button class="btn sm" id="gpsNo">Dispensar</button></div></div>
   <div class="grid g2" style="margin-top:14px">
    <label class="f"><span>Coordenadas (WGS 84)</span><input class="in" data-k="coord" placeholder="29°48'03.8&quot;S e 50°52'48.9&quot;O"></label>
    <div class="f" style="align-self:end"><button class="btn" id="bGps" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
@@ -387,6 +388,9 @@ const ask=(t,m)=>new Promise(r=>{$('#askT').textContent=t;$('#askM').textContent
 const CAT0=[
  {id:'i-comp',titulo:'Comparecer à SEMA',prazo:5,modo:'dias',texto:'comparecer à Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal – SEMA, munido(a) de documento de identificação, para prestar esclarecimentos acerca dos fatos apurados.'},
  {id:'i-lic-reg',titulo:'Protocolo da licença ambiental de regularização',prazo:60,modo:'dias',texto:'apresentar à Divisão de Fiscalização desta SEMA o protocolo de encaminhamento da licença ambiental de regularização da atividade. A solicitação da Licença Ambiental deve ser feita online pelo seguinte caminho eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Licenciamento Ambiental → Solicitar licença ambiental → Login/Cadastro.\nTipo de solicitação: [tipo de licença] – Atividade: [atividade]'},
+ {id:'i-posse',titulo:'Documentação de posse do imóvel',prazo:30,modo:'dias',texto:'apresentar documento que comprove a propriedade ou a posse do imóvel (matrícula atualizada em até 90 dias, contrato de compra e venda ou de locação).'},
+ {id:'i-car',titulo:'Inscrição no CAR',prazo:60,modo:'dias',texto:'apresentar o recibo de inscrição do imóvel no Cadastro Ambiental Rural (CAR), conforme o art. 29 da Lei Federal nº 12.651/2012.'},
+ {id:'i-autlic',titulo:'Autorização ou licença válida para a atividade',prazo:15,modo:'dias',texto:'apresentar autorização ou licença ambiental válida para a atividade desenvolvida no local.'},
  {id:'i-lo',titulo:'Apresentar licença ambiental vigente',prazo:15,modo:'dias',texto:'apresentar cópia da Licença Ambiental vigente do empreendimento/atividade, emitida pelo órgão ambiental competente, ou o comprovante de protocolo do respectivo pedido de licenciamento ambiental.'},
  {id:'i-cessar',titulo:'Cessar atividade sem licença',prazo:0,modo:'imediato',texto:'O notificado deverá cessar a atividade desenvolvida no local até a obtenção do devido licenciamento ambiental junto ao órgão ambiental competente.'},
  {id:'i-ctf',titulo:'Certificado de Regularidade do CTF/APP',prazo:15,modo:'dias',texto:'apresentar o Certificado de Regularidade do Cadastro Técnico Federal de Atividades Potencialmente Poluidoras e/ou Utilizadoras de Recursos Ambientais – CTF/APP, válido e atualizado perante o IBAMA, considerando que, durante a apuração, foi constatada a ausência de regularidade do cadastro.'},
@@ -498,11 +502,12 @@ let C=get('ns.cfg',null)||CFG0();
 if(C.ano!==new Date().getFullYear()){C.ano=new Date().getFullYear();C.proxNum=1}
 if(!C.v||C.v<2){C.v=2;if(C.t.intro.includes('{sede}'))C.t.intro=NEW_INTRO;if(/^Deverá comparecer/.test(C.t.comp))C.t.comp=NEW_COMP;C.cabImg??='padrao';C.qrImg??='padrao';C.obsDocOn??=true;
  if(C.t.orgao==='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal – SEMA')C.t.orgao='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal-SEMA';if(C.cidade==='Gravataí/RS')C.cidade='Gravataí';put('ns.cfg',C)}
+{const ids=new Set(C.cat.map(c=>c.id));const nv=CAT0.filter(c=>['i-posse','i-car','i-autlic'].includes(c.id)&&!ids.has(c.id)&&!(C.catAdd||[]).includes(c.id));if(nv.length){C.cat.splice(1,0,...nv.map(x=>({...x})));C.catAdd=[...(C.catAdd||[]),...nv.map(c=>c.id)];put('ns.cfg',C)}}
 if(!C.guias){C.guias=GUIAS0.map(x=>({...x}));put('ns.cfg',C)}
 if(/Kessler/.test(C.t.local||'')){C.t.local='Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052';put('ns.cfg',C)}
 const headImg=()=>C.cabImg==='padrao'?BANNER:(C.cabImg||'');const qrImg=()=>C.qrImg==='padrao'?QR0:(C.qrImg||'');
 let L=get('ns.list',[]);
-const blank=()=>({id:'n'+Date.now().toString(36),numAuto:0,numMan:'',modo:'auto',ano:C.ano,denuncia:'',relatorio:'',processo:'',vinculo:'',cienTipo:'proprio',cienCargo:'',recContato:'',guias:null,data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,
+const blank=()=>({id:'n'+Date.now().toString(36),numAuto:0,numMan:'',modo:'auto',ano:C.ano,denuncia:'',relatorio:'',processo:'',vinculo:'',cienTipo:'proprio',cienCargo:'',recContato:'',guias:null,gps:null,data:today(),hora:nowHM(),fiscalId:C.fiscalPadrao,
  tipo:'pf',nome:'',doc:'',fone:'',email:'',endFisc:'',endNot:'',coord:'',intro:null,obs:'',itens:[],compOn:false,compData:'',compHora:'09:00',
  sigF:null,sigN:null,recNome:'',recDoc:'',recusa:false,testemunha:'',cienData:'',cienHora:'',status:'rascunho',salvo:''});
 const mig=n=>{n=Object.assign(blank(),n);if(!n.modo)n.modo='auto';if(n.numero!==undefined){if(n.modo==='manual'&&!n.numMan)n.numMan=n.numero;else if(n.status==='finalizada'&&!n.numAuto)n.numAuto=+n.numero||0;delete n.numero}return n};
@@ -580,9 +585,23 @@ function r0(){
  const ti=$('#intro');ti.value=introTxt();ti.oninput=()=>{N.intro=ti.value;saveDraft()};
 }
 $('#bIntroReset').onclick=()=>{N.intro=null;$('#intro').value=introAuto();saveDraft()};
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf);let sec=((mf-m)*60).toFixed(1);return `${d}°${pad2(m)}'${sec.padStart(4,'0')}"${v<0?n:p}`};
+const UF={'Acre':'AC','Alagoas':'AL','Amapá':'AP','Amazonas':'AM','Bahia':'BA','Ceará':'CE','Distrito Federal':'DF','Espírito Santo':'ES','Goiás':'GO','Maranhão':'MA','Mato Grosso':'MT','Mato Grosso do Sul':'MS','Minas Gerais':'MG','Pará':'PA','Paraíba':'PB','Paraná':'PR','Pernambuco':'PE','Piauí':'PI','Rio de Janeiro':'RJ','Rio Grande do Norte':'RN','Rio Grande do Sul':'RS','Rondônia':'RO','Roraima':'RR','Santa Catarina':'SC','São Paulo':'SP','Sergipe':'SE','Tocantins':'TO'};
+const fmtEnd=a=>{const rua=a.road||a.pedestrian||a.footway||a.path||'',bai=a.suburb||a.neighbourhood||a.quarter||a.hamlet||a.village||'',cid=a.city||a.town||a.municipality||'',uf=UF[a.state]||((a['ISO3166-2-lvl4']||'').split('-')[1]||'');
+ return [rua?(rua+(a.house_number?', nº '+a.house_number:'')):'',bai?'Bairro '+bai:'',cid?(cid+(uf?'/'+uf:'')):'',a.postcode?'CEP '+a.postcode:''].filter(Boolean).join(', ')};
+let gpsEnd='';
+const showSug=t=>{gpsEnd=t;$('#gpsTxt').textContent=t;$('#gpsSug').hidden=!t};
+$('#gpsUse').onclick=()=>{N.endFisc=gpsEnd;$('[data-k=endFisc]').value=gpsEnd;if(N.intro===null)$('#intro').value=introAuto();saveDraft();showSug('');toast('Endereço preenchido. Confira o número e o bairro.')};
+$('#gpsNo').onclick=()=>showSug('');
 $('#bGps').onclick=()=>{if(!navigator.geolocation)return toast('GPS indisponível neste aparelho.');toast('Buscando localização…');
- navigator.geolocation.getCurrentPosition(p=>{N.coord=`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`;$('[data-k=coord]').value=N.coord;saveDraft();toast(`Localização obtida (±${Math.round(p.coords.accuracy)} m).`)},
- ()=>toast('Não foi possível obter o GPS. Verifique a permissão de localização.'),{enableHighAccuracy:true,timeout:15000})};
+ navigator.geolocation.getCurrentPosition(async p=>{const {latitude:la,longitude:lo,accuracy:ac}=p.coords;N.coord=`${dms(la,'N','S')} e ${dms(lo,'L','O')}`;N.gps=[la,lo];$('[data-k=coord]').value=N.coord;if(N.intro===null)$('#intro').value=introAuto();saveDraft();
+  toast(`Localização obtida (±${Math.round(ac)} m). Buscando endereço…`);
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=pt-BR`,{signal:ctl.signal,headers:{'Accept':'application/json'}});clearTimeout(t);
+   const j=await r.json();const e=j&&j.address?fmtEnd(j.address):'';if(!e)throw 0;
+   if(!N.endFisc.trim()){N.endFisc=e;$('[data-k=endFisc]').value=e;if(N.intro===null)$('#intro').value=introAuto();saveDraft();toast('Endereço sugerido pelo GPS. Confira o número.')}else showSug(e)}
+  catch(err){toast('Coordenadas salvas. Sem internet para buscar o endereço agora.')}},
+ ()=>toast('Não foi possível obter o GPS. Verifique a permissão de localização.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
 
 /* ---------- Etapa 2: itens ---------- */
 function r1(){
@@ -668,7 +687,7 @@ function docHTML(){const f=fiscal(),cd=parseD(N.cienData),hi=headImg(),qi=qrImg(
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t())}`).join(' ')}</p>
  <div class="ft"><b>${esc(rod[0]||'')}</b><br>${esc(rod.slice(1).join(' '))}</div>`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-const guiaSug=()=>{const ids=N.itens.map(i=>i.cid);const g=[];if(ids.some(i=>['i-lic-reg','i-lo','i-cessar'].includes(i)))g.push('g-licenca');if(ids.includes('i-arb'))g.push('g-arvore');return g};
+const guiaSug=()=>{const ids=N.itens.map(i=>i.cid);const g=[];if(ids.some(i=>['i-lic-reg','i-lo','i-cessar','i-autlic'].includes(i)))g.push('g-licenca');if(ids.includes('i-arb'))g.push('g-arvore');return g};
 const guiaSel=()=>C.guias.filter(g=>(N.guias||[]).includes(g.id));
 const guiaMsg=()=>{const gs=guiaSel();if(!gs.length)return '';return `Olá! Seguem as orientações da SEMA Gravataí referentes à Notificação de Fiscalização nº ${numTxt()}${N.denuncia?' (Denúncia nº '+N.denuncia+')':''}:\n\n`+gs.map(g=>g.texto.trim()).join('\n\n— — —\n\n')};
 const waLink=t=>{const f=(N.fone||N.recContato||'').replace(/\D/g,'');return `https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(t)}`};
