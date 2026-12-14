@@ -242,9 +242,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper ol{list-style:none;margin:4px 0 10px;padding:0 0 0 2.6em}
 .paper ol li{display:grid;grid-template-columns:1.6em minmax(0,1fr);margin-bottom:5px;font-style:italic;text-align:justify}
 .paper ol li>b{font-style:normal}
-.paper .cb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:14px 0 6px}
-.paper .box{border:1px solid #111;padding:8px 12px;text-align:center;font-size:12.5px;line-height:1.35}
-.paper .qr{width:74px;height:74px;image-rendering:pixelated}
+.paper .cb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0 4px}
+.paper .box{border:1px solid #111;padding:5px 9px;text-align:left;font-size:11px;line-height:1.35}
+.paper .qr{width:56px;height:56px;image-rendering:pixelated}
 .paper .nd{font-size:11px;font-style:italic;white-space:pre-line;text-align:left}
 .paper .fs{text-align:center;margin:30px auto 6px;width:62%}.paper .fs .im{height:50px;display:flex;align-items:flex-end;justify-content:center}.paper .fs img,.paper .cis img{max-height:48px;max-width:100%}
 .paper .ln{border-top:1px solid #111;margin-bottom:2px}.paper .fs small,.paper .cis small{display:block;font-size:10.5px}
@@ -263,9 +263,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <div class="card" style="margin-top:14px">
   <h2>Passo a passo para enviar junto</h2>
   <div id="guiaList"></div>
-  <button class="btn g" id="bGuiaWa" style="width:100%;margin-top:14px">Enviar no WhatsApp</button><div class="row2" style="margin-top:8px;flex-wrap:nowrap"><button class="btn sm" id="bGuiaCopy" style="flex:1">Copiar texto</button><button class="btn sm" id="bGuiaVer" style="flex:1">Ver mensagem</button></div>
+  <div class="row2" style="margin-top:12px;flex-wrap:nowrap"><button class="btn sm" id="bGuiaCopy" style="flex:1">Copiar texto</button><button class="btn sm" id="bGuiaVer" style="flex:1">Ver mensagem</button></div>
   <pre id="guiaPrev" hidden style="white-space:pre-wrap;font:15px/1.5 var(--f);background:var(--fill);border-radius:14px;padding:14px;margin:12px 0 0;max-height:340px;overflow:auto"></pre>
-  <p class="hint">Vão como mensagem de texto, sem precisar abrir PDF. Também entram no corpo do e-mail.</p>
+  <p class="hint">Os marcados vão junto com a notificação nos botões WhatsApp e E-mail, como texto da mensagem.</p>
  </div>
  <div class="card" id="sendCard">
   <h2>Enviar</h2>
@@ -382,7 +382,7 @@ const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscen
 const ext=n=>{n=+n;if(n<20)return U[n];if(n<100)return DZ[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return CT[Math.floor(n/100)]+(n%100?' e '+ext(n%100):'');return String(n)};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3800)};
-const ask=(t,m)=>new Promise(r=>{$('#askT').textContent=t;$('#askM').textContent=m;$('#mAsk').hidden=false;const done=v=>{$('#mAsk').hidden=true;r(v)};$('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)});
+const ask=(t,m,yes='Confirmar',no='Cancelar')=>new Promise(r=>{$('#askT').textContent=t;$('#askM').textContent=m;$('#askYes').textContent=yes;$('#askNo').textContent=no;$('#mAsk').hidden=false;const done=v=>{$('#mAsk').hidden=true;r(v)};$('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)});
 
 /* ---------- Textos e catálogo padrão (vindos do SEMA Doc Ambiental) ---------- */
 const CAT0=[
@@ -413,70 +413,61 @@ const GUIAS0=[
  {id:'g-licenca',titulo:'Encaminhar a licença ambiental',texto:`*PASSO A PASSO – ENCAMINHAR A LICENÇA AMBIENTAL*
 
 *1º Abrir o CNPJ*
-Pelo portal do empreendedor do governo federal: https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/quero-ser-mei
-Ajuda: Sala do Empreendedor – Av. Itacolomi, 3.600, Parque Res. São Vicente, Gravataí.
+Pelo Portal do Empreendedor do governo federal (gov.br › Quero ser MEI).
+Ajuda: Sala do Empreendedor – Av. Itacolomi, 3.600, Parque Res. São Vicente.
 
 *2º Verificar a viabilidade do local*
-Duas formas:
-• Site da Junta Comercial: https://jucisrs.rs.gov.br/
-• Página da Prefeitura: https://gravatai.atende.net/cidadao > Secretarias > SMDET > Sala do Empreendedor
-Ajuda: Sala do Empreendedor – Av. Itacolomi, 3.600.
+• Site da Junta Comercial (jucisrs.rs.gov.br), ou
+• Portal da Prefeitura: gravatai.atende.net › Secretarias › SMDET › Sala do Empreendedor
 
-*3º Providenciar a documentação básica*
-• Matrícula do imóvel atualizada em até 90 dias e contrato de compra/venda/aluguel, se não for o proprietário
+*3º Providenciar a documentação*
+• Matrícula do imóvel (até 90 dias) e contrato de compra/venda/aluguel, se não for o proprietário
 • CNPJ e contrato social (exceto MEI)
-• Conta de água, ou cadastro/outorga no SIOUT/RS no caso de poço: http://www.siout.rs.gov.br
+• Conta de água ou outorga no SIOUT/RS (poço)
 • CPF
-• Viabilidade ou alvará expedido pela SMDET (passo 2)
+• Viabilidade ou alvará da SMDET (passo 2)
 • Formulário preenchido (passo 4)
-• Relatório fotográfico da atividade (em PDF)
-Obs.: consulte o formulário para ver se há necessidade de estudos iniciais (comum em indústrias e loteamentos).
+• Relatório fotográfico da atividade (PDF)
 
-*4º Solicitar a licença ambiental*
-Totalmente online: https://gravatai.atende.net > SEMA-Meio Ambiente > Licenciamento Ambiental > Solicitar Licença Ambiental > Cadastro/Login
-(o cadastro leva até 48 h para liberar o serviço)
+*4º Solicitar a licença (online)*
+gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Solicitar Licença Ambiental › Cadastro/Login
+O cadastro leva até 48 h para liberar.
 
 *5º Acompanhar o pedido*
-Podem ser pedidas correções e estudos complementares, e você será avisado do boleto da taxa (MEI é isento na primeira taxa).
-https://gravatai.atende.net > SEMA-Meio Ambiente > Licenciamento Ambiental > Acompanhar solicitação
-Um técnico fará vistoria no local.
+gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Acompanhar solicitação
+Podem ser pedidas correções. A taxa é avisada por e-mail (MEI isento na primeira).
 
 *6º Cumprir as condições da licença*
-A licença traz condições e prazos a cumprir.
-https://gravatai.atende.net > SEMA-Meio Ambiente > Licenciamento Ambiental > Atendimento de condicionantes
+gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Atendimento de condicionantes
 
 Dúvidas: (51) 3191-5161 / 3191-5163 · sema.protocolo@gravatai.rs.gov.br`},
  {id:'g-arvore',titulo:'Corte e poda de árvores isoladas',texto:`*PASSO A PASSO – CORTE E PODA DE ÁRVORES ISOLADAS*
 
-*Em área pública*
-Secretaria de Serviços Urbanos (SMSU) – serviço online e sem custos: gravatai.rs.gov.br > Secretarias > SMSU
-Telefones: (51) 3600-7503 / 3600-7504 · smsu.dppj@gravatai.rs.gov.br
+*Em área pública:* Secretaria de Serviços Urbanos (SMSU), online e sem custo – gravatai.rs.gov.br › Secretarias › SMSU · (51) 3600-7503 / 3600-7504
 
 *Em área particular – SEMA*
 
 *1. Autorização*
-É preciso autorização para o corte e a poda drástica de árvores isoladas. Nem toda poda exige autorização; confira as exceções no site da SEMA.
+Corte e poda drástica precisam de autorização. Nem toda poda exige; confira as exceções no site da SEMA.
 
 *2. Documentação*
-• Matrícula atualizada em até 90 dias
-• Documento pessoal com CPF e/ou CNPJ
+• Matrícula atualizada (até 90 dias)
+• Documento com CPF e/ou CNPJ
 • Fotos da(s) árvore(s)
-• Contrato de compra e venda (se não for o proprietário na matrícula)
-• Procuração simples do proprietário com cópia do CPF/CNH (se não tiver a posse do imóvel)
-• Justificativa: risco de queda, realização de obra ou estado fitossanitário
-• Acima de 10 exemplares nativos: laudo de profissional técnico
+• Contrato de compra e venda, se não for o proprietário
+• Procuração simples com cópia do CPF/CNH, se não tiver a posse
+• Justificativa: risco de queda, obra ou estado fitossanitário
+• Mais de 10 árvores nativas: laudo técnico
 
-*3. Solicitação e acompanhamento*
-Online e sujeito a taxa (cadastro com e-mail ou conta gov.br):
-gravatai.rs.gov.br > Secretarias > SEMA > Corte de Árvores
-Tipo de solicitação: AUT MV – Autorização para Manejo de Vegetação
-Atividade: MANEJO DA ARBORIZAÇÃO URBANA, ARBORETOS E ÁRVORES ISOLADAS (conforme o caso, pode ser outra)
-A taxa fica disponível no processo e você é avisado por e-mail.
+*3. Solicitação (online, com taxa)*
+gravatai.rs.gov.br › Secretarias › SEMA › Corte de Árvores
+Tipo: AUT MV – Autorização para Manejo de Vegetação
+Atividade: Manejo da arborização urbana, arboretos e árvores isoladas
 
 *4. Reposição florestal obrigatória*
-Exigida pela Lei Municipal nº 3.565/2014. Siga as condições da autorização quanto à quantidade e aos procedimentos.
+Lei Municipal nº 3.565/2014 – siga as condições da autorização.
 
-Dúvidas: (51) 3191-5161 / 3191-5163 · sema.protocolo@gravatai.rs.gov.br · Av. Itacolomi, 3.600, São Vicente`}];
+Dúvidas: (51) 3191-5161 / 3191-5163 · sema.protocolo@gravatai.rs.gov.br`}];
 const NEW_INTRO='A {orgao}, no uso de suas atribuições, notifica {tratamento} **{NOME}**{inscricao}, {vinculo} {endereco}{coordenadas}, para que, a contar da ciência desta, tome conhecimento das disposições abaixo e adote as seguintes **providências:**';
 const NEW_COMP='Comparecer na SEMA no dia **{data}**, às **{hora}**, no endereço {local}, pessoalmente ou por representante legal portando procuração simples e cópia de ambos os documentos pessoais, para instrução processual referente à presente Notificação. Alterações no agendamento devem ser solicitadas pelos telefones (51) 3191-5161 / 3191-5163 ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br.';
 const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
@@ -493,7 +484,7 @@ const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
   comp:NEW_COMP,
   local:'Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052',
   fechamento:'O descumprimento desta notificação acarretará em auto de infração conforme os artigos 80 e 81 do Decreto Federal 6514, de 22 de julho de 2008.',
-  cumprimento:'O cumprimento da notificação poderá ser realizado no seguinte endereço eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Fiscalização Ambiental → Consultar Notificação → Login/Cadastro, presencial digitalizado ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br',
+  cumprimento:'**Cumprimento da notificação:** pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br ou presencialmente na SEMA, com os documentos digitalizados.\n**Usuários cadastrados no portal:** gravatai.gov.br › SEMA-Meio Ambiente › Fiscalização Ambiental › Consultar Notificação › Login.',
   obsDoc:'Todo e qualquer documento juntado deverá estar digitalizado e deverá constar:\n- Documento de identificação em que conste o nº do CPF;\n- Procuração simples se representado por terceiros, com respectivo documento de identificação de ambas as partes em que conste nº do CPF.',
   rodape:'NOTIFICAÇÃO DE FISCALIZAÇÃO Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'},
  cat:CAT0.map(x=>({...x})),guias:GUIAS0.map(x=>({...x}))});
@@ -504,6 +495,8 @@ if(!C.v||C.v<2){C.v=2;if(C.t.intro.includes('{sede}'))C.t.intro=NEW_INTRO;if(/^D
  if(C.t.orgao==='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal – SEMA')C.t.orgao='Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem Estar Animal-SEMA';if(C.cidade==='Gravataí/RS')C.cidade='Gravataí';put('ns.cfg',C)}
 {const ids=new Set(C.cat.map(c=>c.id));const nv=CAT0.filter(c=>['i-posse','i-car','i-autlic'].includes(c.id)&&!ids.has(c.id)&&!(C.catAdd||[]).includes(c.id));if(nv.length){C.cat.splice(1,0,...nv.map(x=>({...x})));C.catAdd=[...(C.catAdd||[]),...nv.map(c=>c.id)];put('ns.cfg',C)}}
 if(!C.guias){C.guias=GUIAS0.map(x=>({...x}));put('ns.cfg',C)}
+if(/^O cumprimento da notificação poderá/.test(C.t.cumprimento||'')){C.t.cumprimento='**Cumprimento da notificação:** pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br ou presencialmente na SEMA, com os documentos digitalizados.\n**Usuários cadastrados no portal:** gravatai.gov.br › SEMA-Meio Ambiente › Fiscalização Ambiental › Consultar Notificação › Login.';put('ns.cfg',C)}
+if(C.guias&&C.guias.some(g=>/^g-(licenca|arvore)$/.test(g.id)&&/https?:\/\//.test(g.texto))){C.guias=C.guias.map(g=>{const d=GUIAS0.find(x=>x.id===g.id);return d&&/https?:\/\//.test(g.texto)?{...d}:g});put('ns.cfg',C)}
 if(/Kessler/.test(C.t.local||'')){C.t.local='Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052';put('ns.cfg',C)}
 const headImg=()=>C.cabImg==='padrao'?BANNER:(C.cabImg||'');const qrImg=()=>C.qrImg==='padrao'?QR0:(C.qrImg||'');
 let L=get('ns.list',[]);
@@ -668,7 +661,7 @@ $('#padOk').onclick=()=>{if(empty)return toast('Assine no espaço em branco.');c
 const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
 function docHTML(){const f=fiscal(),cd=parseD(N.cienData),hi=headImg(),qi=qrImg(),sel=ciSel();
  const notif=(N.nome||'__________').toUpperCase()+(N.denuncia?' – Denúncia nº '+N.denuncia:'')+(N.relatorio?` (Relatório de Fiscalização nº ${N.relatorio})`:'');
- const [c1,...cr]=C.t.cumprimento.split('\n');const rod=C.t.rodape.replace('{numero}',numTxt()).split('\n');
+ const rod=C.t.rodape.replace('{numero}',numTxt()).split('\n');
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;
  const recNome=N.recusa?'':(N.recNome||(N.sigN?N.nome:''));
  return `${hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd">${C.logo?`<img src="${C.logo}" alt="">`:''}<div><b>${esc(C.cab1)}</b>${esc(C.cab2)}<br>${esc(C.cab3)}<br>${esc(C.cab4)}</div></div>`}
@@ -678,7 +671,7 @@ function docHTML(){const f=fiscal(),cd=parseD(N.cienData),hi=headImg(),qi=qrImg(
  <ol>${docItems().map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${N.obs?`<p class="in1">${rh(N.obs)}</p>`:''}
  <p class="in1"><b>${esc(C.t.fechamento)}</b></p>
- <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box"><b>${esc(c1)}</b><br>${esc(cr.join(' '))}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
+ <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box">${rh(C.t.cumprimento)}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
  ${C.obsDocOn?`<p class="nd">${esc(C.t.obsDoc)}</p>`:''}
  <div class="fs"><div class="im">${N.sigF?`<img src="${N.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
  <p class="dt2">${esc(dataCurta())}</p>
@@ -695,7 +688,6 @@ function rGuias(){if(N.guias===null){N.guias=guiaSug();saveDraft()}
  $('#guiaList').innerHTML=C.guias.length?C.guias.map(g=>`<label class="ci" style="border-bottom:1px solid var(--line)"><input type="checkbox" value="${esc(g.id)}" ${N.guias.includes(g.id)?'checked':''}><span><b>${esc(g.titulo)}</b></span></label>`).join(''):'<p class="hint">Nenhum passo a passo cadastrado. Adicione em Ajustes.</p>';
  $$('#guiaList input').forEach(i=>i.onchange=()=>{N.guias=$$('#guiaList input:checked').map(x=>x.value);saveDraft();if(!$('#guiaPrev').hidden)$('#guiaPrev').textContent=guiaMsg()||'Nenhum marcado.'});
  $('#guiaPrev').hidden=true}
-$('#bGuiaWa').onclick=()=>{const t=guiaMsg();if(!t)return toast('Marque pelo menos um passo a passo.');location.href=waLink(t)};
 $('#bGuiaCopy').onclick=async()=>{const t=guiaMsg();if(!t)return toast('Marque pelo menos um passo a passo.');try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){$('#guiaPrev').hidden=false;$('#guiaPrev').textContent=t;toast('Selecione o texto abaixo para copiar.')}};
 $('#bGuiaVer').onclick=()=>{const p=$('#guiaPrev');p.hidden=!p.hidden;p.textContent=guiaMsg()||'Nenhum marcado.'};
 function r3(){$('#paper').innerHTML=docHTML();rGuias();
@@ -704,7 +696,7 @@ function r3(){$('#paper').innerHTML=docHTML();rGuias();
   (canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.')}
 
 /* ---------- PDF ---------- */
-const clean=s=>String(s??'').replace(/→/g,'->').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—•€]/g,'');
+const clean=s=>String(s??'').replace(/→/g,'->').replace(/›/g,'>').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—•€]/g,'');
 function buildPDF(){
  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=22,CW=W-2*M,BOT=H-24;
  const hi=headImg(),qi=qrImg(),T0=hi?37:36;let y=T0;
@@ -740,10 +732,10 @@ function buildPDF(){
  if(N.obs)draw(N.obs,{first:IND});
  draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
  // quadro de cumprimento + QR
- {const [c1,...cr]=C.t.cumprimento.split('\n');const bw=qi?CW-30:CW,txt=`**${c1}**\n${cr.join(' ')}`,ps=layout(txt,bw-8,0,11.5,false),n=ps.reduce((a,p)=>a+p.lines.length,0),l=lhOf(11.5),h=Math.max(n*l+6,qi?24:0);
-  need(h+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.35);doc.rect(M,y0,bw,h);
-  if(qi){try{doc.addImage(qi,'PNG',W-M-24,y0+(h-24)/2,24,24)}catch(e){}}
-  y=y0+(h-n*l)/2;draw(txt,{x:M+4,w:bw-8,sz:11.5,al:'center',gap:0});y=y0+h+3}
+ {const qs=17,bw=qi?CW-qs-4:CW,txt=C.t.cumprimento,sz=10,ps=layout(txt,bw-6,0,sz,false),n=ps.reduce((a,p)=>a+p.lines.length,0),l=lhOf(sz),h=Math.max(n*l+3.6,qi?qs:0);
+  need(h+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,h);
+  if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(h-qs)/2,qs,qs)}catch(e){}}
+  y=y0+(h-n*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
  if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
  // assinatura do fiscal
  need(36);y+=6;const f=fiscal(),fit=(s,cx,bottom,mw,mh)=>{if(!s)return;const r=Math.min(mw/s.w,mh/s.h),w=s.w*r,h=s.h*r;try{doc.addImage(s.src,'PNG',cx-w/2,bottom-h,w,h)}catch(e){}};
@@ -782,7 +774,8 @@ async function out(kind){
  const blob=doc.output('blob'),name=fname(),file=new File([blob],name,{type:'application/pdf'});
  const msg=`${C.t.orgao}\nNotificação de Fiscalização Ambiental nº ${numTxt()}${N.denuncia?' (Denúncia nº '+N.denuncia+')':''}.\nSegue a notificação em PDF. Atenciosamente, ${fiscal().nome}.`;
  const gm=guiaMsg(),plain=gm.replace(/\*/g,'');
- if(kind!=='baixar'&&canShare()){try{await navigator.share({files:[file],title:`Notificação nº ${numTxt()}`,text:kind==='email'&&gm?msg+'\n\n'+plain:msg});if(kind==='whats'&&gm)toast('PDF enviado. Use “Enviar no WhatsApp” para mandar o passo a passo.');return}catch(e){if(e.name==='AbortError')return}}
+ if(kind!=='baixar'&&canShare()){try{await navigator.share({files:[file],title:`Notificação nº ${numTxt()}`,text:gm?msg+'\n\n'+(kind==='email'?plain:gm):msg});
+  if(kind==='whats'&&gm&&await ask('Passo a passo','O WhatsApp às vezes não leva o texto junto com o PDF. Se o passo a passo não apareceu na conversa, envie agora como mensagem.','Enviar mensagem','Já foi junto'))location.href=waLink(gm);return}catch(e){if(e.name==='AbortError')return}}
  try{dl(blob,name)}catch(e){return toast('Este navegador bloqueou o download. Abra o app instalado.')}
  if(kind==='whats'){const f=(N.fone||'').replace(/\D/g,'');location.href=`https://wa.me/${f?(f.length<=11?'55'+f:f):''}?text=${encodeURIComponent(msg+'\n(Anexe o PDF baixado.)'+(gm?'\n\n'+gm:''))}`}
  else if(kind==='email'){location.href=`mailto:${encodeURIComponent(N.email||'')}?subject=${encodeURIComponent('Notificação de Fiscalização Ambiental nº '+numTxt())}&body=${encodeURIComponent(msg+'\n\n(Anexe o PDF baixado: '+name+')'+(gm?'\n\n'+plain:''))}`}
