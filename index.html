@@ -300,9 +300,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 
 <!-- Medida cautelar -->
 <section id="sMedidas" class="view" hidden>
- <div class="card"><div class="numbox" data-kind="med"></div>
-  <label class="f" style="margin-top:16px"><span>Ciência do auto de infração</span><input class="in" type="date" data-t="autoCien"></label>
-  <p class="hint">Data em que o autuado foi cientificado do auto. Define o prazo final de defesa (20 dias). Se ficar vazia e houver nº de auto, usa a data da ciência das assinaturas.</p></div>
+ <div class="card"><div class="numbox" data-kind="med"></div></div>
  <div class="card">
   <h2>Medidas aplicadas</h2>
   <p class="hint" style="margin:-8px 0 6px">Art. 101 do Decreto Federal nº 6.514/2008</p>
@@ -431,7 +429,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   <h2>Textos do termo de medida cautelar</h2>
   <div class="grid">
    <label class="f full"><span>Advertências</span><textarea class="in" data-tm="advert" style="min-height:140px"></textarea></label>
-   <label class="f full"><span>Defesa (o prazo final é calculado pelo app e sai logo depois)</span><textarea class="in" data-tm="defesa" style="min-height:110px"></textarea></label>
+   <label class="f full"><span>Instruções para defesa (o prazo de 20 dias sai logo abaixo, em negrito)</span><textarea class="in" data-tm="defesa" style="min-height:110px"></textarea></label>
    <label class="f full"><span>Rodapé</span><textarea class="in" data-tm="rodape" style="min-height:60px"></textarea></label>
   </div>
  </div>
@@ -702,7 +700,7 @@ const TM0=()=>({
  intro:'Para prevenir a ocorrência de novas infrações, resguardar a recuperação ambiental e garantir o resultado prático do processo administrativo (art. 101, § 1º, do Decreto Federal nº 6.514/2008), fica aplicada a seguinte medida administrativa de caráter cautelar:',
  embargo:'O embargo restringe-se aos locais onde efetivamente se caracterizou a infração ambiental, não alcançando as demais atividades realizadas em áreas não embargadas da propriedade ou posse (arts. 15-A e 101, § 4º), e tem por objetivo impedir a continuidade do dano ambiental, propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada (art. 108). O responsável deverá cessar imediatamente qualquer intervenção na área embargada até deliberação da autoridade ambiental competente.',
  advert:'O descumprimento total ou parcial desta medida sujeita o infrator à multa de R$ 10.000,00 a R$ 10.000.000,00 (art. 79 do Decreto Federal nº 6.514/2008), sem prejuízo das sanções do art. 18. A cessação do embargo ou da suspensão depende de decisão da autoridade ambiental, após a regularização da obra ou atividade (art. 15-B).',
- defesa:'A defesa ou impugnação deve ser enviada para o e-mail sema.protocolo@gravatai.rs.gov.br, informando o número deste termo e do processo administrativo, o nome e o CPF/CNPJ do autuado, com cópia do documento de identificação e, se houver representante, procuração simples. Prazo: 20 (vinte) dias contados da ciência do Auto de Infração (art. 113 do Decreto Federal nº 6.514/2008).',
+ defesa:'A defesa ou impugnação deve ser enviada para o e-mail sema.protocolo@gravatai.rs.gov.br, informando o número deste termo e do processo administrativo, o nome e o CPF/CNPJ do autuado, com cópia do documento de identificação e, se houver representante, procuração simples.',
  motivos:'Em vistoria realizada em {data}, constatou-se [descrever os fatos], caracterizando a infração indicada acima.',
  rodape:'TERMO DE MEDIDA CAUTELAR Nº {numero}\nSEMA – Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal'});
 let C=get('ns.cfg',null)||CFG0();
@@ -731,7 +729,7 @@ $('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet(
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>10*60*1000)lock()});
 
 /* ---------- Configuração ---------- */
-C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
+C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
 put('ns.cfg',C);
 
@@ -792,7 +790,7 @@ const geoInfo=g=>{if(!g||g.modo==='nada')return '';if(!g.pts.length)return 'Nada
  if(g.pts.length<3)return `${g.pts.length} vértice(s) – marque pelo menos 3.`;return `Área: ${fmtArea(areaM2(g.pts))} · ${g.pts.length} vértices · perímetro ${fmtN(perim(g.pts))} m`};
 const coordMed=()=>{const g=D.med&&D.med.geo;if(geoOk(g))return (g.modo==='area'?'centro da área: ':'')+dmsPair(g.modo==='area'?centroid(g.pts):g.pts[0]);return D.coord||''};
 const appRow=()=>{const a=D.med&&D.med.app;if(!a)return null;return [`APP (faixa de ${a.m} m)`,fmtArea(a.area),a.inter!=null?fmtArea(a.inter):'—']};
-const prazoDef=()=>{const m=D.med,b=parseD((m&&m.autoCien)||(D.auto?D.sig.cienData:''));if(!b)return 'Prazo final para defesa: 20 (vinte) dias após a ciência do Auto de Infração.';const f=new Date(b.getFullYear(),b.getMonth(),b.getDate()+20);return `Prazo final para defesa: ${br(f)} (20 dias contados de ${br(b)}).`};
+const prazoDef=()=>'Prazo: 20 (vinte) dias contados da ciência do Auto de Infração, que será lavrado posteriormente (art. 113 do Decreto Federal nº 6.514/2008).';
 const areaTxt=()=>{const g=D.med&&D.med.geo;return g&&g.modo==='area'&&g.pts.length>2?fmtArea(areaM2(g.pts)):''};
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 async function mapSnap(g,noTiles){if(!geoOk(g))return null;const c=await camadas(),m=D.med,app=m&&m.app;
