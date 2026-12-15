@@ -1384,13 +1384,13 @@ const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');retur
 function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
  return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
- <div class="lb">${D.processo?`<p><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificação Nº:</b> ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
+ <div class="lb"><p class="ntit">NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}${D.processo?`<p style="margin-top:6px"><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
  <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
  <p class="in1"><b>${esc(C.t.fechamento)}</b></p>
  <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box">${rh(C.t.cumprimento)}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
- ${C.obsDocOn?`<p class="nd">${esc(C.t.obsDoc)}</p>`:''}
+ ${C.obsDocOn?`<p class="nd ndbox">${esc(C.t.obsDoc)}</p>`:''}
  ${sigHTML('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
 function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  const sec=t=>`<div class="tsec"><i>${++sn}</i>${esc(t)}</div>`;
@@ -1488,17 +1488,17 @@ function buildPDF(kinds){
  const renderNot=()=>{const n=D.not;
   draw(dataExt(),{al:'right',gap:7});
   const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
+  draw(`**NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${numOf(n,'not')}**`,{al:'left',sz:14,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));y+=2.5;
   if(D.processo)draw(`**Processo Administrativo Nº:** ${D.processo}`,{al:'left',gap:0});
-  draw(`**Notificação Nº:** ${numOf(n,'not')}`,{al:'left',gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));
   draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
   draw(C.t.saudacao,{al:'left',gap:2});draw(introTxt(n),{first:IND});
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
   if(n.obs)draw(n.obs,{first:IND});
   draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
   const qs=17,bw=qi?CW-qs-4:CW,ctxt=C.t.cumprimento,csz=10,cnl=layout(ctxt,bw-6,0,csz,false).reduce((a,p)=>a+p.lines.length,0),cl=lhOf(csz),ch=Math.max(cnl*cl+3.6,qi?qs:0);
-  const onl=C.obsDocOn?layout(C.t.obsDoc,CW,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+3:0,instrH=ch+2.5+oh,SIG=80;
+  const onl=C.obsDocOn?layout(C.t.obsDoc,CW-6,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+6:0,instrH=ch+2.5+oh,SIG=80;
   const instr=()=>{need(ch+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,ch);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(ch-qs)/2,qs,qs)}catch(e){}}
-   y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3})};
+   y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn){const bh=onl*lhOf(9.5)+3.6;need(bh+2);const y1=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y1,CW,bh);y=y1+1.8;draw(C.t.obsDoc,{x:M+3,w:CW-6,sz:9.5,it:true,al:'left',gap:0});y=y1+bh+3}};
   const rest=BOT-y;
   if(rest>=instrH+SIG||rest<SIG){instr();sigBlock('NOTIFICADO')}
   else{sigBlock('NOTIFICADO');y+=4;instr()}};
@@ -1707,6 +1707,7 @@ body.signing{overflow:hidden}
 #docLock .btn{flex:none;min-height:34px}
 .tbl .tr{cursor:default}.tbl .tr:hover{background:none}
 .mini2.clip{position:relative;background:var(--fill)}.mini2.clip .pb{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px/16px var(--f);text-align:center}
+.paper .ntit{font-weight:700;font-size:18.5px;margin:0}.paper .ndbox{border:1px solid #111;padding:5px 8px;margin-top:6px}
 </style>
 </body>
 </html>
