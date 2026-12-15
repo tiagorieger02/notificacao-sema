@@ -606,7 +606,7 @@ const ask=(t,m,yes='Confirmar',no='Cancelar')=>new Promise(r=>{$('#askT').textCo
 /* ---------- Textos e catálogo padrão (vindos do SEMA Doc Ambiental) ---------- */
 const CAT0=[
  {id:'i-comp',titulo:'Comparecer à SEMA',prazo:5,modo:'dias',texto:'comparecer à Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal – SEMA, munido(a) de documento de identificação, para prestar esclarecimentos acerca dos fatos apurados.'},
- {id:'i-lic-reg',titulo:'Protocolo da licença ambiental de regularização',prazo:60,modo:'dias',texto:'apresentar à Divisão de Fiscalização desta SEMA o protocolo de encaminhamento da licença ambiental de regularização da atividade. A solicitação da Licença Ambiental deve ser feita online pelo seguinte caminho eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Licenciamento Ambiental → Solicitar licença ambiental → Login/Cadastro.\nTipo de solicitação: [tipo de licença] – Atividade: [atividade]'},
+ {id:'i-lic-reg',titulo:'Protocolo da licença ambiental de regularização',prazo:60,modo:'dias',texto:'apresentar à Divisão de Fiscalização desta SEMA o protocolo de encaminhamento da licença ambiental de regularização da atividade. A solicitação da Licença Ambiental deve ser feita online pelo seguinte caminho eletrônico:\ngravatai.gov.br → SEMA-Meio Ambiente → Licenciamento Ambiental → Solicitar licença ambiental → Login/Cadastro.\nTipo de solicitação: [tipo de solicitação] – Atividade: [atividade]'},
  {id:'i-posse',titulo:'Documentação de posse do imóvel',prazo:30,modo:'dias',texto:'apresentar documento que comprove a propriedade ou a posse do imóvel (matrícula atualizada em até 90 dias, contrato de compra e venda ou de locação).'},
  {id:'i-car',titulo:'Inscrição no CAR',prazo:60,modo:'dias',texto:'apresentar o recibo de inscrição do imóvel no Cadastro Ambiental Rural (CAR), conforme o art. 29 da Lei Federal nº 12.651/2012.'},
  {id:'i-autlic',titulo:'Autorização ou licença válida para a atividade',prazo:15,modo:'dias',texto:'apresentar autorização ou licença ambiental válida para a atividade desenvolvida no local.'},
@@ -927,7 +927,7 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden
 /* ---------- Configuração ---------- */
 C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
-C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});if(C.tm&&C.tm.intro&&C.tm.intro.includes('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)'))C.tm.intro=C.tm.intro.replace('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)','(art. 3º do Decreto Federal nº 6.514/2008)');C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
+C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});if(C.tm&&C.tm.intro&&C.tm.intro.includes('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)'))C.tm.intro=C.tm.intro.replace('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)','(art. 3º do Decreto Federal nº 6.514/2008)');(C.cat||[]).forEach(c=>{if(c.texto&&c.texto.includes('[tipo de licença]'))c.texto=c.texto.replace('[tipo de licença]','[tipo de solicitação]')});C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
 put('ns.cfg',C);
 
 /* ---------- Dados: denúncias ---------- */
@@ -963,7 +963,8 @@ const introTxt=n=>n.intro??introAuto();
 const compTxt=n=>{const d=parseD(n.compData);return C.t.comp.replace('{data}',d?br(d):'___/___/____').replace('{hora}',n.compHora?n.compHora.replace(':','h'):'__h__').replace('{local}',C.t.local)};
 const prazoTxt=it=>{if(it.modo==='imediato')return['De imediato',''];if(it.modo==='continuo')return['Determinação permanente',''];
  const n=+it.prazo||0;const d=parseD(D.sig.cienData||D.data);const fim=d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;return[`${n} (${ext(n)}) dia${n===1?'':'s'}`,fim?'vence em '+br(fim)+(D.sig.cienData?'':' se a ciência for hoje'):'']};
-const itemTxt=it=>{const t=(it.texto||it.titulo||'').trim();
+const phs=t=>[...new Set([...(t||'').matchAll(/\[([^\]]{1,40})\]/g)].map(m=>m[1]))];
+const itemTxt=it=>{const t=(it.texto||it.titulo||'').trim().replace(/\[([^\]]{1,40})\]/g,(m,k)=>((it.vals||{})[k]||'').trim()||'______________');
  if(it.modo==='dias'&&!/^no prazo/i.test(t)){const n=+it.prazo||0;return `No prazo de ${n} (${ext(n)}) dia${n===1?'':'s'}, a contar da ciência desta, ${lowerFirst(t)}`}
  if(it.modo==='imediato'&&!/^(de )?imediat/i.test(t))return `De imediato, ${lowerFirst(t)}`;return cap(t)};
 const docItems=n=>[...n.itens.map(itemTxt),...(n.compOn?[compTxt(n)]:[])];
@@ -1230,12 +1231,15 @@ function rItens(){const n=T,box=$('#itens');
   <button class="mini" data-a="up" aria-label="Subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
   <button class="mini" data-a="del" aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <textarea class="in" data-f="texto" placeholder="Descreva a providência exigida">${esc(it.texto)}</textarea>
+  ${phs(it.texto).length?`<div class="phs">${phs(it.texto).map(k=>`<label class="f"><span>${esc(k.charAt(0).toUpperCase()+k.slice(1))}</span><input class="in" data-ph="${esc(k)}" value="${esc((it.vals||{})[k]||'')}" placeholder="Em branco: fica uma linha para preencher"></label>`).join('')}</div>`:''}
   <div class="pz"><label class="f"><span>Prazo</span><select class="in" data-f="modo"><option value="dias">Em dias</option><option value="imediato">Imediato</option><option value="continuo">Permanente (determinação)</option></select></label>
   <label class="f"${it.modo==='dias'?'':' hidden'}><span>Dias</span><input class="in" type="number" min="0" inputmode="numeric" data-f="prazo" value="${esc(it.prazo)}"></label>
   <span class="due">${esc(a)}${b?' · '+esc(b):''}</span></div></div>`}).join('')
   :'<div class="empty">Nenhum item ainda. Escolha do catálogo ou crie um item em branco.</div>';
  box.querySelectorAll('.it').forEach(el=>{const it=n.itens[+el.dataset.i];el.querySelector('[data-f=modo]').value=it.modo;
   el.querySelectorAll('[data-f]').forEach(f=>{f.oninput=()=>{it[f.dataset.f]=f.value;save();if(f.dataset.f==='modo')rItens();else if(f.dataset.f==='prazo'){const [a,b]=prazoTxt(it);el.querySelector('.due').textContent=a+(b?' · '+b:'')}}});
+  el.querySelectorAll('[data-ph]').forEach(f=>f.oninput=()=>{it.vals=it.vals||{};it.vals[f.dataset.ph]=f.value;save()});
+  {const ta=el.querySelector('[data-f=texto]');ta.addEventListener('change',()=>{const a=phs(it.texto).join('|'),b=[...el.querySelectorAll('[data-ph]')].map(x=>x.dataset.ph).join('|');if(a!==b)rItens()})}
   el.querySelector('[data-a=up]').onclick=()=>{const i=+el.dataset.i;if(i){[n.itens[i-1],n.itens[i]]=[n.itens[i],n.itens[i-1]];save();rItens()}};
   el.querySelector('[data-a=del]').onclick=()=>{n.itens.splice(+el.dataset.i,1);save();rItens()}});
  $('#compOn').checked=n.compOn;$('#compBox').hidden=!n.compOn;bindTo($('#compBox'),'t',n)}
@@ -1388,7 +1392,7 @@ function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+((D.denuncia||'').trim()?' – Denúncia nº '+D.denuncia.trim():'');
  return `${headHTML()}
  <div class="lb"><p>Notificação de Fiscalização nº <b>${esc(numOf(n,'not'))}</b></p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}<p>${esc(dataExt())}</p>
- <p style="margin-top:14px">À</p><p><b>${esc((D.nome||'__________').toUpperCase())}</b></p>${(D.endNot||D.endFisc||'').trim()?`<p><b>${esc((D.endNot||D.endFisc).trim())}</b></p>`:''}</div>
+ <p style="margin-top:8px">À</p><p><b>${esc((D.nome||'__________').toUpperCase())}</b></p>${(D.endNot||D.endFisc||'').trim()?`<p><b>${esc((D.endNot||D.endFisc).trim())}</b></p>`:''}</div>
  <p class="in1">${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
@@ -1492,10 +1496,10 @@ function buildPDF(kinds){
   CIOPT.forEach(([k,t])=>{const s2=clean(t(S)),w=4.2+doc.getTextWidth(s2)+4;if(x+w>W-M-2){x=M+22;yy+=4.4}doc.setDrawColor(60);doc.setLineWidth(.25);doc.rect(x,yy-2.5,2.8,2.8);if(k===sel){doc.setFont('helvetica','bold');doc.text('x',x+1.4,yy-.2,{align:'center'});doc.setFont('helvetica','normal')}doc.text(s2,x+4.2,yy);x+=w});doc.setDrawColor(0);y+=bh+2};
  const renderNot=()=>{const n=D.not;FAM='helvetica';BSZ=10.5;LHF=1.62;
   y-=4.5;draw(`Notificação de Fiscalização nº **${numOf(n,'not')}**`,{al:'left',sz:11,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));
-  draw(dataExt(),{al:'left',gap:5});
+  draw(dataExt(),{al:'left',gap:3});
   draw('À',{al:'left',gap:1});draw(`**${(D.nome||'__________').toUpperCase()}**`,{al:'left',gap:0});
-  {const ad=(D.endNot||D.endFisc||'').trim();if(ad)draw(`**${ad}**`,{al:'left',gap:0})}y+=6;
-  draw(C.t.saudacao,{first:IND,al:'left',gap:3});draw(introTxt(n),{first:IND});
+  {const ad=(D.endNot||D.endFisc||'').trim();if(ad)draw(`**${ad}**`,{al:'left',gap:0})}y+=3;
+  draw(C.t.saudacao,{first:IND,al:'left',gap:2});draw(introTxt(n),{first:IND});
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
   if(n.obs)draw(n.obs,{first:IND});
   {const fl=layout(`**${C.t.fechamento}**`,CW,IND,BSZ,false).reduce((a,p)=>a+p.lines.length,0);need(fl*lhOf(BSZ)+1)}draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
@@ -1719,6 +1723,7 @@ body.signing{overflow:hidden}
 .paper .hd3 img{height:56px}.paper .hd3>div>b{display:block;font-size:10.5px}.paper .hd3 span{display:block;font-size:9px;text-transform:uppercase;color:#333}.paper .hd3 small{display:block;font-size:9px;color:#333}
 .paper .ft2{border-top:1px solid #444;margin-top:22px;padding-top:4px;text-align:center;font:8.6px/1.4 Arial,Helvetica,sans-serif;color:#333}.paper .ft2 small{display:block;color:#999;font-size:8px;margin-top:2px}
 .paper .hd3 span:empty{display:none}
+.phs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 4px;padding:10px;border-radius:10px;background:var(--fill)}
 </style>
 </body>
 </html>
