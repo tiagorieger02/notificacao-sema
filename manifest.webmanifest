@@ -1,2 +1,2 @@
-{"name":"Fiscalização SEMA","short_name":"Fiscalização SEMA","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#FFFFFF","theme_color":"#1CCB9B","lang":"pt-BR",
+{"name":"Fiscalização SEMA","short_name":"Fiscalização SEMA","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#FFFFFF","theme_color": "#B8F5D0","lang":"pt-BR",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

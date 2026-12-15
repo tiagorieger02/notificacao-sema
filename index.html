@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fiscalização SEMA</title>
 <meta name="claude:search" content="Aplicativo de campo da fiscalização ambiental para celular e tablet. O fiscal abre a denúncia, preenche os dados uma vez e gera a notificação e o termo de medida administrativa cautelar (embargo, suspensão, apreensão), desenha a área no mapa de satélite, colhe assinaturas e envia o PDF por WhatsApp ou e-mail. Visual verde-menta, em etapas, como um talão digital.">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#B8F5D0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1A14" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiscalização SEMA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE: ferramenta de campo, calma e silenciosa; o conteúdo manda.
@@ -276,9 +276,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   <div id="gpsSug" class="it" hidden style="margin:10px 0 0;padding:12px"><div style="font-size:12px;font-weight:800;color:var(--accText);text-transform:uppercase;letter-spacing:.07em">Prévia pelo GPS</div><div id="gpsTxt" style="margin:4px 0 10px"></div><div class="row2"><button class="btn sm p" id="gpsUse">Usar este endereço</button><button class="btn sm" id="gpsNo">Dispensar</button></div></div>
   <div class="grid g2" style="margin-top:14px">
    <label class="f full"><span>Ponto de referência</span><input class="in" data-k="ref"></label>
-   <label class="f"><span>Coordenadas</span><input class="in" data-k="coord" placeholder="29°48'03.8&quot;S e 50°52'48.9&quot;O"></label>
-   <div class="f full"><button class="btn" id="bPick" style="width:100%"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 23 5.1 11.6A7.9 7.9 0 1 1 18.9 11.6zM12 5.6a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>Marcar no mapa</button></div>
-   <div class="f" style="align-self:end"><button class="btn" id="bGps" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
+   <label class="f full"><span>Coordenadas</span><input class="in" data-k="coord" placeholder="29°48'03.8&quot;S e 50°52'48.9&quot;O"></label>
+   <div class="full row2" style="flex-wrap:nowrap"><button class="btn" id="bPick" style="flex:1"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 23 5.1 11.6A7.9 7.9 0 1 1 18.9 11.6zM12 5.6a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>No mapa</button><button class="btn" id="bGps" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>Usar GPS</button></div>
+
   </div>
  </div>
 </section>
@@ -1427,5 +1427,57 @@ show();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<style id="tema2">
+/* Tema 2: faixa menta clara, preto e branco; Inter no texto, Space Grotesk nos títulos; cantos de 10–14px. */
+:root{--f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fh:"Space Grotesk",Inter,sans-serif;
+ --bg:light-dark(#fff,#0b0b0b);--panel:light-dark(#fff,#121212);--fill:light-dark(#f3f3f3,#1a1a1a);--fill2:light-dark(#e6e6e6,#2a2a2a);
+ --ink:light-dark(#0b0b0b,#f2f2f2);--muted:light-dark(#666,#9a9a9a);--line:light-dark(#e6e6e6,#262626);--field:light-dark(#cfcfcf,#3a3a3a);
+ --band:light-dark(#b8f5d0,#0f1a14);--bink:light-dark(#0b0b0b,#b8f5d0);
+ --acc:light-dark(#0b0b0b,#b8f5d0);--accInk:light-dark(#b8f5d0,#0b0b0b);--mint:light-dark(#0b0b0b,#b8f5d0);
+ --acc2:light-dark(#b8f5d0,#1d3a2b);--mintInk:light-dark(#0b0b0b,#b8f5d0);--accText:light-dark(#0b0b0b,#b8f5d0)}
+body{font-family:var(--f);font-size:16px;letter-spacing:0}
+.bar{background:var(--band);color:var(--bink);backdrop-filter:none;-webkit-backdrop-filter:none}
+.bar h1{font:700 24px/1.15 var(--fh);letter-spacing:-.01em;color:var(--bink)}
+.bar h1 small{font:500 14px/1.3 var(--f);color:var(--bink);opacity:.7}
+.ib{border:1.5px solid currentColor;background:transparent;color:var(--bink)}.ib:hover,.ib:focus-visible{background:color-mix(in srgb,var(--bink) 8%,transparent)}
+.steps button{color:var(--bink);opacity:.6;font-weight:500}.steps button[aria-current=true]{opacity:1;font-weight:600}
+.steps button::before{background:color-mix(in srgb,var(--bink) 18%,transparent);height:3px}
+.steps button.done::before,.steps button[aria-current=true]::before{background:var(--bink)}
+.card{border-radius:14px;padding:20px 18px}
+.card h2,.sheet .sh h3,.pad .ph b,.lock h2,h2,h3{font-family:var(--fh);font-weight:700;letter-spacing:-.01em}
+label.f>span,.f>span{font-size:13px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+.in,select.in,textarea.in{border-radius:10px;border:1.5px solid var(--field);font-size:16px;font-weight:400;min-height:48px;padding:11px 14px}
+.in:focus{border-color:var(--ink);box-shadow:none;outline:2px solid var(--ink);outline-offset:1px}
+.btn{border-radius:10px;border:1.5px solid currentColor;background:transparent;color:var(--ink);font-weight:600;font-size:16px;min-height:48px;padding:0 18px;box-shadow:none}
+.btn:hover{background:var(--fill)}
+.btn.p{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}.btn.p:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+.btn.g{background:#25D366;border-color:#25D366;color:#fff}
+.btn.sm{min-height:38px;font-size:14px}
+.btn:focus-visible,.seg button:focus-visible,.ib:focus-visible{outline:2px solid var(--ink)}
+.seg{background:var(--fill);border:0;border-radius:14px;padding:5px;gap:4px}
+.seg button{border-radius:10px;font-weight:500;color:var(--ink);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.foot{background:linear-gradient(to top,var(--bg) 75%,transparent)}
+.it{border-radius:12px}.it .n{background:var(--ink);color:var(--bg);font-family:var(--fh)}
+.tbl{border-radius:14px;border:1px solid var(--line)}
+.tbl .th{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;background:var(--fill)}
+.tbl .c1 b{font-family:var(--fh);font-weight:700}
+.tbl .plus{border-radius:50%;background:var(--ink);color:var(--bg)}
+.chip{font-weight:600}.chip.ok{background:var(--band);color:var(--bink)}.chip.rs{background:var(--fill);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--field)}
+.tag.ok{background:var(--band);color:var(--bink)}
+.drow .ic{background:var(--band);color:var(--bink);border-radius:10px}.drow b{font-family:var(--fh);font-weight:700}
+.drow .btn.pen{background:var(--fill);color:var(--ink);border-radius:10px}
+.lnks button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.sheet{border-radius:20px 20px 0 0}
+.pad .pf .btn{background:#fff;color:#0b0b0b;border-color:#0b0b0b;border-radius:10px}.pad .pf .btn.p{background:#0b0b0b;color:#fff}
+.pp{font-family:var(--f);font-weight:600}.pp.fi{background:var(--band);color:var(--bink)}.pp.pl{background:#0b0b0b;color:#b8f5d0}
+.bar .pp.fi{background:var(--bink);color:var(--band)}
+.lock{background:var(--band);color:var(--bink)}.lock p{color:var(--bink);opacity:.75}
+.lock .in{background:#fff;color:#0b0b0b}.lock .btn.p{background:#0b0b0b;color:#b8f5d0;border-color:#0b0b0b}
+.lock .who .pp.fi{background:#0b0b0b;color:#b8f5d0}.lock .who .pp.pl{background:#fff;color:#0b0b0b}
+.toast{border-radius:12px}
+.due{border-radius:8px}
+.empty{border-radius:12px}
+</style>
 </body>
 </html>
