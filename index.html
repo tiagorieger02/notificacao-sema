@@ -137,6 +137,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .c3 .chips{gap:3px}.c3 .chip{font-size:10.5px;padding:2px 6px;gap:3px;line-height:1.35}.c3 .chip .pi{width:10px;height:10px}
 .grp{font-size:11px!important;font-weight:600;color:var(--accText)!important;margin-top:2px}
 .tinf.mud{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center}.tinf.mud svg{width:24px;height:24px}
+.paper .mbox{border:1.5px solid #6E6E6E;margin:6px 0 8px}.paper .mbox .mh{background:#6E6E6E;color:#fff;display:flex;justify-content:space-between;padding:3px 8px;font-size:11px}.paper .mbox p{margin:5px 8px}.paper .pgbrk{border-top:1px dashed #aaa;margin:16px 0 4px;text-align:center;font:9px Arial;color:#999}
 </style>
 </head>
 <body>
@@ -498,11 +499,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <label class="f"><span>Próximo nº de termo</span><input class="in" data-c="proxMed" inputmode="numeric"></label>
    <label class="f"><span>Próximo nº de notificação (plantão, -P)</span><input class="in" data-c="proxNumP" inputmode="numeric"></label>
    <label class="f"><span>Próximo nº de termo (plantão, -P)</span><input class="in" data-c="proxMedP" inputmode="numeric"></label>
-   <label class="f"><span>Próximo nº de relatório</span><input class="in" data-c="proxRel" inputmode="numeric"></label>
-   <label class="f"><span>Próximo nº de auto de infração</span><input class="in" data-c="proxAI" inputmode="numeric"></label>
-   <label class="f"><span>Sigla dos relatórios</span><input class="in" data-c="prefRel" placeholder="RF"></label>
-   <label class="f"><span>Sigla dos autos</span><input class="in" data-c="prefAI" placeholder="AI"></label>
-   <label class="f full"><span>UFM vigente (R$) – usada no valor das mudas</span><input class="in" data-c="ufm" inputmode="decimal" placeholder="6,5055"></label>
+   <label data-ra class="f"><span>Próximo nº de relatório</span><input class="in" data-c="proxRel" inputmode="numeric"></label>
+   <label data-ra class="f"><span>Próximo nº de auto de infração</span><input class="in" data-c="proxAI" inputmode="numeric"></label>
+   <label data-ra class="f"><span>Sigla dos relatórios</span><input class="in" data-c="prefRel" placeholder="RF"></label>
+   <label data-ra class="f"><span>Sigla dos autos</span><input class="in" data-c="prefAI" placeholder="AI"></label>
+   <label data-ra class="f full"><span>UFM vigente (R$) – usada no valor das mudas</span><input class="in" data-c="ufm" inputmode="decimal" placeholder="6,5055"></label>
    <p class="hint full" style="margin:0">As sequências reiniciam em 1 a cada ano. Números digitados à mão não mudam as sequências.</p>
    <div class="f full"><span>Cabeçalho em imagem (opcional; o padrão é o cabeçalho novo)</span>
     <img id="banPrev" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
@@ -1039,6 +1040,7 @@ if(!DB){DB=[];const old=[...get('ns.list',[])];const dr=get('ns.draft',null);if(
   d.not=t;DB.push(d)});put('ns.den',DB)}
 let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>put('ns.den',DB),250)};
 let D=null,T=null,view='home',step=0,sub0=0,prevView='home';
+const RA_ON=false; // relatório e auto de infração (desativados por enquanto)
 let SIGK=null;const sigOf=k=>(k==='ai'&&D&&D.ai&&D.ai.sig)||D.sig;const DS=()=>sigOf(SIGK);
 const fiscal=()=>C.fiscais.find(f=>f.id===(D&&D.fiscalId))||C.fiscais[0]||{nome:'',cargo:'',mat:''};
 
@@ -1234,7 +1236,7 @@ function rHome(){const q=$('#q').value.toLowerCase();const it=DB.filter(d=>[d.de
  $('#denList').innerHTML=`<div class="th"><span>Denúncia</span><span>Notificado / local</span><span>Documentos</span><span></span></div>`+(it.length?it.map(d=>`<div class="tr" data-o="${esc(d.id)}">
   <div class="c1"><b>${esc(d.denuncia||'s/ nº')}<button class="edn2" data-edit aria-label="Alterar dados da denúncia">${PENI}<span>Alterar</span></button></b><small>${esc(br(parseD(d.data)))}</small></div>
   <div class="c2">${esc(d.nome||'Sem notificado')}${d.endFisc?`<small>${esc(d.endFisc)}</small>`:''}${d.grupo?`<small class="grp">${esc(d.grupo)}</small>`:''}</div>
-  <div class="c3"><div class="chips">${chipB(d.not,'not','Notificação')}${chipB(d.med,'med','Termo')}${chipB(d.rel,'rel','Relatório')}${chipB(d.ai,'ai','Auto')}${!d.not&&!d.med&&!d.rel&&!d.ai?'<span class="chip">Nenhum</span>':''}</div></div>
+  <div class="c3"><div class="chips">${chipB(d.not,'not','Notificação')}${chipB(d.med,'med','Termo')}${RA_ON?chipB(d.rel,'rel','Relatório')+chipB(d.ai,'ai','Auto'):''}${!d.not&&!d.med&&!(RA_ON&&(d.rel||d.ai))?'<span class="chip">Nenhum</span>':''}</div></div>
   <div class="c4"><button class="plus" data-plus aria-label="Incluir documento ou ações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>`).join('')
   :`<div class="empty">${DB.length?'Nada encontrado.':'Nenhuma denúncia ainda. Toque em “Nova denúncia” para começar.'}</div>`)}
 $('#q').oninput=rHome;
@@ -1251,7 +1253,8 @@ function rDocs(){const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='assinada'?'
  $('#impRow').hidden=true;{const b=$('#bEditDen2');b.innerHTML=pen+'<span>Alterar</span>';b.setAttribute('aria-label','Alterar dados da denúncia')}[['#clipNot',D.not],['#clipMed',D.med],['#clipRel',null],['#clipAi',D.ai]].forEach(([id,t])=>{const c=$(id),on=!!t&&t.status==='assinada';c.style.display=isLk(t)?'grid':'none';c.classList.toggle('on',on);c.innerHTML=on?FCHK:CLIPP+'<b class="pb">+</b>';c.title=on?'Ver o PDF assinado':'Anexar PDF assinado';c.setAttribute('aria-label',c.title)});
  $('#allCard').hidden=!(D.not||D.med||D.rel||D.ai);
  $('#bDelNot').style.visibility=D.not?'visible':'hidden';$('#bDelMed').style.visibility=D.med?'visible':'hidden';$('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):'';
- ['rel','ai'].forEach(k=>{const C2=k==='rel'?'Rel':'Ai';$('#bDel'+C2).style.visibility=D[k]?'visible':'hidden';$('#sel'+C2).closest('label').hidden=!D[k];$('#sel'+C2+'N').textContent=D[k]?numOf(D[k],k):''});$('#allLink').hidden=!(D.not||D.med);$('#selCalc').closest('label').hidden=!hasCalc()}
+ ['rel','ai'].forEach(k=>{const C2=k==='rel'?'Rel':'Ai';$('#bDel'+C2).style.visibility=D[k]?'visible':'hidden';$('#sel'+C2).closest('label').hidden=!D[k];$('#sel'+C2+'N').textContent=D[k]?numOf(D[k],k):''});$('#allLink').hidden=!(D.not||D.med);$('#selCalc').closest('label').hidden=!hasCalc();
+ if(!RA_ON){['#bOpenRel','#bOpenAi'].forEach(id=>$(id).closest('.drow').hidden=true);['#selRel','#selAi','#selCalc'].forEach(id=>{const c=$(id);c.checked=false;c.closest('label').hidden=true});$('#allCard').hidden=!(D.not||D.med)}}
 $('#mDen [data-close]').addEventListener('click',()=>{if(view==='home')rHome()});
 $('#bEditDen2').onclick=()=>{$('#mDen').hidden=true;view='den';sub0=0;show()};
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('ns-pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -1671,13 +1674,13 @@ function docAI(){const a=D.ai,pj=D.tipo==='pj';let sn=0;
  ${sec('Da infração e dos dispositivos legais')}${lb('Constituição Federal, art. 225, § 3º','§ 3º As condutas e atividades consideradas lesivas ao meio ambiente sujeitarão os infratores, pessoas físicas ou jurídicas, a sanções penais e administrativas, independentemente da obrigação de reparar os danos causados.')}
  ${Object.keys(grp).map(n=>lb(n,grp[n].map(f=>f.texto.trim()+(f.multa?'\n'+f.multa.trim():'')).join('\n'))).join('')}${lb('Lei Orgânica do Município de Gravataí, art. 170, VIII','Art. 170. Cabe ao Poder Público, através de seus órgãos da administração direta, indireta e fundacional: (...) VIII - promover medidas judiciais e administrativas de responsabilização dos causadores de poluição ou degradação ambiental.')}
  ${sec('Da penalidade aplicada')}${a.pens.some(p=>p.tipo==='multa'&&p.calc.minimo)?'<p>Penalidade de multa simples aplicada no valor mínimo previsto no artigo, conforme Convênio de Delegação de Competência em Ações de Meio Ambiente.</p>':''}
- ${a.pens.map(p=>`<p style="padding-left:12px">– ${esc(penTxt(p))}</p>`).join('')||'<p>Nenhuma penalidade informada.</p>'}
+ ${a.pens.map(p=>p.tipo==='multa'||p.tipo==='mudas'?`<div class="mbox"><div class="mh"><b>${p.tipo==='multa'?'MULTA SIMPLES':'MEDIDA REPARATÓRIA – DOAÇÃO DE MUDAS'}</b><b>${esc(p.tipo==='multa'?brl(penVal(p)):(p.qtd||0)+' mudas')}</b></div><p>${esc(penTxt(p))}</p></div>`:`<p style="padding-left:12px">– ${esc(penTxt(p))}</p>`).join('')||'<p>Nenhuma penalidade informada.</p>'}
  ${a.pens.some(p=>p.tipo==='mudas')?`<div class="tinf mud"><svg viewBox="0 0 24 24" fill="none" stroke="#6E6E6E" stroke-width="2" stroke-linecap="round"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-4 3-7 7-7 0 4-3 7-7 7zM7 21h10"/></svg><div><b>ENTREGA DAS MUDAS</b><div>${esc(MUDAS_NOTE)}</div></div></div>`:''}
  <p>O valor deverá ser recolhido ao Fundo Municipal de Meio Ambiente no prazo de 20 (vinte) dias, cuja guia de recolhimento é disponibilizada pela Diretoria Financeira desta SEMA. Abre-se o prazo de 20 (vinte) dias, a contar da ciência do presente, para o autuado oferecer defesa ou impugnação ao presente Auto de Infração.</p>
  ${res.length?`<div class="tmed2">${res.map(t=>`<b>${esc(t)}</b>`).join('')}</div>`:''}
  ${a.medRef&&D.med&&isLk(D.med)?lb('Medida cautelar',`Foi aplicada medida administrativa cautelar conforme Termo de Medida Cautelar nº ${numOf(D.med,'med')}, que permanece em vigor até ulterior deliberação.`):''}
- ${sec('Orientações ao autuado')}<div class="tinf"><b>COMO FAZER A DEFESA</b><div>${rh(AI_DEF)}</div><strong style="display:block;margin-top:3px">Prazo: 20 (vinte) dias a contar da ciência.</strong></div><div class="tinf"><b>COMO SOLICITAR O PAGAMENTO</b><div>${rh(AI_PAG)}</div></div><div class="tinf g"><b>DOCUMENTOS</b><div>${rh(AI_DOC)}</div></div>
- ${sigHTML2('AUTUADO',sn+1)}${footHTML(ROD.ai(),numOf(a,'ai'))}`}
+ ${sigHTML2('AUTUADO',++sn)}<div class="pgbrk">nova página</div>
+ ${sec('Orientações ao autuado')}<div class="tinf"><b>COMO FAZER A DEFESA</b><div>${rh(AI_DEF)}</div><strong style="display:block;margin-top:3px">Prazo: 20 (vinte) dias a contar da ciência.</strong></div><div class="tinf"><b>COMO SOLICITAR O PAGAMENTO</b><div>${rh(AI_PAG)}</div></div><div class="tinf g"><b>DOCUMENTOS</b><div>${rh(AI_DOC)}</div></div>${footHTML(ROD.ai(),numOf(a,'ai'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
 const loadPdfjs=async()=>{if(window.pdfjsLib)return window.pdfjsLib;const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';window.pdfjsLib=lib;return lib};
@@ -1859,9 +1862,12 @@ function buildPDF(kinds){
    const infs=a.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);const grp={};infs.forEach(f=>(grp[f.norma]=grp[f.norma]||[]).push(f));
    Object.keys(grp).forEach(n=>sub(n,grp[n].map(f=>`${f.texto.trim()}${f.multa?'\n'+f.multa.trim():''}`).join('\n')));
    sub('Lei Orgânica do Município de Gravataí, art. 170, VIII','Art. 170. Cabe ao Poder Público, através de seus órgãos da administração direta, indireta e fundacional: (...) VIII - promover medidas judiciais e administrativas de responsabilização dos causadores de poluição ou degradação ambiental.')}
-  sec('Da penalidade aplicada');
+  need(42);sec('Da penalidade aplicada');
   {const ps=a.pens.map(penTxt).filter(Boolean);if(a.pens.some(p=>p.tipo==='multa'&&p.calc.minimo))draw('Penalidade de multa simples aplicada no valor mínimo previsto no artigo, conforme Convênio de Delegação de Competência em Ações de Meio Ambiente.',{sz:9.6,gap:1.6});
-   ps.forEach(t=>draw(t,{x:M+5,w:CW-5,sz:9.6,lead:'–',gap:1.6}));if(!ps.length)draw('Nenhuma penalidade informada.',{sz:9.6});
+   a.pens.forEach(p=>{const t=penTxt(p);if(!t)return;if(p.tipo!=='multa'&&p.tipo!=='mudas')return draw(t,{x:M+5,w:CW-5,sz:9.6,lead:'–',gap:1.6});const hd=p.tipo==='multa'?['MULTA SIMPLES',brl(penVal(p))]:['MEDIDA REPARATÓRIA – DOAÇÃO DE MUDAS',`${p.qtd||0} mudas`];
+    const v=penVal(p),ls=layout(t,CW-8,0,9.4,false).reduce((x,q)=>x+q.lines.length,0),h=9+ls*lhOf(9.4)+2.5;need(h+3);const y0=y;doc.setDrawColor(...NV);doc.setLineWidth(.5);doc.rect(M,y0,CW,h);doc.setFillColor(...NV);doc.rect(M,y0,CW,7,'F');
+    doc.setTextColor(255);doc.setFont(SANS,'bold');doc.setFontSize(8.8);doc.text(clean(hd[0]),M+3,y0+4.8);doc.setFontSize(10.5);doc.text(clean(hd[1]),W-M-3,y0+5,{align:'right'});doc.setTextColor(0);doc.setDrawColor(0);
+    y=y0+8.6;draw(t,{x:M+4,w:CW-8,sz:9.4,gap:0});y=y0+h+2.5});if(!ps.length)draw('Nenhuma penalidade informada.',{sz:9.6});
    if(a.pens.some(p=>p.tipo==='mudas')){doc.setFont(SANS,'normal');doc.setFontSize(9.2);const ls=doc.splitTextToSize(clean(MUDAS_NOTE),CW-20);const h=Math.max(13,6.6+ls.length*3.9+2);need(h+3);y+=.5;const y0=y;doc.setFillColor(242);doc.rect(M,y0,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y0,1.3,h,'F');
     const cx=M+8,cy=y0+h/2;doc.setFillColor(...NV);doc.setDrawColor(...NV);doc.setLineWidth(.5);doc.line(cx,cy+3.6,cx,cy-1.2);doc.ellipse(cx-1.9,cy-.6,1.9,.95,'F');doc.ellipse(cx+1.9,cy-2.2,1.9,.95,'F');doc.setLineWidth(.4);doc.line(cx-3.2,cy+3.7,cx+3.2,cy+3.7);doc.setDrawColor(0);
     doc.setFont(SANS,'bold');doc.setFontSize(8.6);doc.setTextColor(...NV);doc.text(clean('ENTREGA DAS MUDAS'),M+15,y0+4.6);doc.setTextColor(0);doc.setFont(SANS,'normal');doc.setFontSize(9.2);doc.text(ls,M+15,y0+8.9,{lineHeightFactor:1.2});y=y0+h+2.5}
@@ -1869,8 +1875,8 @@ function buildPDF(kinds){
    draw('O valor deverá ser recolhido ao Fundo Municipal de Meio Ambiente no prazo de 20 (vinte) dias, cuja guia de recolhimento é disponibilizada pela Diretoria Financeira desta SEMA. Abre-se o prazo de 20 (vinte) dias, a contar da ciência do presente, para o autuado oferecer defesa ou impugnação ao presente Auto de Infração.',{sz:9.6,gap:2});
    const res=a.pens.map(penResumo).filter(Boolean);if(res.length){doc.setFont(SANS,'bold');doc.setFontSize(9.6);const ls=res.flatMap(t=>doc.splitTextToSize(clean(t),CW-8));const h=3+ls.length*4.2+2;need(h);doc.setFillColor(240);doc.rect(M,y,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y,1.3,h,'F');doc.text(ls,M+4,y+4.9,{lineHeightFactor:1.3});y+=h+2.5}}
   if(a.medRef&&D.med&&isLk(D.med))lbl('Medida cautelar',`Foi aplicada medida administrativa cautelar conforme Termo de Medida Cautelar nº ${numOf(D.med,'med')}, que permanece em vigor até ulterior deliberação.`);
-  sec('Orientações ao autuado');boxed([242,242,242],NV,'COMO FAZER A DEFESA',AI_DEF,`Prazo: 20 (vinte) dias a contar da ciência.${D.processo?' Processo nº '+D.processo+(a.cod?' – Cód. verificador '+a.cod:'')+'.':''}`,true);boxed([242,242,242],NV,'COMO SOLICITAR O PAGAMENTO',AI_PAG);boxed([242,242,242],[110,110,110],'DOCUMENTOS',AI_DOC);
-  sigSide('AUTUADO',sec);FAM='times'};
+  sigSide('AUTUADO',sec);doc.addPage();y=T0;
+  sec('Orientações ao autuado');boxed([242,242,242],NV,'COMO FAZER A DEFESA',AI_DEF,`Prazo: 20 (vinte) dias a contar da ciência.${D.processo?' Processo nº '+D.processo+(a.cod?' – Cód. verificador '+a.cod:'')+'.':''}`,true);boxed([242,242,242],NV,'COMO SOLICITAR O PAGAMENTO',AI_PAG);boxed([242,242,242],[110,110,110],'DOCUMENTOS',AI_DOC);FAM='times'};
  const renderCalc=()=>{FAM=SANS;const a=D.ai,NV=[110,110,110];const ms=a.pens.filter(p=>p.tipo==='multa');
   const tbl=(ws,head,rows,o={})=>{const tw=ws.reduce((x,y)=>x+y,0),W2=ws.map(w=>w/tw*CW),fs=o.fs||8.3;
    const rowH=r=>Math.max(...r.map((c,i)=>{doc.setFont(SANS,c.b||c.sel?'bold':'normal');doc.setFontSize(fs);c._l=doc.splitTextToSize(clean(c.t??''),W2[i]-3);return c._l.length*3.5+2.6}));
@@ -1950,7 +1956,7 @@ async function out(kinds,kind){let wantCalc=kinds.includes('calc')||(kinds.inclu
  else if(kind==='email')location.href=`mailto:${encodeURIComponent(D.email||'')}?subject=${encodeURIComponent(kinds.map(docName).join(' e '))}&body=${encodeURIComponent(msg+'\n\n(Anexe: '+nm+')'+(gm?'\n\n'+plain:''))}`;
  else toast((files.length>1?'PDFs salvos em Downloads: ':'PDF salvo em Downloads: ')+nm)}
 /* ---------- Configurações ---------- */
-function rCfg(){
+function rCfg(){$$('#vCfg [data-ra]').forEach(e=>e.hidden=!RA_ON);
  $$('#vCfg [data-c]').forEach(el=>{el.value=C[el.dataset.c]??'';el.oninput=()=>{C[el.dataset.c]=['proxNum','proxMed','proxNumP','proxMedP','proxRel','proxAI'].includes(el.dataset.c)?(parseInt(el.value)||1):el.value;saveCfg()}});
  $$('#vCfg [data-tm]').forEach(el=>{el.value=C.tm[el.dataset.tm]??'';el.oninput=()=>{C.tm[el.dataset.tm]=el.value;saveCfg()}});
  $$('#vCfg [data-t]').forEach(el=>{el.value=C.t[el.dataset.t]??'';el.oninput=()=>{C.t[el.dataset.t]=el.value;saveCfg()}});
