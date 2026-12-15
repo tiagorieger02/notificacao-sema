@@ -1495,11 +1495,13 @@ function buildPDF(kinds){
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
   if(n.obs)draw(n.obs,{first:IND});
   draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
-  {const qs=17,bw=qi?CW-qs-4:CW,txt=C.t.cumprimento,sz=10,ps=layout(txt,bw-6,0,sz,false),nl=ps.reduce((a,p)=>a+p.lines.length,0),l=lhOf(sz),h=Math.max(nl*l+3.6,qi?qs:0);
-   need(h+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,h);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(h-qs)/2,qs,qs)}catch(e){}}
-   y=y0+(h-nl*l)/2;draw(txt,{x:M+3,w:bw-6,sz,al:'left',gap:0});y=y0+h+2.5}
-  if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3});
-  sigBlock('NOTIFICADO')};
+  const qs=17,bw=qi?CW-qs-4:CW,ctxt=C.t.cumprimento,csz=10,cnl=layout(ctxt,bw-6,0,csz,false).reduce((a,p)=>a+p.lines.length,0),cl=lhOf(csz),ch=Math.max(cnl*cl+3.6,qi?qs:0);
+  const onl=C.obsDocOn?layout(C.t.obsDoc,CW,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+3:0,instrH=ch+2.5+oh,SIG=80;
+  const instr=()=>{need(ch+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,ch);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(ch-qs)/2,qs,qs)}catch(e){}}
+   y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn)draw(C.t.obsDoc,{sz:9.5,it:true,al:'left',gap:3})};
+  const rest=BOT-y;
+  if(rest>=instrH+SIG||rest<SIG){instr();sigBlock('NOTIFICADO')}
+  else{sigBlock('NOTIFICADO');y+=4;instr()}};
  const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[110,110,110];let sn=0;
   const sec=t=>{need(14);y+=2;sn++;doc.setFillColor(...NV);doc.rect(M,y,5,5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(String(sn),M+2.5,y+3.7,{align:'center'});
    doc.setTextColor(...NV);doc.setFontSize(9);const tt=clean(t.toUpperCase());doc.text(tt,M+7,y+3.8);doc.setDrawColor(160);doc.setLineWidth(.3);doc.line(M+7+doc.getTextWidth(tt)+3,y+2.5,W-M,y+2.5);doc.setTextColor(0);doc.setDrawColor(0);y+=7};
