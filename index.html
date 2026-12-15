@@ -768,7 +768,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSe
 const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';if(window.patReset)patReset();$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
 $('#pin').oninput=()=>{const k=pinKind($('#pin').value);$('#who').innerHTML=k?pill(k==='p'):'';$('#pinMsg').textContent=''};
 /* padrão de desenho (grade 3x3, pontos 1-9) */
-const PATF='8d84bf9724c1795bafbf8a0809dc7a7e7e71160b0ab829a6291f88834c949930',PATP='71cdea062a19fcc5a56cff98a0805741b2e1f197ee0273b62f1728fd569a01e7';
+const PATF=["8d84bf9724c1795bafbf8a0809dc7a7e7e71160b0ab829a6291f88834c949930", "a4aad5ae89d9dd614f733c9b50725874551c72c1942c60e79813d714cf16f181"],PATP=["71cdea062a19fcc5a56cff98a0805741b2e1f197ee0273b62f1728fd569a01e7", "9a8a32a8dd5755591f3ddcd1d447ae08634ecd66e80e90d682e92d6b0a26f841"];
 const okIn=p=>{lsSet('ns.perfil',p?'plantao':'fiscal');ssSet('ns.ok','1');$('#who').innerHTML=pill(p);setTimeout(()=>{$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()},350)};
 (()=>{const sv=$('#patSvg'),box=$('#patBox'),NS='http://www.w3.org/2000/svg',P=[...Array(9)].map((_,i)=>[50+(i%3)*100,50+Math.floor(i/3)*100]);let seq=[],cur=null,drag=false;
  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -779,7 +779,7 @@ const okIn=p=>{lsSet('ns.perfil',p?'plantao':'fiscal');ssSet('ns.ok','1');$('#wh
  box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag=true;seq=[];$('#pinMsg').textContent='';const pt=at(e);hit(pt);cur=pt;draw()};
  box.onpointermove=e=>{if(!drag)return;const pt=at(e);hit(pt);cur=pt;draw()};
  box.onpointerup=box.onpointercancel=()=>{if(!drag)return;drag=false;cur=null;const s=seq.map(i=>i+1).join('');if(seq.length<2){seq=[];draw();return}
-  const h=sha256('ns:pat:'+s);if(h===PATF){draw();okIn(false)}else if(h===PATP){draw();okIn(true)}else{draw('bad');box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');$('#pinMsg').textContent='Padrão incorreto.';setTimeout(()=>{seq=[];draw()},700)}};
+  const h=sha256('ns:pat:'+s);if(PATF.includes(h)){draw();okIn(false)}else if(PATP.includes(h)){draw();okIn(true)}else{draw('bad');box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');$('#pinMsg').textContent='Padrão incorreto.';setTimeout(()=>{seq=[];draw()},700)}};
  window.patReset=()=>{seq=[];draw()};draw()})();
 $('#lkAlt').onclick=()=>{const c=$('#codeBox').hidden;$('#codeBox').hidden=!c;$('#patBox').hidden=c;$('#lkAlt').textContent=c?'Usar desenho':'Usar código';$('#lockTxt').textContent=c?'Digite o código de acesso':'Desenhe o padrão de acesso';$('#pinMsg').textContent='';if(c)$('#pin').focus()};
 $('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
