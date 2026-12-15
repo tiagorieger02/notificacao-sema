@@ -392,6 +392,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   <p class="hint" style="margin:0 0 10px">Pedido sempre que o app é aberto.</p>
   <div class="grid g2"><label class="f"><span>Novo código</span><input class="in" id="pinNew" type="password" autocomplete="new-password"></label><label class="f"><span>Repita</span><input class="in" id="pinNew2" type="password" autocomplete="new-password"></label></div>
   <div class="row2" style="margin-top:10px"><button class="btn sm p" id="bPinSave">Trocar código</button><button class="btn sm" id="bLock">Bloquear agora</button></div>
+  <label class="f" style="margin-top:16px"><span>Endereço dos links de assinatura (opcional)</span><input class="in" data-c="linkBase" placeholder="Em branco: o endereço deste app" inputmode="url"></label>
+  <p class="hint">Use um domínio próprio (ex.: assinar.seudominio.com.br) para o link não mostrar o endereço do GitHub.</p>
  </div>
  <div class="card">
   <h2>Cabeçalho do documento</h2>
@@ -800,6 +802,12 @@ const zip=async str=>{const u=new TextEncoder().encode(str);if(!window.Compressi
 const unzip=async t=>{const u=u8b(t.slice(1));if(t[0]==='j')return new TextDecoder().decode(u);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new TextDecoder().decode(await new Response(ds).arrayBuffer())};
 const shrinkSig=s=>new Promise(res=>{if(!s)return res(null);const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const a=p[i+3];p[i]=11;p[i+1]=42;p[i+2]=99;p[i+3]=a>90?255:0}x.putImageData(d,0,0);res({src:c.toDataURL('image/png'),w:c.width,h:c.height})};im.onerror=()=>res(null);im.src=s.src});
+const sig1=s=>new Promise(res=>{if(!s)return res(null);const im=new Image();im.onload=()=>{const k=Math.min(1,180/im.width),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+ const p=x.getImageData(0,0,w,h).data,u=new Uint8Array(Math.ceil(w*h/8));for(let i=0;i<w*h;i++)if(p[i*4+3]>70)u[i>>3]|=128>>(i&7);res({w,h,b:b64u(u)})};im.onerror=()=>res(null);im.src=s.src});
+const sigFrom1=o=>{if(!o||!o.b)return null;const u=u8b(o.b),c=document.createElement('canvas');c.width=o.w*2;c.height=o.h*2;const x=c.getContext('2d');x.fillStyle='#0b2a63';
+ for(let i=0;i<o.w*o.h;i++)if(u[i>>3]&(128>>(i&7)))x.fillRect((i%o.w)*2,Math.floor(i/o.w)*2,2.6,2.6);return{src:c.toDataURL('image/png'),w:c.width,h:c.height}};
+const slim=o=>{const r={};for(const k in o){const v=o[k];if(v===''||v===null||v===false||(Array.isArray(v)&&!v.length))continue;r[k]=v}return r};
+const diff=(a,b)=>{const r={};for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))r[k]=a[k];return r};
 const rnd=a=>Array.isArray(a)?a.map(rnd):typeof a==='number'?Math.round(a*1e6)/1e6:a;
 async function sendLink(kinds){
  if(kinds.some(k=>!D[k]))return;
@@ -808,9 +816,13 @@ async function sendLink(kinds){
  kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
  const f=fiscal(),keepImg=v=>(!v||v==='none'||v==='padrao')?v:'';
  const med=kinds.includes('med')?{...D.med,mapImg:null,app:D.med.app?{...D.med.app,geom:D.med.app.geom?{...D.med.app.geom,coordinates:rnd(D.med.app.geom.coordinates)}:null}:null}:null;
- const d={...D,not:kinds.includes('not')?D.not:null,med,sig:{sigF:await shrinkSig(D.sig.sigF)}};
- const P={v:1,k:kinds,d,f:{nome:f.nome,cargo:f.cargo,mat:f.mat},c:{cab1:C.cab1,cab2:C.cab2,cabDiv:C.cabDiv,cab3:C.cab3,cab4:C.cab4,logo:keepImg(C.logo),cabImg:keepImg(C.cabImg),qrImg:keepImg(C.qrImg),obsDocOn:C.obsDocOn,t:C.t,tm:C.tm,prefixo:C.prefixo,prefMed:C.prefMed}};
- const url=location.href.split('#')[0].split('?')[0]+'#a='+await zip(JSON.stringify(P));
+ const {id,criado,relatorio,auto,gps,sig,not,med:_m,fiscalId,...rest}=D;
+ const d={...slim(rest),n:kinds.includes('not')?slim(D.not):null,m:med?slim(med):null};
+ const c0=CFG0(),cc=diff({cab1:C.cab1,cab2:C.cab2,cabDiv:C.cabDiv,cab3:C.cab3,cab4:C.cab4,logo:keepImg(C.logo),cabImg:keepImg(C.cabImg),qrImg:keepImg(C.qrImg),obsDocOn:C.obsDocOn,prefixo:C.prefixo,prefMed:C.prefMed},c0);
+ const ct=diff(C.t||{},c0.t||{}),ctm=diff(C.tm||{},TM0());if(Object.keys(ct).length)cc.t=ct;if(Object.keys(ctm).length)cc.tm=ctm;
+ const P={k:kinds,d:slim(d),f:slim({nome:f.nome,cargo:f.cargo,mat:f.mat}),s:await sig1(D.sig.sigF),c:cc};
+ const base=(C.linkBase||'').trim()?((/^https?:\/\//.test(C.linkBase.trim())?'':'https://')+C.linkBase.trim().replace(/\/?$/,'/')):location.href.split('#')[0].split('?')[0];
+ const url=base+'#a='+await zip(JSON.stringify(P));
  const nm=(D.nome||'').trim().split(/\s+/)[0];
  const msg=`Olá${nm?', '+nm:''}! A Secretaria Municipal do Meio Ambiente de Gravataí (SEMA) enviou ${kinds.map(docName).join(' e ')} para sua ciência e assinatura.\n\nToque no link abaixo, leia o documento e assine com o dedo. No final, envie o PDF assinado de volta à SEMA.\n\n${url}`;
  const fone=(D.fone||'').replace(/\D/g,'');
@@ -822,8 +834,9 @@ let SG=null;
 async function signMode(){
  $('#vSign').hidden=false;document.body.classList.add('signing');
  let P;try{P=JSON.parse(await unzip(location.hash.slice(3)))}catch(e){$('#sgDocs').innerHTML='<div class="card"><h2>Link incompleto</h2><p class="hint">Não foi possível abrir o documento. Peça ao fiscal para enviar o link novamente.</p></div>';$('#sgBar').hidden=true;return}
- C=Object.assign(CFG0(),P.c);if(!C.tm||!C.tm.defesa)C.tm=Object.assign(TM0(),C.tm||{});C.fiscais=[{id:'lk',...P.f,sig:null}];
- D=P.d;D.fiscalId='lk';D.sig=Object.assign({sigF:null,sigN:null,recNome:'',recDoc:'',recContato:'',cienTipo:'proprio',cienCargo:'',recusa:false,testemunha:'',cienData:'',cienHora:''},D.sig||{});
+ const c0=CFG0(),pc=P.c||{};C=Object.assign(c0,pc,{t:Object.assign(c0.t||{},pc.t||{}),tm:Object.assign(TM0(),pc.tm||{})});C.fiscais=[{id:'lk',nome:'',cargo:'',mat:'',...P.f,sig:null}];C.fiscalPadrao='lk';
+ const pd=P.d||{};D=Object.assign(newDen(),pd);D.fiscalId='lk';D.not=pd.n?Object.assign(newNot(),pd.n):null;D.med=pd.m?Object.assign(newMed(),pd.m):null;delete D.n;delete D.m;
+ D.sig=Object.assign(newSig(),{sigF:sigFrom1(P.s)});
  SG={k:P.k,zoom:false,files:null,map:null};
  $('#sgLogo').src=logoImg()||BRASAO;
  if(P.k.includes('med')&&geoOk(D.med.geo))SG.map=mapSnap(D.med.geo).then(img=>{D.med.mapImg=img;sgRender();return img}).catch(()=>null);
