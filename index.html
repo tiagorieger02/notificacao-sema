@@ -694,7 +694,7 @@ const BRASAO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgM
 const NEW_INTRO='A {orgao}, no uso de suas atribuições, notifica {tratamento} **{NOME}**{inscricao}, {vinculo} {endereco}{coordenadas}, para que, a contar da ciência desta, tome conhecimento das disposições abaixo e adote as seguintes **providências:**';
 const NEW_COMP='Comparecer na SEMA no dia **{data}**, às **{hora}**, no endereço {local}, pessoalmente ou por representante legal portando procuração simples e cópia de ambos os documentos pessoais, para instrução processual referente à presente Notificação. Alterações no agendamento devem ser solicitadas pelos telefones (51) 3191-5161 / 3191-5163 ou pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br.';
 const CFG0=()=>({v:2,cabImg:'padrao',qrImg:'padrao',obsDocOn:true,
- cab1:'MUNICÍPIO DE GRAVATAÍ',
+ cab1:'PREFEITURA MUNICIPAL DE GRAVATAÍ',
  cab2:'Secretaria Municipal do Meio Ambiente, Sustentabilidade e Bem-Estar Animal – SEMA',
  cab3:'Avenida Itacolomi, 3600 – Parque Res. São Vicente – CEP 94155-052 – Gravataí/RS',
  site:'www.gravatai.rs.gov.br',
@@ -928,7 +928,7 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden
 /* ---------- Configuração ---------- */
 C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
-C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});if(C.tm&&C.tm.intro&&C.tm.intro.includes('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)'))C.tm.intro=C.tm.intro.replace('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)','(art. 3º do Decreto Federal nº 6.514/2008)');(C.cat||[]).forEach(c=>{if(c.texto&&c.texto.includes('[tipo de licença]'))c.texto=c.texto.replace('[tipo de licença]','[tipo de solicitação]')});C.site??='www.gravatai.rs.gov.br';if(/^prefeitura municipal de gravata[ií]$/i.test((C.cab1||'').trim()))C.cab1='MUNICÍPIO DE GRAVATAÍ';C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
+C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});if(C.tm&&C.tm.intro&&C.tm.intro.includes('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)'))C.tm.intro=C.tm.intro.replace('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)','(art. 3º do Decreto Federal nº 6.514/2008)');(C.cat||[]).forEach(c=>{if(c.texto&&c.texto.includes('[tipo de licença]'))c.texto=c.texto.replace('[tipo de licença]','[tipo de solicitação]')});C.site??='www.gravatai.rs.gov.br';C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
 put('ns.cfg',C);
 
 /* ---------- Dados: denúncias ---------- */
