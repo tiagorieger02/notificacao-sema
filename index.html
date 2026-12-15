@@ -124,6 +124,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .pp{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 Nunito,sans-serif;padding:5px 10px 5px 7px;border-radius:999px;vertical-align:middle;margin-left:8px;letter-spacing:0}
 .pp svg{width:15px;height:15px}.pp.fi{background:#DDF7EF;color:#0B6B51}.pp.pl{background:#111;color:#fff}
 .who{min-height:30px;display:flex;justify-content:center;margin-bottom:6px}.who .pp{margin:0;font-size:14px;padding:7px 14px 7px 10px}.who .pp svg{width:18px;height:18px}
+#map,#pickMap{isolation:isolate;z-index:0;overflow:hidden}.leaflet-control-attribution{font-size:9px!important;line-height:1.3!important;padding:1px 6px!important;background:rgba(255,255,255,.6)!important;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1020,7 +1021,7 @@ let pmap=null,pmk=null,pTmp=null;
 const pinIcon=(c)=>window.L.divIcon({className:'pinico',html:PINSVG.replace('#111',c||'#111'),iconSize:[34,46],iconAnchor:[17,45]});
 const setPick=ll=>{pTmp=ll;if(pmk)pmap.removeLayer(pmk);pmk=window.L.marker(ll,{icon:pinIcon()}).addTo(pmap);$('#pickInfo').textContent=dmsPair(ll)};
 $('#bPick').onclick=()=>{const Lf=window.L;if(!Lf)return toast('O mapa precisa de internet.');$('#pickPad').hidden=false;pTmp=D.gps||null;
- setTimeout(async()=>{if(!pmap){pmap=Lf.map('pickMap',{zoomControl:true});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri'}).addTo(pmap);pmap.on('click',e=>setPick([+e.latlng.lat.toFixed(7),+e.latlng.lng.toFixed(7)]));
+ setTimeout(async()=>{if(!pmap){pmap=Lf.map('pickMap',{zoomControl:true});pmap.attributionControl.setPrefix(false);Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}).addTo(pmap);pmap.on('click',e=>setPick([+e.latlng.lat.toFixed(7),+e.latlng.lng.toFixed(7)]));
    const c=await camadas();if(c.lim.length)Lf.polygon(c.lim.map(r=>r.map(p=>[p[1],p[0]])),{color:'#111',weight:2,dashArray:'8 6',fill:false,interactive:false}).addTo(pmap)}
   pmap.invalidateSize();if(pmk){pmap.removeLayer(pmk);pmk=null}if(pTmp){pmap.setView(pTmp,18);setPick(pTmp)}else{pmap.setView([-29.944,-50.9919],13);$('#pickInfo').textContent='Nenhum ponto marcado.'}},60)};
 $('#pickNo').onclick=()=>$('#pickPad').hidden=true;
@@ -1124,7 +1125,7 @@ function rArea(){const g=T.geo,Lf=window.L;
  $$('#segApp button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===(T.appModo||'view'));b.onclick=()=>{T.appModo=b.dataset.v;save();rArea()}});$('#appSelBox').hidden=(T.appModo||'view')!=='sel';
  $('#bSel').setAttribute('aria-pressed',selMode);$('#bSel').textContent=selMode?'Concluir seleção':'Selecionar trechos no mapa';
  if(!Lf){$('#map').innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border-radius:0">Mapa indisponível sem internet.<br>Use “Minha posição” para marcar pelo GPS.</div>';$('#mapInfo').textContent=geoInfo(g);return}
- if(!map){cvR=Lf.canvas({tolerance:12});map=Lf.map('map',{zoomControl:true,preferCanvas:true});map.on('moveend',()=>{if(!T||!T.geo||view!=='med'||$('#map').offsetWidth<50)return;const b=map.getBounds();T.geo.view={b:[+b.getSouth().toFixed(6),+b.getWest().toFixed(6),+b.getNorth().toFixed(6),+b.getEast().toFixed(6)]};T.mapImg=null;save()});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+ if(!map){cvR=Lf.canvas({tolerance:12});map=Lf.map('map',{zoomControl:true,preferCanvas:true});map.attributionControl.setPrefix(false);map.on('moveend',()=>{if(!T||!T.geo||view!=='med'||$('#map').offsetWidth<50)return;const b=map.getBounds();T.geo.view={b:[+b.getSouth().toFixed(6),+b.getWest().toFixed(6),+b.getNorth().toFixed(6),+b.getEast().toFixed(6)]};T.mapImg=null;save()});Lf.tileLayer(ESRI,{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}).addTo(map);
   lyr=Lf.layerGroup().addTo(map);map.on('click',e=>{if(selMode)return;addPt([e.latlng.lat,e.latlng.lng])});addLayers()}
  setTimeout(()=>{map.invalidateSize();if(g.pts.length>1)map.fitBounds(Lf.latLngBounds(g.pts).pad(.35));else if(g.pts.length)map.setView(g.pts[0],18);else if(D.gps)map.setView(D.gps,18);else map.setView([-29.944,-50.9919],14);drawGeo();styleSel()},60)}
 $('#mUndo').onclick=()=>{T.geo.pts.pop();T.mapImg=null;save();drawGeo()};
