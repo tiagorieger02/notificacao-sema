@@ -1375,8 +1375,7 @@ const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
 let _gl=null,_glSrc=null,_glIm=null;const logoGray=()=>{const lg=logoImg();if(!lg)return null;if(_glSrc===lg&&_gl)return _gl;try{if(!_glIm||_glIm.src!==lg){_glIm=new Image();_glIm.onload=()=>logoGray();_glIm.src=lg}const im=_glIm;if(!im.complete||!im.naturalWidth)return lg;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const g=Math.round(.3*p[i]+.59*p[i+1]+.11*p[i+2]);p[i]=p[i+1]=p[i+2]=Math.min(255,g*1.08+6)}x.putImageData(d,0,0);_gl=c.toDataURL('image/jpeg',.9);_glSrc=lg;return _gl}catch(e){return lg}};
 setTimeout(()=>{try{logoGray()}catch(e){}},300);
 const procLine=()=>{const p=(D.processo||'').trim(),d=(D.denuncia||'').trim();return [p?`Processo nº **${p}**`:'',d?`Denúncia nº **${d}**`:''].filter(Boolean).join(' — ')};
-const headHTML=()=>{const hi=headImg(),lg=logoImg();const pl=procLine();if(hi)return `<img class="ban" src="${hi}" alt="">`;const c1=(C.cab1||'').toUpperCase().trim().split(/\s+/),w2=c1.pop()||'',w1=c1.join(' ');const c2=C.cab2||'',sg=(c2.match(/[–-]\s*([A-ZÁÉÍÓÚ]{2,})\s*$/)||[])[1]||'',rest=sg?c2.replace(/\s*[–-]\s*[A-ZÁÉÍÓÚ]{2,}\s*$/,''):c2;
- return `<div class="hd4">${lg?`<img src="${lg}" alt="">`:''}<div class="wm"><span>${esc(w1)}</span><b>${esc(w2)}</b>${pl?`<small>${rh(pl)}</small>`:''}</div><div class="sg">${sg?`<b>${esc(sg)}</b>`:''}<span>${esc(rest)}</span>${C.cabDiv?`<em>${esc(C.cabDiv)}</em>`:''}</div></div>`};
+const headHTML=()=>{const hi=headImg(),lg=logoImg();const pl=procLine();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd3">${lg?`<img src="${logoGray()||lg}" alt="">`:''}<div><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><span>${esc(C.cabDiv||'')}</span>${pl?`<small>${rh(pl)}</small>`:''}</div></div>`};
 const markHTML=t=>t[0]==='–'?`<p class="nc">${t}</p>`:`<p class="nc"><span class="nci">!</span>${t}</p>`;
 function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
@@ -1552,15 +1551,11 @@ function buildPDF(kinds){
  ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
   for(let p=r.start;p<=r.end;p++){doc.setPage(p);
    if(hi){try{doc.addImage(hi,'JPEG',15,8,180,22.8)}catch(e){}}
-   else{const lg=logoImg();let tx=M;if(lg){try{doc.addImage(lg,lg.includes('image/png')?'PNG':'JPEG',M,7.6,14.4,19.4)}catch(e){}tx=M+17.5}
-    const c1=clean(C.cab1).toUpperCase().trim().split(/\s+/),w2=c1.pop()||'',w1=c1.join(' ');doc.setTextColor(17);doc.setFont('helvetica','bold');
-    doc.setFontSize(12);doc.text(w1,tx,15.2);doc.setFontSize(19);doc.text(w2,tx-.3,22.6);const wm=Math.max(doc.getTextWidth(w2),(doc.setFontSize(12),doc.getTextWidth(w1)));
-    const pl=procLine();if(pl){let xx=tx;doc.setFontSize(7);doc.setTextColor(60);pl.split('**').forEach((t,k2)=>{if(!t)return;doc.setFont('helvetica',k2%2?'bold':'normal');doc.text(clean(t),xx,27);xx+=doc.getTextWidth(clean(t))})}
-    const c2=clean(C.cab2),sg=(c2.match(/[–-]\s*([A-ZÁÉÍÓÚ]{2,})\s*$/)||[])[1]||'',rest=sg?c2.replace(/\s*[–-]\s*[A-ZÁÉÍÓÚ]{2,}\s*$/,''):c2;
-    doc.setTextColor(25);let ry=13.8;if(sg){doc.setFont('helvetica','normal');doc.setFontSize(17);doc.text(sg,W-M,ry,{align:'right'});ry+=3.6}
-    doc.setFontSize(6.6);doc.setTextColor(45);doc.splitTextToSize(rest.toUpperCase(),60).forEach(t=>{doc.text(t,W-M,ry,{align:'right'});ry+=2.75});
-    if(C.cabDiv){doc.setTextColor(110);doc.text(clean(C.cabDiv).toUpperCase(),W-M,ry+.4,{align:'right'})}
-    doc.setDrawColor(170);doc.setLineWidth(.2);const sx=W-M-64;if(sx>tx+wm+4)doc.line(sx,10,sx,26);
+   else{const lg=logoGray();let tx=M;if(lg){try{doc.addImage(lg,lg.includes('image/png')?'PNG':'JPEG',M,8.5,13.4,18)}catch(e){}tx=M+16.5}
+    doc.setTextColor(25);doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.text(clean(C.cab1).toUpperCase(),tx,12.4);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.4);doc.setTextColor(40);const l2=doc.splitTextToSize(clean(C.cab2).toUpperCase(),W-M-tx);doc.text(l2,tx,16,{lineHeightFactor:1.15});let hy=16+l2.length*3.1;
+    if(C.cabDiv){doc.text(clean(C.cabDiv).toUpperCase(),tx,hy);hy+=3.4}
+    const pl=procLine();if(pl){let xx=tx;doc.setFontSize(7.4);pl.split('**').forEach((t,k2)=>{if(!t)return;doc.setFont('helvetica',k2%2?'bold':'normal');doc.text(clean(t),xx,hy);xx+=doc.getTextWidth(clean(t))})}
     doc.setTextColor(0);doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(M,29.4,W-M,29.4);doc.setDrawColor(0)}
    doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(M,H-17.5,W-M,H-17.5);doc.setTextColor(40);doc.setFont('helvetica','normal');doc.setFontSize(7.2);
    doc.text(clean(C.cab3),W/2,H-14.3,{align:'center'});doc.text(clean(C.cab4).replace(/\s+[·|]\s+/g,' — ')+(C.site?' — '+clean(C.site):''),W/2,H-11.4,{align:'center'});
