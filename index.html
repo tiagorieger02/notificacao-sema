@@ -378,6 +378,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <div class="lknote" id="docLock" hidden></div>
  <p class="hint" style="margin:0 0 10px">Prévia do documento. O PDF sai em folha A4 com este conteúdo.</p>
  <div class="paperwrap"><div class="paper" id="paper"></div></div>
+ <div id="signedView" class="sview" hidden></div>
  <div class="card" style="margin-top:14px" id="guiaCard">
   <h2>Passo a passo para enviar junto</h2>
   <div id="guiaList"></div>
@@ -474,7 +475,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 
 <style>
 #mDen .sh{padding:10px 18px 4px}#mDen .sh h3{font-size:20px}#mDen .sb{padding:6px 18px 14px}
-.drow{display:grid;grid-template-columns:38px minmax(0,1fr) auto 38px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.drow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto 38px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .drow .ic{width:38px;height:38px;border-radius:11px;background:var(--acc2);color:var(--mintInk);display:grid;place-items:center}.drow .ic svg{width:21px;height:21px}
 .drow b{font-size:16px;font-weight:800;display:block}.drow small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .btn.sm{min-height:36px;padding:0 14px;font-size:14px}.drow .btn.pen{width:38px;min-height:38px;padding:0;background:var(--acc2);border-color:transparent;color:var(--mintInk);box-shadow:none}.drow .btn.pen svg{width:18px;height:18px}
@@ -485,10 +486,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .lnks{justify-content:space-between;margin-top:10px}.lnks button{border:0;background:none;color:var(--accText);font-weight:700;font-size:14px;padding:8px 2px;cursor:pointer}.lnks .red{color:var(--bad)}
 </style>
 <div class="modal" id="mDen" hidden><div class="sheet">
- <div class="sh"><div style="flex:1;min-width:0"><h3 id="mdT"></h3><p class="hint" id="mdS" style="margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p></div><button class="btn sm" data-close>Fechar</button></div>
+ <div class="sh"><div style="flex:1;min-width:0"><h3 class="mdh"><span id="mdT"></span><button class="mini2 edn" id="bEditDen2" aria-label="Editar dados da denúncia"></button></h3><p class="hint" id="mdS" style="margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p></div><button class="btn sm" data-close>Fechar</button></div>
  <div class="sb">
-  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div class="dt"><b>Notificação</b><small id="stNot"></small></div><button class="btn sm p" id="bOpenNot"></button><button class="mini2" id="bDelNot" aria-label="Excluir notificação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
-  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><div class="dt"><b>Medida cautelar</b><small id="stMed"></small></div><button class="btn sm p" id="bOpenMed"></button><button class="mini2" id="bDelMed" aria-label="Excluir termo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div class="dt"><b>Notificação</b><small id="stNot"></small></div><button class="btn sm p" id="bOpenNot"></button><label class="mini2 clip" id="clipNot" aria-label="Anexar notificação assinado" title="Anexar PDF assinado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg><input type="file" accept="application/pdf,.pdf" hidden data-k="not"></label><button class="mini2" id="bDelNot" aria-label="Excluir notificação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+  <div class="drow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><div class="dt"><b>Medida cautelar</b><small id="stMed"></small></div><button class="btn sm p" id="bOpenMed"></button><label class="mini2 clip" id="clipMed" aria-label="Anexar termo assinado" title="Anexar PDF assinado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg><input type="file" accept="application/pdf,.pdf" hidden data-k="med"></label><button class="mini2" id="bDelMed" aria-label="Excluir termo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
   <div id="allCard" class="sendbox">
    <div class="sbt">Baixar ou enviar <span>(PDFs separados)</span></div>
    <div class="row2 chkrow"><label><input type="checkbox" id="selNot" checked><span>Notificação <small id="selNotN"></small></span></label><label><input type="checkbox" id="selMed" checked><span>Termo <small id="selMedN"></small></span></label></div>
@@ -497,7 +498,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
   </div>
   <div class="sendbox" id="impRow" hidden><div class="sbt">Recebeu o PDF assinado?</div><p class="hint" style="margin:0 0 8px;font-size:13.5px">Anexe o arquivo que voltou pelo WhatsApp ou e-mail. Ele passa a ser o documento oficial desta denúncia.</p>
    <label class="btn sm" style="width:100%">Anexar PDF assinado<input type="file" id="impPdf" accept="application/pdf,.pdf" hidden></label></div>
-  <div class="row2 lnks"><button id="bEditDen">Editar dados da denúncia</button><button id="bDelDen" class="red">Excluir denúncia</button></div>
+  <div class="row2 lnks" style="justify-content:flex-end"><button id="bDelDen" class="red">Excluir denúncia</button></div>
  </div></div></div>
 <div class="pad" id="pickPad" hidden style="background:var(--bg);color:var(--ink)">
  <div class="ph"><b>Local da denúncia</b><span style="font-size:13px;color:var(--muted)">Toque no mapa para marcar</span></div>
@@ -1140,24 +1141,26 @@ function rDocs(){const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='assinada'?'
  $('#stNot').textContent=st(D.not,'not',D.not?`${D.not.itens.length+(D.not.compOn?1:0)} item(ns)`:'');
  $('#stMed').textContent=st(D.med,'med',D.med?(D.med.medidas.map(id=>MEDS.find(m=>m.id===id).nome.split(' ')[0]).join(', ')||'nenhuma medida marcada'):'');
  const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';[['#bOpenNot',D.not],['#bOpenMed',D.med]].forEach(([id,t])=>{const b=$(id);b.innerHTML=t?(isLk(t)?LKI:pen):'Incluir';b.classList.toggle('pen',!!t);b.setAttribute('aria-label',t?(isLk(t)?'Ver':'Editar'):'Incluir')});
- $('#impRow').hidden=!(isLk(D.not)||isLk(D.med));
+ $('#impRow').hidden=true;{const b=$('#bEditDen2'),lk=denLk(D);b.innerHTML=lk?LKI:pen;b.setAttribute('aria-label',lk?'Ver dados da denúncia':'Editar dados da denúncia');b.title=lk?'Ver dados (travados)':'Editar dados da denúncia'}[['#clipNot',D.not],['#clipMed',D.med]].forEach(([id,t])=>{const c=$(id);c.style.display=isLk(t)?'grid':'none';c.classList.toggle('on',!!t&&t.status==='assinada');c.title=t&&t.status==='assinada'?'PDF assinado anexado (toque para trocar)':'Anexar PDF assinado'});
  $('#allCard').hidden=!(D.not||D.med);
  $('#bDelNot').style.visibility=D.not?'visible':'hidden';$('#bDelMed').style.visibility=D.med?'visible':'hidden';$('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):''}
 $('#mDen [data-close]').addEventListener('click',()=>{if(view==='home')rHome()});
-$('#bEditDen').onclick=()=>{$('#mDen').hidden=true;view='den';sub0=0;show()};
+$('#bEditDen2').onclick=()=>{$('#mDen').hidden=true;view='den';sub0=0;show()};
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('ns-pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const pdfPut=async(key,blob)=>{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,key);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
 const pdfGet=async key=>{const db=await idb();return new Promise(res=>{const r=db.transaction('f').objectStore('f').get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})};
-$('#impPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+const attachPdf=async(f,kSel)=>{if(!f)return;
  const txt=await f.arrayBuffer().then(b=>new TextDecoder('latin1').decode(b)).catch(()=>'');if(!/^%PDF/.test(txt))return toast('Este arquivo não é um PDF.');
  let meta=null;const m=txt.match(/SEMASIG:([A-Za-z0-9_-]+)/);if(m){try{meta=JSON.parse(new TextDecoder().decode(u8b(m[1])))}catch(err){}}
- let k=meta&&meta.k;if(!k||!D[k]){const opts=['not','med'].filter(x=>isLk(D[x]));if(opts.length===1)k=opts[0];else k=await ask('Qual documento?','Este PDF é a notificação ou o termo?','Notificação','Termo')?'not':'med'}
+ let k=kSel||(meta&&meta.k);if(meta&&meta.k&&kSel&&meta.k!==kSel&&!await ask('Documento diferente',`Este PDF é ${meta.k==='not'?'uma notificação':'um termo'}. Anexar mesmo assim como ${kSel==='not'?'notificação':'termo'}?`,'Anexar'))return;if(!k||!D[k]){const opts=['not','med'].filter(x=>isLk(D[x]));if(opts.length===1)k=opts[0];else k=await ask('Qual documento?','Este PDF é a notificação ou o termo?','Notificação','Termo')?'not':'med'}
  if(!D[k])return toast('Documento não encontrado nesta denúncia.');
  if(meta&&meta.n&&meta.n!==numOf(D[k],k)&&!await ask('Número diferente',`O PDF é do ${meta.n}, mas o documento desta denúncia é ${numOf(D[k],k)}. Anexar assim mesmo?`,'Anexar'))return;
  if(!meta&&!await ask('PDF sem dados de assinatura','Este PDF não veio do link de assinatura do app. Anexar mesmo assim como documento assinado?','Anexar'))return;
  try{await pdfPut(D.id+':'+k,f)}catch(err){return toast('Não foi possível guardar o PDF neste aparelho.')}
  if(meta&&meta.sig)Object.assign(D.sig,meta.sig);D[k].status='assinada';D[k].signed={name:f.name,size:f.size,at:Date.now()};save();rDocs();rHome();
  toast(`${k==='not'?'Notificação':'Termo'} assinado anexado${meta?' (assinatura de '+(meta.sig.recNome||'responsável')+')':''}.`)};
+$('#impPdf').onchange=e=>{const f=e.target.files[0];e.target.value='';attachPdf(f)};
+$$('.clip input').forEach(i=>i.onchange=e=>{const f=e.target.files[0];e.target.value='';attachPdf(f,i.dataset.k)});
 function rDen(){
  $$('#subnav button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.u===sub0);b.onclick=()=>{sub0=+b.dataset.u;rDen();renderFoot()}});
  $$('#vDen [data-u]').forEach(c=>{if(c.tagName!=='BUTTON')c.hidden=+c.dataset.u!==sub0});
@@ -1401,7 +1404,15 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  ${sec('Defesa e advertências')}<div class="tinf"><b>INSTRUÇÕES PARA DEFESA</b><div>${rh(C.tm.defesa)}</div><strong style="display:block;margin-top:3px">${esc(prazoDef())}</strong></div><div class="tinf g"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
  ${sigHTML2('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-async function rDoc(){const t=D[view],dl0=$('#docLock');dl0.hidden=!isLk(t);if(isLk(t))dl0.innerHTML=LKI+`<span>${t.status==='assinada'?'<b>Assinado</b> — PDF assinado anexado'+(t.signed&&t.signed.at?' em '+new Date(t.signed.at).toLocaleDateString('pt-BR'):'')+'. ':'<b>Documento gerado.</b> '}Não pode mais ser editado.</span>`;if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const loadPdfjs=async()=>{if(window.pdfjsLib)return window.pdfjsLib;const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';window.pdfjsLib=lib;return lib};
+async function showSigned(t){const sv=$('#signedView'),pw=$('#paper').closest('.paperwrap'),ph=document.querySelector('#sDoc > p.hint');sv.hidden=true;pw.hidden=false;if(ph)ph.hidden=false;if(!t||t.status!=='assinada')return;
+ const blob=await pdfGet(D.id+':'+view).catch(()=>null);if(!blob)return;
+ sv.innerHTML='<p class="hint" style="margin:0 0 8px">Mostrando o PDF assinado que foi anexado.</p>';sv.hidden=false;pw.hidden=true;if(ph)ph.hidden=true;
+ try{const lib=await loadPdfjs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;sv.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+ catch(e){sv.hidden=true;pw.hidden=false;toast('Não foi possível mostrar o PDF anexado (precisa de internet na primeira vez).')}}
+async function rDoc(){const t=D[view],dl0=$('#docLock');showSigned(t);dl0.hidden=!isLk(t);if(isLk(t))dl0.innerHTML=LKI+`<span>${t.status==='assinada'?'<b>Assinado</b> — PDF assinado anexado'+(t.signed&&t.signed.at?' em '+new Date(t.signed.at).toLocaleDateString('pt-BR'):'')+'. ':'<b>Documento gerado.</b> '}Não pode mais ser editado.</span>`;if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1681,6 +1692,9 @@ body.signing{overflow:hidden}
 #mSg{z-index:65}
 .lknote{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}.lknote svg{width:20px;height:20px;flex:none}
 #vDen input:disabled,#vDen textarea:disabled,#vDen select:disabled{background:var(--fill);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+.sview canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px;margin-bottom:10px;box-shadow:0 8px 28px -12px rgb(30 58 51/.25)}
+.mini2.clip{color:var(--ink)}.mini2.clip.on{background:var(--band);color:var(--bink)}.mini2.clip:hover{color:var(--ink)}
+.mdh{display:flex;align-items:center;gap:6px}.mdh .edn{width:34px;height:34px;background:var(--fill);color:var(--ink);border-radius:10px;flex:none}.mdh .edn svg{width:17px;height:17px}.mdh .edn:hover{color:var(--ink)}
 </style>
 </body>
 </html>
