@@ -489,6 +489,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <div class="sbt">Baixar ou enviar <span>(PDFs separados)</span></div>
    <div class="row2 chkrow"><label><input type="checkbox" id="selNot" checked><span>Notificação <small id="selNotN"></small></span></label><label><input type="checkbox" id="selMed" checked><span>Termo <small id="selMedN"></small></span></label></div>
    <div class="row2" style="flex-wrap:nowrap;gap:8px"><button class="btn sm" id="allPdf" style="flex:1">PDF</button><button class="btn sm g" id="allWa" style="flex:1">WhatsApp</button><button class="btn sm p" id="allMail" style="flex:1">E-mail</button></div>
+   <button class="btn sm" id="allLink" style="width:100%;margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3-1 5-3 7-6M14 4l6 6-9 9H5v-6z"/></svg>Enviar link para o responsável assinar</button>
   </div>
   <div class="row2 lnks"><button id="bEditDen">Editar dados da denúncia</button><button id="bDelDen" class="red">Excluir denúncia</button></div>
  </div></div></div>
@@ -544,6 +545,30 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <p class="hint" id="pinMsg" style="margin-top:12px;min-height:1.4em"></p>
  <button type="button" class="lkalt" id="lkAlt">Usar código</button>
 </form></div>
+<div class="vsign" id="vSign" hidden>
+ <header class="sgh"><img id="sgLogo" alt=""><div><small>Prefeitura de Gravataí · SEMA</small><b>Documento para sua assinatura</b></div></header>
+ <div class="sgm">
+  <ol class="sgst" id="sgSteps"><li><i>1</i><span>Leia o documento abaixo. Se a letra estiver pequena, toque em <b>Aumentar letra</b>.</span></li><li><i>2</i><span>Toque em <b>Assinar</b> e faça sua assinatura com o dedo.</span></li><li><i>3</i><span>Envie o PDF assinado de volta para a SEMA.</span></li></ol>
+  <div class="card sgdone" id="sgDone" hidden><div class="ok">✓</div><h2>Documento assinado</h2><p class="hint" id="sgWhen"></p><p style="margin:14px 0 10px;font-weight:600">Agora envie o PDF assinado para a SEMA:</p>
+   <button class="btn g" id="sgWa" style="width:100%">Enviar pelo WhatsApp</button>
+   <button class="btn p" id="sgMail" style="width:100%;margin-top:10px">Enviar por e-mail para a SEMA</button>
+   <p class="hint" style="font-size:13.5px">E-mail da SEMA: <b>sema.fiscalizacao@gravatai.rs.gov.br</b> (ao tocar, o endereço é copiado: cole no campo “Para”). <a href="#" id="sgMailTo">Abrir o e-mail com o endereço preenchido</a></p>
+   <button class="btn" id="sgDl" style="width:100%;margin-top:10px">Baixar o PDF</button>
+   <p class="hint" style="font-size:13.5px">A SEMA só recebe a sua assinatura quando você enviar o PDF.</p></div>
+  <div id="sgDocs"></div>
+ </div>
+ <div class="sgbar" id="sgBar"><button class="btn p" id="sgSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3-1 5-3 7-6M14 4l6 6-9 9H5v-6z"/></svg>Assinar</button></div>
+</div>
+<div class="modal" id="mSg" hidden><div class="sheet"><div class="sh"><h3>Confirme seus dados</h3></div><div class="sb">
+ <label class="f"><span>Seu nome completo</span><input class="in" id="sgNome" autocomplete="name"></label>
+ <label class="f" style="margin-top:12px"><span>Telefone para contato (opcional)</span><input class="in" id="sgFone" inputmode="tel" autocomplete="tel"></label>
+ <p style="margin:16px 0 4px;font-size:13px;font-weight:600">Você está assinando como:</p>
+ <label class="ci"><input type="radio" name="sgt" value="proprio" checked><span><b>O próprio responsável</b></span></label>
+ <label class="ci"><input type="radio" name="sgt" value="representante"><span><b>Representante legal ou procurador</b></span></label>
+ <label class="ci"><input type="radio" name="sgt" value="socio"><span><b>Sócio administrador</b></span></label>
+ <label class="ci"><input type="radio" name="sgt" value="funcionario"><span><b>Funcionário</b></span></label>
+ <label class="f" id="sgCargoW" hidden style="margin-top:8px"><span>Cargo</span><input class="in" id="sgCargo"></label>
+</div><div class="sf"><button class="btn" id="sgNo">Voltar</button><button class="btn p" id="sgOk">Concluir</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -615,20 +640,21 @@ Ajuda: Sala do Empreendedor – Av. Itacolomi, 3.600, Parque Res. São Vicente.
 • Relatório fotográfico da atividade (PDF)
 
 *4º Solicitar a licença (online)*
-gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Solicitar Licença Ambiental › Cadastro/Login
-O cadastro leva até 48 h para liberar.
+gravatai.atende.net/subportal/licenciamento-ambiental
+Escolha *Solicitar Licença Ambiental* e faça o cadastro/login. O cadastro leva até 48 h para liberar.
 
 *5º Acompanhar o pedido*
-gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Acompanhar solicitação
-Podem ser pedidas correções. A taxa é avisada por e-mail (MEI isento na primeira).
+No mesmo link, em *Acompanhar solicitação*. Podem ser pedidas correções. A taxa é avisada por e-mail (MEI isento na primeira).
 
 *6º Cumprir as condições da licença*
-gravatai.atende.net › SEMA-Meio Ambiente › Licenciamento Ambiental › Atendimento de condicionantes
+No mesmo link, em *Atendimento de condicionantes*.
 
 Dúvidas: (51) 3191-5161 / 3191-5163 · sema.protocolo@gravatai.rs.gov.br`},
  {id:'g-arvore',titulo:'Corte e poda de árvores isoladas',texto:`*PASSO A PASSO – CORTE E PODA DE ÁRVORES ISOLADAS*
 
-*Em área pública:* Secretaria de Serviços Urbanos (SMSU), online e sem custo – gravatai.rs.gov.br › Secretarias › SMSU · (51) 3600-7503 / 3600-7504
+*Em área pública (praças e calçadas):* Secretaria de Serviços Urbanos (SMSU), online e sem custo
+gravatai.atende.net/subportal/pracas-podas-e-jardins
+(51) 3600-7503 / 3600-7504
 
 *Em área particular – SEMA*
 
@@ -645,7 +671,7 @@ Corte e poda drástica precisam de autorização. Nem toda poda exige; confira a
 • Mais de 10 árvores nativas: laudo técnico
 
 *3. Solicitação (online, com taxa)*
-gravatai.rs.gov.br › Secretarias › SEMA › Corte de Árvores
+gravatai.atende.net/subportal/corte-e-podas-de-arvores
 Tipo: AUT MV – Autorização para Manejo de Vegetação
 Atividade: Manejo da arborização urbana, arboretos e árvores isoladas
 
@@ -739,6 +765,7 @@ if(!C.v||C.v<2){C.v=2;if(C.t.intro.includes('{sede}'))C.t.intro=NEW_INTRO;if(/^D
 if(!C.guias){C.guias=GUIAS0.map(x=>({...x}));put('ns.cfg',C)}
 if(/^O cumprimento da notificação poderá/.test(C.t.cumprimento||'')){C.t.cumprimento='**Cumprimento da notificação:** pelo e-mail sema.fiscalizacao@gravatai.rs.gov.br ou presencialmente na SEMA, com os documentos digitalizados.\n**Usuários cadastrados no portal:** gravatai.gov.br › SEMA-Meio Ambiente › Fiscalização Ambiental › Consultar Notificação › Login.';put('ns.cfg',C)}
 if(C.guias&&C.guias.some(g=>/^g-(licenca|arvore)$/.test(g.id)&&/https?:\/\//.test(g.texto))){C.guias=C.guias.map(g=>{const d=GUIAS0.find(x=>x.id===g.id);return d&&/https?:\/\//.test(g.texto)?{...d}:g});put('ns.cfg',C)}
+if(C.guias&&C.guias.some(g=>/^g-(licenca|arvore)$/.test(g.id)&&!/subportal/.test(g.texto))){C.guias=C.guias.map(g=>{const d=GUIAS0.find(x=>x.id===g.id);return d&&!/subportal/.test(g.texto)?{...d}:g});put('ns.cfg',C)}
 if(/Kessler/.test(C.t.local||'')){C.t.local='Avenida Itacolomi, nº 3600, Parque Residencial São Vicente, Gravataí/RS, CEP 94155-052';put('ns.cfg',C)}
 if((C.cabV||0)<3){C.cabV=3;if(C.cabImg==='padrao')C.cabImg='';C.cabDiv??='Divisão de Fiscalização Ambiental';put('ns.cfg',C)}
 const logoImg=()=>C.logo==='none'?'':(C.logo||BRASAO);
@@ -765,6 +792,79 @@ const markTxt=(t,k)=>plOf(t)?(k==='med'?'– Termo em campo':'– Notificação 
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';if(window.patReset)patReset();$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
 $('#pin').oninput=()=>{const k=pinKind($('#pin').value);$('#who').innerHTML=k?pill(k==='p'):'';$('#pinMsg').textContent=''};
+/* ---------- Assinatura por link (sem servidor: os dados vão dentro do link, após o #) ---------- */
+const SEMAIL='sema.fiscalizacao@gravatai.rs.gov.br';
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const u8b=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const zip=async str=>{const u=new TextEncoder().encode(str);if(!window.CompressionStream)return 'j'+b64u(u);const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))};
+const unzip=async t=>{const u=u8b(t.slice(1));if(t[0]==='j')return new TextDecoder().decode(u);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new TextDecoder().decode(await new Response(ds).arrayBuffer())};
+const shrinkSig=s=>new Promise(res=>{if(!s)return res(null);const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const a=p[i+3];p[i]=11;p[i+1]=42;p[i+2]=99;p[i+3]=a>90?255:0}x.putImageData(d,0,0);res({src:c.toDataURL('image/png'),w:c.width,h:c.height})};im.onerror=()=>res(null);im.src=s.src});
+const rnd=a=>Array.isArray(a)?a.map(rnd):typeof a==='number'?Math.round(a*1e6)/1e6:a;
+async function sendLink(kinds){
+ if(kinds.some(k=>!D[k]))return;
+ if(!D.sig.sigF&&!await ask('Sem a sua assinatura','Você ainda não assinou como fiscal. Enviar o link assim mesmo?','Enviar'))return;
+ if(D.sig.sigN&&!await ask('Já assinado','Este documento já tem a assinatura do notificado. Enviar o link mesmo assim?','Enviar'))return;
+ kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
+ const f=fiscal(),keepImg=v=>(!v||v==='none'||v==='padrao')?v:'';
+ const med=kinds.includes('med')?{...D.med,mapImg:null,app:D.med.app?{...D.med.app,geom:D.med.app.geom?{...D.med.app.geom,coordinates:rnd(D.med.app.geom.coordinates)}:null}:null}:null;
+ const d={...D,not:kinds.includes('not')?D.not:null,med,sig:{sigF:await shrinkSig(D.sig.sigF)}};
+ const P={v:1,k:kinds,d,f:{nome:f.nome,cargo:f.cargo,mat:f.mat},c:{cab1:C.cab1,cab2:C.cab2,cabDiv:C.cabDiv,cab3:C.cab3,cab4:C.cab4,logo:keepImg(C.logo),cabImg:keepImg(C.cabImg),qrImg:keepImg(C.qrImg),obsDocOn:C.obsDocOn,t:C.t,tm:C.tm,prefixo:C.prefixo,prefMed:C.prefMed}};
+ const url=location.href.split('#')[0].split('?')[0]+'#a='+await zip(JSON.stringify(P));
+ const nm=(D.nome||'').trim().split(/\s+/)[0];
+ const msg=`Olá${nm?', '+nm:''}! A Secretaria Municipal do Meio Ambiente de Gravataí (SEMA) enviou ${kinds.map(docName).join(' e ')} para sua ciência e assinatura.\n\nToque no link abaixo, leia o documento e assine com o dedo. No final, envie o PDF assinado de volta à SEMA.\n\n${url}`;
+ const fone=(D.fone||'').replace(/\D/g,'');
+ if(fone){location.href=waLink(msg);return}
+ if(navigator.share){try{await navigator.share({title:'Documento para assinatura',text:msg});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(msg);toast('Mensagem com o link copiada. Cole no WhatsApp ou no e-mail.')}catch(e){location.href=waLink(msg)}}
+
+let SG=null;
+async function signMode(){
+ $('#vSign').hidden=false;document.body.classList.add('signing');
+ let P;try{P=JSON.parse(await unzip(location.hash.slice(3)))}catch(e){$('#sgDocs').innerHTML='<div class="card"><h2>Link incompleto</h2><p class="hint">Não foi possível abrir o documento. Peça ao fiscal para enviar o link novamente.</p></div>';$('#sgBar').hidden=true;return}
+ C=Object.assign(CFG0(),P.c);if(!C.tm||!C.tm.defesa)C.tm=Object.assign(TM0(),C.tm||{});C.fiscais=[{id:'lk',...P.f,sig:null}];
+ D=P.d;D.fiscalId='lk';D.sig=Object.assign({sigF:null,sigN:null,recNome:'',recDoc:'',recContato:'',cienTipo:'proprio',cienCargo:'',recusa:false,testemunha:'',cienData:'',cienHora:''},D.sig||{});
+ SG={k:P.k,zoom:false,files:null,map:null};
+ $('#sgLogo').src=logoImg()||BRASAO;
+ if(P.k.includes('med')&&geoOk(D.med.geo))SG.map=mapSnap(D.med.geo).then(img=>{D.med.mapImg=img;sgRender();return img}).catch(()=>null);
+ sgRender();addEventListener('resize',sgFitAll)}
+const sgName=k=>`${k==='not'?'Notificação':'Termo de Medida Cautelar'} ${numOf(D[k],k)}`;
+function sgRender(){const S=D.sig;
+ $('#sgDocs').innerHTML=SG.k.map(k=>`<section class="sgdoc"><div class="sgdh"><b>${esc(sgName(k))}</b><button class="sgz" data-z>${SG.zoom?'Diminuir':'Aumentar letra'}</button></div>
+  <div class="paperwrap sgw" data-k="${k}"><div class="paper">${k==='not'?docNot():docMed()}</div>${S.sigN?'':'<button class="here" data-sign>✍ Assinar aqui</button>'}</div></section>`).join('');
+ $$('#sgDocs [data-z]').forEach(b=>b.onclick=()=>{SG.zoom=!SG.zoom;sgRender()});
+ $$('#sgDocs [data-sign]').forEach(b=>b.onclick=sgSign);
+ $$('#sgDocs img').forEach(i=>i.addEventListener('load',sgFitAll));
+ $('#sgBar').hidden=!!S.sigN;$('#sgDone').hidden=!S.sigN;$('#sgSteps').hidden=!!S.sigN;
+ requestAnimationFrame(sgFitAll)}
+function sgFitAll(){$$('#sgDocs .sgw').forEach(w=>{const p=w.querySelector('.paper');const k=SG.zoom?1:Math.min(1,w.clientWidth/640);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+'px';w.classList.toggle('zm',SG.zoom);
+ const h=w.querySelector('.here');if(!h)return;const sp=w.dataset.k==='not'?p.querySelector('.cis .im'):p.querySelector('.sg2>div:nth-child(2) .im');if(!sp){h.style.display='none';return}
+ const r=sp.getBoundingClientRect(),q=w.getBoundingClientRect();h.style.left=(r.left-q.left+w.scrollLeft+r.width/2)+'px';h.style.top=(r.top-q.top+r.height/2)+'px'})}
+function sgSign(){openPad('Sua assinatura',s=>{SG.tmp=s;$('#sgNome').value=D.sig.recNome||D.nome||'';$$('#mSg input[name=sgt]').forEach(i=>i.checked=i.value==='proprio');$('#sgCargo').value='';$('#mSg').hidden=false})}
+async function sgConclude(){const nome=$('#sgNome').value.trim();if(!nome)return toast('Informe o seu nome.');
+ const tipo=($$('#mSg input[name=sgt]').find(i=>i.checked)||{}).value||'proprio';
+ const S=D.sig;S.sigN=SG.tmp;S.recNome=nome;S.cienTipo=tipo;S.cienCargo=tipo==='funcionario'?$('#sgCargo').value.trim():'';S.recContato=$('#sgFone').value.trim();S.cienData=today();S.cienHora=nowHM()+' (por link)';
+ $('#mSg').hidden=true;
+ if(SG.map){toast('Preparando o documento…');await SG.map}
+ sgRender();
+ try{SG.files=SG.k.map(k=>{const doc=buildPDF([k]);const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}_assinado.pdf`,blob=doc.output('blob');return{name,blob,file:new File([blob],name,{type:'application/pdf'})}})}catch(e){console.error(e);toast('Erro ao gerar o PDF.')}
+ $('#sgWhen').textContent=`Assinado por ${nome} em ${br(parseD(S.cienData))} às ${S.cienHora.slice(0,5)}.`;
+ scrollTo({top:0,behavior:'smooth'})}
+const sgMsg=()=>`${SG.k.map(sgName).join(' e ')} — assinado${SG.k.length>1?'s':''} por ${D.sig.recNome}${D.denuncia?' (Denúncia nº '+D.denuncia+')':''}.`;
+const sgCanFiles=()=>{try{return !!(SG.files&&navigator.canShare&&navigator.canShare({files:SG.files.map(f=>f.file)}))}catch(e){return false}};
+const sgDl=async()=>{for(const f of SG.files){dl(f.blob,f.name);await new Promise(r=>setTimeout(r,700))}};
+async function sgSend(how){if(!SG.files)return toast('Assine o documento primeiro.');
+ if(how==='mail'){try{await navigator.clipboard.writeText(SEMAIL)}catch(e){}}
+ if(how!=='dl'&&sgCanFiles()){if(how==='mail')toast('Endereço copiado: '+SEMAIL);try{await navigator.share({files:SG.files.map(f=>f.file),title:sgMsg(),text:how==='mail'?`Para: ${SEMAIL}\n\n${sgMsg()}`:sgMsg()});return}catch(e){if(e.name==='AbortError')return}}
+ try{await sgDl()}catch(e){return toast('O navegador bloqueou o download.')}
+ if(how==='wa')location.href=`https://wa.me/?text=${encodeURIComponent(sgMsg()+'\n(Anexe o PDF baixado.)')}`;
+ else if(how==='mail')location.href=`mailto:${SEMAIL}?subject=${encodeURIComponent(SG.k.map(sgName).join(' e ')+' — assinado')}&body=${encodeURIComponent(sgMsg()+'\n\nAnexe o PDF baixado: '+SG.files.map(f=>f.name).join(', '))}`;
+ else toast('PDF salvo em Downloads.')}
+$('#sgSign').onclick=sgSign;$('#sgOk').onclick=sgConclude;$('#sgNo').onclick=()=>$('#mSg').hidden=true;
+$('#sgWa').onclick=()=>sgSend('wa');$('#sgMail').onclick=()=>sgSend('mail');$('#sgDl').onclick=()=>sgSend('dl');
+$('#sgMailTo').onclick=async e=>{e.preventDefault();if(!SG.files)return;try{await sgDl()}catch(err){}location.href=`mailto:${SEMAIL}?subject=${encodeURIComponent(SG.k.map(sgName).join(' e ')+' — assinado')}&body=${encodeURIComponent(sgMsg()+'\n\nAnexe o PDF baixado: '+SG.files.map(f=>f.name).join(', '))}`};
+$$('#mSg input[name=sgt]').forEach(i=>i.onchange=()=>$('#sgCargoW').hidden=!(i.checked&&i.value==='funcionario'));
+
 /* prévia em escala de folha A4 */
 const fitPaper=()=>{const w=document.querySelector('.paperwrap'),p=$('#paper');if(!w||!p||!w.offsetWidth)return;const k=Math.min(1,w.clientWidth/640);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+'px'};
 addEventListener('resize',fitPaper);try{new ResizeObserver(fitPaper).observe($('#paper'))}catch(e){}
@@ -1021,7 +1121,7 @@ $('#bDelNot').onclick=async()=>{if(await ask('Excluir notificação','Excluir a 
 $('#bDelMed').onclick=async()=>{if(await ask('Excluir termo','Excluir o termo de medida cautelar desta denúncia? Não dá para desfazer.')){D.med=null;save();rDocs();rHome()}};
 $('#bDelDen').onclick=async()=>{if(await ask('Excluir denúncia','Excluir esta denúncia e seus documentos deste aparelho? Não dá para desfazer.')){DB=DB.filter(x=>x!==D);save();D=null;$('#mDen').hidden=true;view='home';show()}};
 const selK=()=>{const k=[];if(D.not&&$('#selNot').checked)k.push('not');if(D.med&&$('#selMed').checked)k.push('med');if(!k.length)toast('Marque pelo menos um documento.');return k};
-$('#allPdf').onclick=()=>{const k=selK();if(k.length)out(k,'baixar')};$('#allWa').onclick=()=>{const k=selK();if(k.length)out(k,'whats')};$('#allMail').onclick=()=>{const k=selK();if(k.length)out(k,'email')};
+$('#allPdf').onclick=()=>{const k=selK();if(k.length)out(k,'baixar')};$('#allWa').onclick=()=>{const k=selK();if(k.length)out(k,'whats')};$('#allMail').onclick=()=>{const k=selK();if(k.length)out(k,'email')};$('#allLink').onclick=()=>{const k=selK();if(k.length)sendLink(k)};
 
 /* GPS */
 const UF={'Acre':'AC','Alagoas':'AL','Amapá':'AP','Amazonas':'AM','Bahia':'BA','Ceará':'CE','Distrito Federal':'DF','Espírito Santo':'ES','Goiás':'GO','Maranhão':'MA','Mato Grosso':'MT','Mato Grosso do Sul':'MS','Minas Gerais':'MG','Pará':'PA','Paraíba':'PB','Paraná':'PR','Pernambuco':'PE','Piauí':'PI','Rio de Janeiro':'RJ','Rio Grande do Norte':'RN','Rio Grande do Sul':'RS','Rondônia':'RO','Roraima':'RR','Santa Catarina':'SC','São Paulo':'SP','Sergipe':'SE','Tocantins':'TO'};
@@ -1444,8 +1544,9 @@ $('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçal
 $('#bPinSave').onclick=()=>{const a=$('#pinNew').value.trim(),b=$('#pinNew2').value.trim();if(a.length<4)return toast('Use pelo menos 4 caracteres.');if(a!==b)return toast('Os dois códigos não conferem.');C.pinHash=sha256('ns:'+a.toLowerCase());saveCfg();$('#pinNew').value=$('#pinNew2').value='';toast('Código trocado.')};
 $('#bLock').onclick=lock;
 
-if(ssGet('ns.ok')!=='1')lock();
-show();
+if(location.hash.startsWith('#a='))signMode();
+else{if(ssGet('ns.ok')!=='1')lock();
+show();}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
@@ -1503,6 +1604,25 @@ label.f>span,.f>span{font-size:13px;font-weight:600;color:var(--ink);text-transf
 .paperwrap{position:relative;background:#fff}
 .paper{width:640px;padding:44px 58px 30px;transform-origin:0 0}
 .foot .btn{white-space:nowrap;padding:0 10px;font-size:15px;gap:6px;min-width:0}.foot .btn svg{width:17px;height:17px;flex:none}
+.vsign{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg);padding-bottom:110px}
+body.signing{overflow:hidden}
+.sgh{display:flex;gap:12px;align-items:center;background:var(--band);color:var(--bink);padding:calc(env(safe-area-inset-top) + 14px) 18px 16px}
+.sgh img{width:40px;height:52px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+.sgh small{display:block;font-size:13px;opacity:.75}.sgh b{font:700 21px/1.15 var(--fh)}
+.sgm{max-width:720px;margin:0 auto;padding:14px 16px}
+.sgst{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.sgst li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4}
+.sgst i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px var(--fh);font-style:normal}
+.sgdoc{margin-bottom:18px}.sgdh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.sgdh b{flex:1;font:700 17px var(--fh)}
+.sgz{border:1.5px solid currentColor;background:none;border-radius:999px;padding:6px 12px;font:600 13px var(--f);cursor:pointer;color:var(--ink)}
+.sgw{position:relative}.sgw.zm{overflow-x:auto;overflow-y:hidden}
+.here{position:absolute;transform:translate(-50%,-50%);z-index:2;border:0;border-radius:999px;background:#0b0b0b;color:#b8f5d0;font:700 15px var(--f);padding:10px 16px;box-shadow:0 0 0 4px rgb(184 245 208/.9),0 6px 16px rgb(0 0 0/.25);cursor:pointer;white-space:nowrap;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgb(184 245 208/.5),0 6px 16px rgb(0 0 0/.25)}}
+.sgbar{position:fixed;left:0;right:0;bottom:0;z-index:56;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.sgbar .btn{width:100%;max-width:720px;margin:0 auto;display:flex;font-size:18px;min-height:56px}
+.sgdone{text-align:center}.sgdone .ok{width:56px;height:56px;border-radius:50%;background:var(--band);color:var(--bink);display:grid;place-items:center;font-size:30px;margin:0 auto 8px}
+.sgdone a{color:var(--ink);font-weight:600}
+#mSg{z-index:65}
 </style>
 </body>
 </html>
