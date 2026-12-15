@@ -865,7 +865,7 @@ async function signMode(){
 const sgName=k=>`${k==='not'?'Notificação':'Termo de Medida Cautelar'} ${numOf(D[k],k)}`;
 function sgRender(){const S=D.sig;
  $('#sgDocs').innerHTML=SG.k.map(k=>`<section class="sgdoc"><div class="sgdh"><b>${esc(sgName(k))}</b><button class="sgz" data-z>${SG.zoom?'Diminuir':'Aumentar letra'}</button></div>
-  <div class="paperwrap sgw" data-k="${k}"><div class="paper">${k==='not'?docNot():docMed()}</div>${S.sigN?'':'<button class="here" data-sign>✍ Assinar aqui</button>'}</div></section>`).join('');
+  <div class="paperwrap sgw" data-k="${k}"><div class="paper ${k}">${k==='not'?docNot():docMed()}</div>${S.sigN?'':'<button class="here" data-sign>✍ Assinar aqui</button>'}</div></section>`).join('');
  $$('#sgDocs [data-z]').forEach(b=>b.onclick=()=>{SG.zoom=!SG.zoom;sgRender()});
  $$('#sgDocs [data-sign]').forEach(b=>b.onclick=sgSign);
  $$('#sgDocs img').forEach(i=>i.addEventListener('load',sgFitAll));
@@ -1366,7 +1366,9 @@ $('#padOk').onclick=()=>{if(empty)return toast('Assine no espaço em branco.');c
 
 /* ---------- Prévia em HTML ---------- */
 const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
-const headHTML=()=>{const hi=headImg(),lg=logoImg();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd2">${lg?`<img src="${lg}" alt="">`:''}<div class="l"><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><em>${esc(C.cabDiv||'')}</em></div><div class="r">${esc(C.cab3).replace('Avenida','Av.').replace(/\s+[–-]\s+(?=CEP)/,'<br>')}<br>${esc(C.cab4).replace(/\s+[·|]\s+/g,'<br>')}</div></div>`};
+let _gl=null,_glSrc=null;const logoGray=()=>{const lg=logoImg();if(!lg)return null;if(_glSrc===lg&&_gl)return _gl;try{const im=new Image();im.src=lg;if(!im.complete||!im.naturalWidth)return lg;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const g=Math.round(.3*p[i]+.59*p[i+1]+.11*p[i+2]);p[i]=p[i+1]=p[i+2]=Math.min(255,g*1.08+6)}x.putImageData(d,0,0);_gl=c.toDataURL('image/jpeg',.9);_glSrc=lg;return _gl}catch(e){return lg}};
+const procLine=()=>{const p=(D.processo||'').trim(),d=(D.denuncia||'').trim();return [p?`Processo nº **${p}**`:'',d?`Denúncia nº **${d}**`:''].filter(Boolean).join(' — ')};
+const headHTML=()=>{const hi=headImg(),lg=logoImg();const pl=procLine();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd3">${lg?`<img src="${logoGray()||lg}" alt="">`:''}<div><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><span>${esc(C.cabDiv||'')}</span>${pl?`<small>${rh(pl)}</small>`:''}</div></div>`};
 const markHTML=t=>t[0]==='–'?`<p class="nc">${t}</p>`:`<p class="nc"><span class="nci">!</span>${t}</p>`;
 function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
@@ -1377,15 +1379,16 @@ function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
 function sigHTML2(quem,num){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
- return `${num?`<div class="tsec"><i>${num}</i>Assinaturas</div>`:`<p class="dt" style="margin:10px 0 4px">Gravataí/RS, ${esc(dataExt().replace(/^Gravataí,\s*/,''))}</p>`}<div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>${quem==='AUTUADO'?'Agente autuante':'Agente fiscal'}</small></div>
+ return `${num?`<div class="tsec"><i>${num}</i>Assinaturas</div>`:'<div style="height:18px"></div>'}<div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>${quem==='AUTUADO'?'Agente autuante':'Agente fiscal'}</small></div>
  <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>${quem==='AUTUADO'?'Autuado':'Notificado'} ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')}</p><p style="white-space:nowrap"><span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p>${sel?`<p><span>Ciência por:</span> ${esc((CIOPT.find(c=>c[0]===sel)||['',()=>''])[1](S))}</p>`:''}</div></div>
  ${sel?'':`<p class="ci2"><b>Ciência por:</b> ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' &nbsp;')}</p>`}`}
-const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft"><b>${esc(r[0]||'')}</b><br>${esc(r.slice(1).join(' '))}</div>`};
+const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft2">${esc(C.cab3)}<br>${esc(C.cab4).replace(/\s+[·|]\s+/g,' — ')}<small>${esc(r[0]||'')}</small></div>`};
 function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+((D.denuncia||'').trim()?' – Denúncia nº '+D.denuncia.trim():'');
  return `${headHTML()}
- <div class="lb"><p class="ntit">NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}${(D.processo||'').trim()?`<p style="margin-top:2px"><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
- <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
+ <div class="lb"><p>Notificação de Fiscalização nº <b>${esc(numOf(n,'not'))}</b></p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}<p>${esc(dataExt())}</p>
+ <p style="margin-top:14px">Ao(À)</p><p><b>${esc((D.nome||'__________').toUpperCase())}</b></p>${(D.endNot||D.endFisc||'').trim()?`<p><b>${esc((D.endNot||D.endFisc).trim())}</b></p>`:''}</div>
+ <p class="in1">${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
  <p class="in1"><b>${esc(C.t.fechamento)}</b></p>
@@ -1418,7 +1421,7 @@ async function showSigned(t){const sv=$('#signedView'),pw=$('#paper').closest('.
  try{const lib=await loadPdfjs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;sv.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
  catch(e){sv.hidden=true;pw.hidden=false;toast('Não foi possível mostrar o PDF anexado (precisa de internet na primeira vez).')}}
-async function rDoc(){const t=D[view],dl0=$('#docLock');showSigned(t);dl0.hidden=!isLk(t);if(isLk(t))dl0.innerHTML=FCHK+`<span style="flex:1">${t.status==='assinada'?'<b>Assinado</b> — PDF assinado anexado'+(t.signed&&t.signed.at?' em '+new Date(t.signed.at).toLocaleDateString('pt-BR'):'')+'. ':'<b>Documento gerado.</b> '}Não pode mais ser editado.</span><button class="btn sm" id="bRepl">${t.status==='assinada'?'Substituir PDF':'Anexar assinado'}</button>`;{const br0=$('#bRepl');if(br0)br0.onclick=()=>$('#clipIn'+(view==='not'?'Not':'Med')).click()}if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+async function rDoc(){const t=D[view],dl0=$('#docLock');showSigned(t);dl0.hidden=!isLk(t);if(isLk(t))dl0.innerHTML=FCHK+`<span style="flex:1">${t.status==='assinada'?'<b>Assinado</b> — PDF assinado anexado'+(t.signed&&t.signed.at?' em '+new Date(t.signed.at).toLocaleDateString('pt-BR'):'')+'. ':'<b>Documento gerado.</b> '}Não pode mais ser editado.</span><button class="btn sm" id="bRepl">${t.status==='assinada'?'Substituir PDF':'Anexar assinado'}</button>`;{const br0=$('#bRepl');if(br0)br0.onclick=()=>$('#clipIn'+(view==='not'?'Not':'Med')).click()}if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').classList.toggle('not',view==='not');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1440,15 +1443,15 @@ function buildPDF(kinds){
  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=22,CW=W-2*M,BOT=H-24,IND=12.5;
  const hi=headImg(),qi=qrImg(),T0=hi?37:35;let y=T0;const ranges=[];
  const FS=(b,i)=>b&&i?'bolditalic':b?'bold':i?'italic':'normal';
- let FAM='times';const font=(sz,b,i)=>{doc.setFont(FAM,FS(b,i));doc.setFontSize(sz)};
- const lhOf=sz=>sz*0.3528*1.42;
+ let FAM='times',LHF=1.42,BSZ=12;const font=(sz,b,i)=>{doc.setFont(FAM,FS(b,i));doc.setFontSize(sz)};
+ const lhOf=sz=>sz*0.3528*LHF;
  const need=h=>{if(y+h>BOT){doc.addPage();y=T0;return true}return false};
  const units=p=>{const out=[];let cur=[],b=false;p.split('**').forEach((seg,k)=>{if(k>0)b=!b;seg.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){if(cur.length){out.push(cur);cur=[]}return}cur.push({t:w,b})})});if(cur.length)out.push(cur);return out};
  const layout=(text,w,first,sz,it)=>{const paras=[];clean(text).split('\n').forEach(p=>{const us=units(p).map(u=>({u,w:u.reduce((a,pc)=>{font(sz,pc.b,it);return a+doc.getTextWidth(pc.t)},0)}));
   font(sz,false,it);const sp=doc.getTextWidth(' ');const lines=[];let cur=[],cw=0,av=w-first;
   us.forEach(x=>{if(cur.length&&cw+sp+x.w>av){lines.push({us:cur,nat:cw,av,first:lines.length===0});cur=[];cw=0;av=w}cw+=(cur.length?sp:0)+x.w;cur.push(x)});
   lines.push({us:cur,nat:cw,av,first:lines.length===0,last:true});paras.push({lines,sp})});return paras};
- const draw=(text,{x=M,w=CW,first=0,sz=12,it=false,al='justify',gap=2.2,lead=null}={})=>{const l=lhOf(sz);
+ const draw=(text,{x=M,w=CW,first=0,sz=BSZ,it=false,al='justify',gap=2.2,lead=null}={})=>{const l=lhOf(sz);
   layout(text,w,first,sz,it).forEach((p,pi)=>{p.lines.forEach((ln,li)=>{need(l);const yy=y+l*.78;
    if(lead&&pi===0&&li===0){font(sz,true,false);doc.text(clean(lead),x-6,yy)}
    let xx=x+(ln.first?first:0),g=p.sp;const n=ln.us.length,wsum=ln.nat-p.sp*(n-1);
@@ -1474,7 +1477,7 @@ function buildPDF(kinds){
    const cx=M+CW*.78;fit(S.sigN,cx,y0+20,50,13);doc.setLineWidth(.3);doc.line(cx-26,y0+21,cx+26,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
   {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
    CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
- const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();if(sec){need(60);sec('Assinaturas')}else{need(60);draw(`Gravataí/RS, ${dataExt().replace(/^Gravataí,\s*/,'')}`,{al:'right',gap:2,sz:11});y+=2}const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
+ const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();if(sec){need(60);sec('Assinaturas')}else{need(54);y+=8}const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
   fit(S.sigF,xL+cw/2,ly-1,60,15);fit(S.sigN,xR+cw/2,ly-1,60,15);doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(xL+4,ly,xL+cw-4,ly);doc.line(xR+4,ly,xR+cw-4,ly);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(f.nome),xL+cw/2,ly+4.2,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);
   doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),xL+cw/2,ly+8,{align:'center'});doc.text(clean(quem==='AUTUADO'?'Agente autuante':'Agente fiscal'),xL+cw/2,ly+11.6,{align:'center'});doc.setTextColor(0);
@@ -1486,22 +1489,23 @@ function buildPDF(kinds){
   y=ly+19;doc.setFillColor(242);let rows=1;{doc.setFontSize(8);let x=M+22;CIOPT.forEach(([k,t])=>{const w=4.2+doc.getTextWidth(clean(t(S)))+4;if(x+w>W-M-2){rows++;x=M+22}x+=w})}
   const bh=3+rows*4.4;doc.rect(M,y,CW,bh,'F');let x=M+3,yy=y+4.6;doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('Ciência por:',x,yy);x=M+22;doc.setFont('helvetica','normal');
   CIOPT.forEach(([k,t])=>{const s2=clean(t(S)),w=4.2+doc.getTextWidth(s2)+4;if(x+w>W-M-2){x=M+22;yy+=4.4}doc.setDrawColor(60);doc.setLineWidth(.25);doc.rect(x,yy-2.5,2.8,2.8);if(k===sel){doc.setFont('helvetica','bold');doc.text('x',x+1.4,yy-.2,{align:'center'});doc.setFont('helvetica','normal')}doc.text(s2,x+4.2,yy);x+=w});doc.setDrawColor(0);y+=bh+2};
- const renderNot=()=>{const n=D.not;
-  const notif=(D.nome||'__________').toUpperCase()+((D.denuncia||'').trim()?' – Denúncia nº '+D.denuncia.trim():'');
-  y+=1;draw(`**NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${numOf(n,'not')}**`,{al:'left',sz:14,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));y+=.3;
-  if((D.processo||'').trim())draw(`**Processo Administrativo Nº:** ${D.processo.trim()}`,{al:'left',gap:0});
-  draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
-  draw(C.t.saudacao,{al:'left',gap:2});draw(introTxt(n),{first:IND});
+ const renderNot=()=>{const n=D.not;FAM='helvetica';BSZ=10.5;LHF=1.62;
+  y+=5;draw(`Notificação de Fiscalização nº **${numOf(n,'not')}**`,{al:'left',sz:11,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));
+  draw(dataExt(),{al:'left',gap:5});
+  draw('Ao(À)',{al:'left',gap:3});draw(`**${(D.nome||'__________').toUpperCase()}**`,{al:'left',gap:0});
+  {const ad=(D.endNot||D.endFisc||'').trim();if(ad)draw(`**${ad}**`,{al:'left',gap:0})}y+=6;
+  draw(C.t.saudacao,{first:IND,al:'left',gap:3});draw(introTxt(n),{first:IND});
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
   if(n.obs)draw(n.obs,{first:IND});
-  draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
-  const qs=17,bw=qi?CW-qs-4:CW,ctxt=C.t.cumprimento,csz=10,cnl=layout(ctxt,bw-6,0,csz,false).reduce((a,p)=>a+p.lines.length,0),cl=lhOf(csz),ch=Math.max(cnl*cl+3.6,qi?qs:0);
-  const onl=C.obsDocOn?layout(C.t.obsDoc,CW-6,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+6:0,instrH=ch+2.5+oh,SIG=60;
-  const instr=()=>{need(ch+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,ch);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(ch-qs)/2,qs,qs)}catch(e){}}
-   y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn){const bh=onl*lhOf(9.5)+3.6;need(bh+2);const y1=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y1,CW,bh);y=y1+1.8;draw(C.t.obsDoc,{x:M+3,w:CW-6,sz:9.5,it:true,al:'left',gap:0});y=y1+bh+3}};
-  const rest=BOT-y;
+  {const fl=layout(`**${C.t.fechamento}**`,CW,IND,BSZ,false).reduce((a,p)=>a+p.lines.length,0);need(fl*lhOf(BSZ)+1)}draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
+  LHF=1.4;const qs=17,bw=qi?CW-qs-4:CW,ctxt=C.t.cumprimento,csz=10,cnl=layout(ctxt,bw-6,0,csz,false).reduce((a,p)=>a+p.lines.length,0),cl=lhOf(csz),ch=Math.max(cnl*cl+3.6,qi?qs:0);
+  const onl=C.obsDocOn?layout(C.t.obsDoc,CW-6,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+6:0,instrH=ch+2.5+oh,SIG=56;
+  const instr=()=>{LHF=1.4;need(ch+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,ch);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(ch-qs)/2,qs,qs)}catch(e){}}
+   y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn){const bh=onl*lhOf(9.5)+3.6;need(bh+2);const y1=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y1,CW,bh);y=y1+1.8;draw(C.t.obsDoc,{x:M+3,w:CW-6,sz:9.5,it:true,al:'left',gap:0});y=y1+bh+3}LHF=1.62};
+  LHF=1.62;const rest=BOT-y;
   if(rest>=instrH+SIG||rest<SIG){instr();sigSide('NOTIFICADO')}
-  else{sigSide('NOTIFICADO');y+=4;instr()}};
+  else{sigSide('NOTIFICADO');y+=4;instr()}
+  FAM='times';BSZ=12;LHF=1.42};
  const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[110,110,110];let sn=0;
   const sec=t=>{need(14);y+=2;sn++;doc.setFillColor(...NV);doc.rect(M,y,5,5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(String(sn),M+2.5,y+3.7,{align:'center'});
    doc.setTextColor(...NV);doc.setFontSize(9);const tt=clean(t.toUpperCase());doc.text(tt,M+7,y+3.8);doc.setDrawColor(160);doc.setLineWidth(.3);doc.line(M+7+doc.getTextWidth(tt)+3,y+2.5,W-M,y+2.5);doc.setTextColor(0);doc.setDrawColor(0);y+=7};
@@ -1540,14 +1544,15 @@ function buildPDF(kinds){
  ranges.forEach(r=>{const rod=clean((r.k==='not'?C.t.rodape:C.tm.rodape).replace('{numero}',numOf(D[r.k],r.k))).split('\n'),tot=r.end-r.start+1;
   for(let p=r.start;p<=r.end;p++){doc.setPage(p);
    if(hi){try{doc.addImage(hi,'JPEG',15,8,180,22.8)}catch(e){}}
-   else{const lg=logoImg(),NVh=[30,30,30];let tx=M;if(lg){try{doc.addImage(lg,lg.includes('image/png')?'PNG':'JPEG',M,9,13.4,18)}catch(e){}tx=M+16.5}
-    doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...NVh);doc.text(clean(C.cab1),tx,14.2);doc.setTextColor(40);doc.setFont('helvetica','normal');doc.setFontSize(8);
-    const l2=doc.splitTextToSize(clean(C.cab2),96);doc.text(l2,tx,18.4,{lineHeightFactor:1.2});doc.setTextColor(110);doc.text(clean(C.cabDiv||''),tx,18.4+l2.length*3.4);
-    doc.setFontSize(7.2);const rt=[...clean(C.cab3).replace('Avenida','Av.').split(/\s+[–-]\s+(?=CEP)/),...clean(C.cab4).split(/\s+[·|]\s+/)].flatMap(t=>doc.splitTextToSize(t,64));doc.setTextColor(90);rt.forEach((t,k)=>doc.text(t,W-M,12.6+k*3.2,{align:'right'}));
-    doc.setTextColor(0);doc.setDrawColor(45);doc.setLineWidth(.7);doc.line(M,29.4,W-M,29.4);doc.setDrawColor(0)}
-   doc.setDrawColor(170);doc.setLineWidth(.25);doc.line(M,H-18,W-M,H-18);doc.setTextColor(70);
-   font(7.5,true);doc.text(rod[0]||'',W/2,H-14.5,{align:'center'});font(7.5);doc.text(rod.slice(1).join(' '),W/2,H-11.3,{align:'center'});
-   doc.setTextColor(0);font(8.5);doc.text(`Página ${p-r.start+1} de ${tot}`,W-M,H-6,{align:'right'})}});
+   else{const lg=logoGray();let tx=M;if(lg){try{doc.addImage(lg,lg.includes('image/png')?'PNG':'JPEG',M,8.5,13.4,18)}catch(e){}tx=M+16.5}
+    doc.setTextColor(25);doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.text(clean(C.cab1).toUpperCase(),tx,12.4);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.4);doc.setTextColor(40);const l2=doc.splitTextToSize(clean(C.cab2).toUpperCase(),W-M-tx);doc.text(l2,tx,16,{lineHeightFactor:1.15});let hy=16+l2.length*3.1;
+    if(C.cabDiv){doc.text(clean(C.cabDiv).toUpperCase(),tx,hy);hy+=3.4}
+    const pl=procLine();if(pl){let xx=tx;doc.setFontSize(7.4);pl.split('**').forEach((t,k2)=>{if(!t)return;doc.setFont('helvetica',k2%2?'bold':'normal');doc.text(clean(t),xx,hy);xx+=doc.getTextWidth(clean(t))})}
+    doc.setTextColor(0);doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(M,29.4,W-M,29.4);doc.setDrawColor(0)}
+   doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(M,H-17.5,W-M,H-17.5);doc.setTextColor(40);doc.setFont('helvetica','normal');doc.setFontSize(7.2);
+   doc.text(clean(C.cab3),W/2,H-14.3,{align:'center'});doc.text(clean(C.cab4).replace(/\s+[·|]\s+/g,' — '),W/2,H-11.4,{align:'center'});
+   doc.setTextColor(150);doc.setFontSize(6.8);doc.text(`${rod[0]||''}  ·  Página ${p-r.start+1} de ${tot}`,W/2,H-7.4,{align:'center'});doc.setTextColor(0)}});
  return doc}
 
 /* ---------- Saída ---------- */
@@ -1708,6 +1713,11 @@ body.signing{overflow:hidden}
 .tbl .tr{cursor:default}.tbl .tr:hover{background:none}
 .mini2.clip{position:relative;background:var(--fill)}.mini2.clip .pb{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px/16px var(--f);text-align:center}
 .paper .ntit{font-weight:700;font-size:18.5px;margin:0}.paper .ndbox{border:1px solid #111;padding:5px 8px;margin-top:6px}
+.paper.not{font:12.4px/1.62 Arial,Helvetica,sans-serif}
+.paper .hd3{display:flex;gap:10px;align-items:center;border-bottom:1px solid #444;padding-bottom:6px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;color:#222}
+.paper .hd3 img{height:56px}.paper .hd3>div>b{display:block;font-size:10.5px}.paper .hd3 span{display:block;font-size:9px;text-transform:uppercase;color:#333}.paper .hd3 small{display:block;font-size:9px;color:#333}
+.paper .ft2{border-top:1px solid #444;margin-top:22px;padding-top:4px;text-align:center;font:8.6px/1.4 Arial,Helvetica,sans-serif;color:#333}.paper .ft2 small{display:block;color:#999;font-size:8px;margin-top:2px}
+.paper .hd3 span:empty{display:none}
 </style>
 </body>
 </html>
