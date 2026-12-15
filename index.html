@@ -563,7 +563,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 </div>
 <div class="modal" id="mSg" hidden><div class="sheet"><div class="sh"><h3>Confirme seus dados</h3></div><div class="sb">
  <label class="f"><span>Seu nome completo</span><input class="in" id="sgNome" autocomplete="name"></label>
- <label class="f" style="margin-top:12px"><span>Telefone para contato (opcional)</span><input class="in" id="sgFone" inputmode="tel" autocomplete="tel"></label>
+ <label class="f" style="margin-top:12px"><span>CPF</span><input class="in" id="sgCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></label>
+ <label class="f" style="margin-top:12px"><span>Telefone para contato (opcional)</span><input class="in" id="sgFone" inputmode="tel" autocomplete="tel" placeholder="(51) 99999-9999"></label>
+ <p class="hint" style="font-size:13.5px">A data e a hora da assinatura são registradas automaticamente.</p>
  <p style="margin:16px 0 4px;font-size:13px;font-weight:600">Você está assinando como:</p>
  <label class="ci"><input type="radio" name="sgt" value="proprio" checked><span><b>O próprio responsável</b></span></label>
  <label class="ci"><input type="radio" name="sgt" value="representante"><span><b>Representante legal ou procurador</b></span></label>
@@ -809,6 +811,15 @@ const sigFrom1=o=>{if(!o||!o.b)return null;const u=u8b(o.b),c=document.createEle
 const slim=o=>{const r={};for(const k in o){const v=o[k];if(v===''||v===null||v===false||(Array.isArray(v)&&!v.length))continue;r[k]=v}return r};
 const diff=(a,b)=>{const r={};for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))r[k]=a[k];return r};
 const rnd=a=>Array.isArray(a)?a.map(rnd):typeof a==='number'?Math.round(a*1e6)/1e6:a;
+const aesKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function sealP(str){const u=new TextEncoder().encode(str),z=window.CompressionStream?new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()):u;
+ const k=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(k),z));
+ const o=new Uint8Array(13+ct.length);o[0]=window.CompressionStream?1:0;o.set(iv,1);o.set(ct,13);return{c:b64u(o),k:b64u(k)}}
+async function openP(c,k){const o=u8b(c),pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.subarray(1,13)},await aesKey(u8b(k)),o.subarray(13)));
+ if(!o[0])return new TextDecoder().decode(pt);return new TextDecoder().decode(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+const shorten=long=>new Promise(res=>{const cb='isgd'+Date.now().toString(36),sc=document.createElement('script');let done=false;const fin=v=>{if(done)return;done=true;delete window[cb];sc.remove();res(v)};
+ window[cb]=j=>fin(j&&j.shorturl?j.shorturl:null);sc.onerror=()=>fin(null);setTimeout(()=>fin(null),9000);
+ sc.src=`https://is.gd/create.php?format=json&logstats=0&callback=${cb}&url=${encodeURIComponent(long)}`;document.head.appendChild(sc)});
 async function sendLink(kinds){
  if(kinds.some(k=>!D[k]))return;
  if(!D.sig.sigF&&!await ask('Sem a sua assinatura','Você ainda não assinou como fiscal. Enviar o link assim mesmo?','Enviar'))return;
@@ -822,9 +833,10 @@ async function sendLink(kinds){
  const ct=diff(C.t||{},c0.t||{}),ctm=diff(C.tm||{},TM0());if(Object.keys(ct).length)cc.t=ct;if(Object.keys(ctm).length)cc.tm=ctm;
  const P={k:kinds,d:slim(d),f:slim({nome:f.nome,cargo:f.cargo,mat:f.mat}),s:await sig1(D.sig.sigF),c:cc};
  const base=(C.linkBase||'').trim()?((/^https?:\/\//.test(C.linkBase.trim())?'':'https://')+C.linkBase.trim().replace(/\/?$/,'/')):location.href.split('#')[0].split('?')[0];
- const url=base+'#a='+await zip(JSON.stringify(P));
+ toast('Gerando o link…');const sp=await sealP(JSON.stringify(P)),long=base+'?c='+sp.c;
+ const sh=await shorten(long);const url=sh?sh.replace(/^https?:\/\//,'')+'#k='+sp.k:long+'#k='+sp.k;if(!sh)toast('Sem encurtador agora: o link saiu longo.');
  const nm=(D.nome||'').trim().split(/\s+/)[0];
- const msg=`Olá${nm?', '+nm:''}! A Secretaria Municipal do Meio Ambiente de Gravataí (SEMA) enviou ${kinds.map(docName).join(' e ')} para sua ciência e assinatura.\n\nToque no link abaixo, leia o documento e assine com o dedo. No final, envie o PDF assinado de volta à SEMA.\n\n${url}`;
+ const msg=`Olá${nm?', '+nm:''}! A SEMA Gravataí enviou ${kinds.map(docName).join(' e ')} para sua ciência e assinatura.\n\nAbra o link, leia o documento e assine com o dedo. No final, envie o PDF assinado de volta à SEMA:\n\n${sh?'https://'+url:url}`;
  const fone=(D.fone||'').replace(/\D/g,'');
  if(fone){location.href=waLink(msg);return}
  if(navigator.share){try{await navigator.share({title:'Documento para assinatura',text:msg});return}catch(e){if(e.name==='AbortError')return}}
@@ -833,7 +845,7 @@ async function sendLink(kinds){
 let SG=null;
 async function signMode(){
  $('#vSign').hidden=false;document.body.classList.add('signing');
- let P;try{P=JSON.parse(await unzip(location.hash.slice(3)))}catch(e){$('#sgDocs').innerHTML='<div class="card"><h2>Link incompleto</h2><p class="hint">Não foi possível abrir o documento. Peça ao fiscal para enviar o link novamente.</p></div>';$('#sgBar').hidden=true;return}
+ let P;try{const q=new URLSearchParams(location.search).get('c'),k=(location.hash.match(/k=([\w-]+)/)||[])[1];P=JSON.parse(q&&k?await openP(q,k):await unzip(location.hash.slice(3)))}catch(e){$('#sgDocs').innerHTML='<div class="card"><h2>Link incompleto</h2><p class="hint">Não foi possível abrir o documento. Peça ao fiscal para enviar o link novamente.</p></div>';$('#sgBar').hidden=true;return}
  const c0=CFG0(),pc=P.c||{};C=Object.assign(c0,pc,{t:Object.assign(c0.t||{},pc.t||{}),tm:Object.assign(TM0(),pc.tm||{})});C.fiscais=[{id:'lk',nome:'',cargo:'',mat:'',...P.f,sig:null}];C.fiscalPadrao='lk';
  const pd=P.d||{};D=Object.assign(newDen(),pd);D.fiscalId='lk';D.not=pd.n?Object.assign(newNot(),pd.n):null;D.med=pd.m?Object.assign(newMed(),pd.m):null;delete D.n;delete D.m;
  D.sig=Object.assign(newSig(),{sigF:sigFrom1(P.s)});
@@ -853,10 +865,13 @@ function sgRender(){const S=D.sig;
 function sgFitAll(){$$('#sgDocs .sgw').forEach(w=>{const p=w.querySelector('.paper');const k=SG.zoom?1:Math.min(1,w.clientWidth/640);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+'px';w.classList.toggle('zm',SG.zoom);
  const h=w.querySelector('.here');if(!h)return;const sp=w.dataset.k==='not'?p.querySelector('.cis .im'):p.querySelector('.sg2>div:nth-child(2) .im');if(!sp){h.style.display='none';return}
  const r=sp.getBoundingClientRect(),q=w.getBoundingClientRect();h.style.left=(r.left-q.left+w.scrollLeft+r.width/2)+'px';h.style.top=(r.top-q.top+r.height/2)+'px'})}
-function sgSign(){openPad('Sua assinatura',s=>{SG.tmp=s;$('#sgNome').value=D.sig.recNome||D.nome||'';$$('#mSg input[name=sgt]').forEach(i=>i.checked=i.value==='proprio');$('#sgCargo').value='';$('#mSg').hidden=false})}
-async function sgConclude(){const nome=$('#sgNome').value.trim();if(!nome)return toast('Informe o seu nome.');
+function sgSign(){openPad('Sua assinatura',s=>{SG.tmp=s;$('#sgNome').value=D.sig.recNome||D.nome||'';$('#sgCpf').value=D.sig.recDoc||'';$$('#mSg input[name=sgt]').forEach(i=>i.checked=i.value==='proprio');$('#sgCargo').value='';$('#mSg').hidden=false})}
+const cpfOk=v=>{const d=v.replace(/\D/g,'');if(d.length!==11||/^(\d)\1+$/.test(d))return false;const ck=n=>{let s=0;for(let i=0;i<n;i++)s+=+d[i]*(n+1-i);const r=s*10%11%10;return r===+d[n]};return ck(9)&&ck(10)};
+const cpfFmt=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')};
+$('#sgCpf').oninput=e=>{e.target.value=cpfFmt(e.target.value)};
+async function sgConclude(){const nome=$('#sgNome').value.trim();if(nome.split(/\s+/).length<2)return toast('Informe o seu nome completo.');const cpf=$('#sgCpf').value.trim();if(!cpfOk(cpf))return toast('Confira o CPF: ele está incompleto ou inválido.');
  const tipo=($$('#mSg input[name=sgt]').find(i=>i.checked)||{}).value||'proprio';
- const S=D.sig;S.sigN=SG.tmp;S.recNome=nome;S.cienTipo=tipo;S.cienCargo=tipo==='funcionario'?$('#sgCargo').value.trim():'';S.recContato=$('#sgFone').value.trim();S.cienData=today();S.cienHora=nowHM()+' (por link)';
+ const S=D.sig;S.sigN=SG.tmp;S.recNome=nome;S.recDoc=cpfFmt(cpf);S.cienTipo=tipo;S.cienCargo=tipo==='funcionario'?$('#sgCargo').value.trim():'';S.recContato=$('#sgFone').value.trim();S.cienData=today();S.cienHora=nowHM()+' (por link)';
  $('#mSg').hidden=true;
  if(SG.map){toast('Preparando o documento…');await SG.map}
  sgRender();
@@ -1321,14 +1336,14 @@ const rh=s=>esc(s).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\n/g,'<br>');
 const headHTML=()=>{const hi=headImg(),lg=logoImg();return hi?`<img class="ban" src="${hi}" alt="">`:`<div class="hd2">${lg?`<img src="${lg}" alt="">`:''}<div class="l"><b>${esc(C.cab1)}</b><span>${esc(C.cab2)}</span><em>${esc(C.cabDiv||'')}</em></div><div class="r">${esc(C.cab3).replace('Avenida','Av.').replace(/\s+[–-]\s+(?=CEP)/,'<br>')}<br>${esc(C.cab4).replace(/\s+[·|]\s+/g,'<br>')}</div></div>`};
 const markHTML=t=>t[0]==='–'?`<p class="nc">${t}</p>`:`<p class="nc"><span class="nci">!</span>${t}</p>`;
 function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
- const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+ const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
  return `<div class="fs"><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
  <p class="dt2">${esc(dataCurta())}</p>
  <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)} <b>Contato:</b> ${u(S.recusa?'':S.recContato,7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:''}</div>
  <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
 function sigHTML2(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
- const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+ const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
  return `<div class="tsec"><i>6</i>Assinaturas</div><div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>Agente autuante</small></div>
  <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>Autuado ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')} &nbsp;<span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
  <p class="ci2"><b>Ciência por:</b> ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' &nbsp;')}</p>`}
@@ -1410,7 +1425,7 @@ function buildPDF(kinds){
   draw(dataCurta(),{al:'right',gap:3});
   need(40);{const h=29,y0=y,cd=parseD(S.cienData);doc.setLineWidth(.35);doc.rect(M,y0,CW,h);font(9.5,true);doc.text(clean('CIÊNCIA DO '+quem),M+3,y0+5.5);
    const val=(lab,v,x,yy,lw)=>{font(9.5,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){font(9.5);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw)+4};
-   const recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+   const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
    val('Nome:',recNome,M+3,y0+12,62);const x3=val('Data:',cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',M+3,y0+18,22);val('Contato:',S.recusa?'':S.recContato,x3,y0+18,22);
    if(S.recusa&&S.testemunha)val('Testemunha:',S.testemunha,M+3,y0+24,40);
    const cx=M+CW*.75;fit(S.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
@@ -1421,7 +1436,7 @@ function buildPDF(kinds){
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(f.nome),xL+cw/2,ly+4.2,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);
   doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),xL+cw/2,ly+8,{align:'center'});doc.text(clean('Agente autuante'),xL+cw/2,ly+11.6,{align:'center'});doc.setTextColor(0);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(quem==='AUTUADO'?'Autuado ou representante':'Notificado ou representante'),xR+cw/2,ly+4.2,{align:'center'});
-  const cd=parseD(S.cienData),recNome=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));
+  const cd=parseD(S.cienData),recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
   const fld=(lab,v,x,yy,w)=>{doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);doc.text(clean(lab),x,yy);doc.setTextColor(0);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){doc.setFontSize(8.6);doc.text(clean(v),x2,yy)}else{doc.setDrawColor(150);doc.setLineWidth(.15);doc.line(x2,yy+.5,x+w,yy+.5);doc.setDrawColor(0)}};
   if(S.recusa&&S.testemunha)fld('Testemunha:',S.testemunha,xR+4,ly+9,cw-8);else fld('Nome:',recNome,xR+4,ly+9,cw-8);fld('Data/hora:',cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',xR+4,ly+13,cw-8);fld('Contato:',S.recusa?'':S.recContato,xR+4,ly+17,cw-8);
   y=ly+20.5;const sel=ciSel(S);doc.setFillColor(242);let rows=1;{doc.setFontSize(8);let x=M+22;CIOPT.forEach(([k,t])=>{const w=4.2+doc.getTextWidth(clean(t(S)))+4;if(x+w>W-M-2){rows++;x=M+22}x+=w})}
@@ -1557,7 +1572,7 @@ $('#bReset').onclick=async()=>{if(await ask('Restaurar padrões','Volta cabeçal
 $('#bPinSave').onclick=()=>{const a=$('#pinNew').value.trim(),b=$('#pinNew2').value.trim();if(a.length<4)return toast('Use pelo menos 4 caracteres.');if(a!==b)return toast('Os dois códigos não conferem.');C.pinHash=sha256('ns:'+a.toLowerCase());saveCfg();$('#pinNew').value=$('#pinNew2').value='';toast('Código trocado.')};
 $('#bLock').onclick=lock;
 
-if(location.hash.startsWith('#a='))signMode();
+if(location.hash.startsWith('#a=')||(/[?&]c=/.test(location.search)&&/#k=/.test(location.hash)))signMode();
 else{if(ssGet('ns.ok')!=='1')lock();
 show();}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
