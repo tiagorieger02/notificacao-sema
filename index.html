@@ -531,14 +531,20 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .lock h2{font:800 26px/1.15 var(--f);margin:0 0 6px;letter-spacing:-.02em}
 .lock p{color:var(--muted);margin:0 0 20px}
 .lock .in{text-align:center;font-size:20px;letter-spacing:.1em}
+.patbox{width:min(270px,78vw);aspect-ratio:1;margin:4px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.patbox svg{width:100%;height:100%;display:block;overflow:visible}
+.patbox.bad{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.lkalt{border:0;background:none;color:inherit;font:600 15px var(--f);text-decoration:underline;text-underline-offset:3px;padding:10px;cursor:pointer;margin-top:2px}
 </style>
 <div class="lock" id="lock" hidden><form class="bx" id="lockForm" autocomplete="off">
  <img class="lg" src="icon-192.png" alt="">
  <div id="who" class="who"></div>
- <h2>Fiscalização SEMA</h2><p>Digite o código de acesso</p>
- <input class="in" id="pin" type="password" autocomplete="current-password" aria-label="Código de acesso">
- <button class="btn p" style="width:100%;margin-top:12px">Entrar</button>
- <p class="hint" id="pinMsg" style="margin-top:12px"></p>
+ <h2>Fiscalização SEMA</h2><p id="lockTxt">Desenhe o padrão de acesso</p>
+ <div id="patBox" class="patbox" aria-label="Desenhe o padrão de acesso"><svg id="patSvg" viewBox="0 0 300 300"></svg></div>
+ <div id="codeBox" hidden><input class="in" id="pin" type="password" autocomplete="current-password" aria-label="Código de acesso">
+ <button class="btn p" style="width:100%;margin-top:12px">Entrar</button></div>
+ <p class="hint" id="pinMsg" style="margin-top:12px;min-height:1.4em"></p>
+ <button type="button" class="lkalt" id="lkAlt">Usar código</button>
 </form></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -759,8 +765,23 @@ const PL=()=>{try{return localStorage.getItem('ns.perfil')==='plantao'}catch(e){
 const plOf=t=>t&&t.modo!=='manual'&&(t.numAuto?!!t.pl:PL());
 const markTxt=(t,k)=>plOf(t)?(k==='med'?'– Termo em campo':'– Notificação em campo'):(k==='med'?'Emitido em campo':'Notificação de campo');
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
-const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
+const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';if(window.patReset)patReset();$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
 $('#pin').oninput=()=>{const k=pinKind($('#pin').value);$('#who').innerHTML=k?pill(k==='p'):'';$('#pinMsg').textContent=''};
+/* padrão de desenho (grade 3x3, pontos 1-9) */
+const PATF='8d84bf9724c1795bafbf8a0809dc7a7e7e71160b0ab829a6291f88834c949930',PATP='71cdea062a19fcc5a56cff98a0805741b2e1f197ee0273b62f1728fd569a01e7';
+const okIn=p=>{lsSet('ns.perfil',p?'plantao':'fiscal');ssSet('ns.ok','1');$('#who').innerHTML=pill(p);setTimeout(()=>{$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()},350)};
+(()=>{const sv=$('#patSvg'),box=$('#patBox'),NS='http://www.w3.org/2000/svg',P=[...Array(9)].map((_,i)=>[50+(i%3)*100,50+Math.floor(i/3)*100]);let seq=[],cur=null,drag=false;
+ const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const draw=(st)=>{sv.innerHTML='';const col=st==='bad'?'#c8302a':'currentColor';if(seq.length){const pts=seq.map(i=>P[i]);if(cur)pts.push(cur);sv.appendChild(el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85}))}
+  P.forEach((p,i)=>{const on=seq.includes(i);sv.appendChild(el('circle',{cx:p[0],cy:p[1],r:on?20:9,fill:on?col:'currentColor',opacity:on?1:.55}));if(on)sv.appendChild(el('circle',{cx:p[0],cy:p[1],r:7,fill:'#fff'}))})};
+ const at=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+ const hit=pt=>{P.forEach((p,i)=>{if(seq.includes(i)||Math.hypot(p[0]-pt[0],p[1]-pt[1])>34)return;const l=seq[seq.length-1];if(l!==undefined){const m=(l+i)/2;if(Number.isInteger(m)&&(l%3+i%3)%2===0&&(Math.floor(l/3)+Math.floor(i/3))%2===0&&!seq.includes(m))seq.push(m)}seq.push(i);if(navigator.vibrate)navigator.vibrate(8)})};
+ box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag=true;seq=[];$('#pinMsg').textContent='';const pt=at(e);hit(pt);cur=pt;draw()};
+ box.onpointermove=e=>{if(!drag)return;const pt=at(e);hit(pt);cur=pt;draw()};
+ box.onpointerup=box.onpointercancel=()=>{if(!drag)return;drag=false;cur=null;const s=seq.map(i=>i+1).join('');if(seq.length<2){seq=[];draw();return}
+  const h=sha256('ns:pat:'+s);if(h===PATF){draw();okIn(false)}else if(h===PATP){draw();okIn(true)}else{draw('bad');box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');$('#pinMsg').textContent='Padrão incorreto.';setTimeout(()=>{seq=[];draw()},700)}};
+ window.patReset=()=>{seq=[];draw()};draw()})();
+$('#lkAlt').onclick=()=>{const c=$('#codeBox').hidden;$('#codeBox').hidden=!c;$('#patBox').hidden=c;$('#lkAlt').textContent=c?'Usar desenho':'Usar código';$('#lockTxt').textContent=c?'Digite o código de acesso':'Desenhe o padrão de acesso';$('#pinMsg').textContent='';if(c)$('#pin').focus()};
 $('#lockForm').onsubmit=e=>{e.preventDefault();if(pinOk($('#pin').value)){ssSet('ns.ok','1');$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()}else{$('#pinMsg').textContent='Código incorreto.';$('#pin').select()}};
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>10*60*1000)lock()});
 
