@@ -197,7 +197,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper .cis{text-align:center}.paper .cis .im{height:40px;display:flex;align-items:flex-end;justify-content:center}
 .paper .fn{font-size:10.5px;font-style:italic;margin-top:6px;text-align:left}
 .paper .ft{border-top:1px solid #aaa;margin-top:20px;padding-top:5px;text-align:center;font:9.5px/1.35 "Times New Roman",serif;color:#555}
-@media(max-width:600px){.paper{padding:14px 14px;font-size:12px}.paper ol{padding-left:.6em}.paper .qr{width:56px;height:56px}.paper .fs{width:85%}}
 </style>
 <style>
 .paper .tt2{text-align:center;font-weight:700;font-size:14.5px;line-height:1.35;margin:6px 0 4px}
@@ -236,7 +235,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 .paper.med .croqui{border-bottom:1px solid #111;padding:6px 0}
 .paper .vx{display:block;font-size:9.5px;color:#444;margin:2px 0 4px}
 .paper.med .fs,.paper.med .dt2,.paper.med .ci,.paper.med .fn{font-family:Arial,Helvetica,sans-serif}
-@media(max-width:600px){.paper .tchk{grid-template-columns:1fr}.paper .tband b{font-size:11.5px}}
 
 </style>
 <main id="main">
@@ -767,6 +765,9 @@ const markTxt=(t,k)=>plOf(t)?(k==='med'?'– Termo em campo':'– Notificação 
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 const lock=()=>{ssSet('ns.ok','0');$('#lock').hidden=false;$('#pin').value='';$('#who').innerHTML='';$('#pinMsg').textContent='';if(window.patReset)patReset();$('#pinMsg').textContent='';setTimeout(()=>$('#pin').focus(),50)};
 $('#pin').oninput=()=>{const k=pinKind($('#pin').value);$('#who').innerHTML=k?pill(k==='p'):'';$('#pinMsg').textContent=''};
+/* prévia em escala de folha A4 */
+const fitPaper=()=>{const w=document.querySelector('.paperwrap'),p=$('#paper');if(!w||!p||!w.offsetWidth)return;const k=Math.min(1,w.clientWidth/640);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+'px'};
+addEventListener('resize',fitPaper);try{new ResizeObserver(fitPaper).observe($('#paper'))}catch(e){}
 /* padrão de desenho (grade 3x3, pontos 1-9) */
 const PATF=["8d84bf9724c1795bafbf8a0809dc7a7e7e71160b0ab829a6291f88834c949930", "a4aad5ae89d9dd614f733c9b50725874551c72c1942c60e79813d714cf16f181"],PATP=["71cdea062a19fcc5a56cff98a0805741b2e1f197ee0273b62f1728fd569a01e7", "9a8a32a8dd5755591f3ddcd1d447ae08634ecd66e80e90d682e92d6b0a26f841"];
 const okIn=p=>{lsSet('ns.perfil',p?'plantao':'fiscal');ssSet('ns.ok','1');$('#who').innerHTML=pill(p);setTimeout(()=>{$('#lock').hidden=true;$('#sub').textContent=subTxt();updPill()},350)};
@@ -1248,7 +1249,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  ${sec('Defesa e advertências')}<div class="tinf"><b>INSTRUÇÕES PARA DEFESA</b><div>${rh(C.tm.defesa)}</div><strong style="display:block;margin-top:3px">${esc(prazoDef())}</strong></div><div class="tinf g"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
  ${sigHTML2('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1499,6 +1500,9 @@ label.f>span,.f>span{font-size:13px;font-weight:600;color:var(--ink);text-transf
 .toast{border-radius:12px}
 .due{border-radius:8px}
 .empty{border-radius:12px}
+.paperwrap{position:relative;background:#fff}
+.paper{width:640px;padding:44px 58px 30px;transform-origin:0 0}
+.foot .btn{white-space:nowrap;padding:0 10px;font-size:15px;gap:6px;min-width:0}.foot .btn svg{width:17px;height:17px;flex:none}
 </style>
 </body>
 </html>
