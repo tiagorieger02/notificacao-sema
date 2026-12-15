@@ -407,9 +407,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <label class="f full"><span>Endereço (à direita)</span><input class="in" data-c="cab3"></label>
    <label class="f full"><span>Contato (à direita)</span><input class="in" data-c="cab4"></label>
    <label class="f"><span>Cidade (para a data)</span><input class="in" data-c="cidade"></label>
-   <label class="f"><span>Prefixo das notificações de campo</span><input class="in" data-c="prefixo" placeholder="NC"></label>
+   <label class="f"><span>Sigla das notificações de campo (ex.: 001/2026-NC)</span><input class="in" data-c="prefixo" placeholder="NC"></label>
    <label class="f"><span>Próximo nº da sequência do app</span><input class="in" data-c="proxNum" inputmode="numeric"></label>
-   <label class="f"><span>Prefixo dos termos de campo</span><input class="in" data-c="prefMed" placeholder="MC"></label>
+   <label class="f"><span>Sigla dos termos de campo (ex.: 001/2026-MC)</span><input class="in" data-c="prefMed" placeholder="MC"></label>
    <label class="f"><span>Próximo nº de termo</span><input class="in" data-c="proxMed" inputmode="numeric"></label>
    <label class="f"><span>Próximo nº de notificação (plantão, -P)</span><input class="in" data-c="proxNumP" inputmode="numeric"></label>
    <label class="f"><span>Próximo nº de termo (plantão, -P)</span><input class="in" data-c="proxMedP" inputmode="numeric"></label>
@@ -872,7 +872,7 @@ function sgRender(){const S=D.sig;
  $('#sgBar').hidden=!!S.sigN;$('#sgDone').hidden=!S.sigN;$('#sgSteps').hidden=!!S.sigN;
  requestAnimationFrame(sgFitAll)}
 function sgFitAll(){$$('#sgDocs .sgw').forEach(w=>{const p=w.querySelector('.paper');const k=SG.zoom?1:Math.min(1,w.clientWidth/640);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+'px';w.classList.toggle('zm',SG.zoom);
- const h=w.querySelector('.here');if(!h)return;const sp=w.dataset.k==='not'?p.querySelector('.cis .im'):p.querySelector('.sg2>div:nth-child(2) .im');if(!sp){h.style.display='none';return}
+ const h=w.querySelector('.here');if(!h)return;const sp=p.querySelector('.sg2>div:nth-child(2) .im');if(!sp){h.style.display='none';return}
  const r=sp.getBoundingClientRect(),q=w.getBoundingClientRect();h.style.left=(r.left-q.left+w.scrollLeft+r.width/2)+'px';h.style.top=(r.top-q.top+r.height/2)+'px'})}
 function sgSign(){openPad('Sua assinatura',s=>{SG.tmp=s;$('#sgNome').value=D.sig.recNome||D.nome||'';$('#sgCpf').value=D.sig.recDoc||'';$$('#mSg input[name=sgt]').forEach(i=>i.checked=i.value==='proprio');$('#sgCargo').value='';$('#mSg').hidden=false})}
 const cpfOk=v=>{const d=v.replace(/\D/g,'');if(d.length!==11||/^(\d)\1+$/.test(d))return false;const ck=n=>{let s=0;for(let i=0;i<n;i++)s+=+d[i]*(n+1-i);const r=s*10%11%10;return r===+d[n]};return ck(9)&&ck(10)};
@@ -948,7 +948,7 @@ const fiscal=()=>C.fiscais.find(f=>f.id===(D&&D.fiscalId))||C.fiscais[0]||{nome:
 
 /* ---------- Números ---------- */
 const numOf=(t,k)=>{if(!t)return '';if(t.modo==='manual'){const v=(t.numMan||'').trim();return v?(v.includes('/')?v:`${v}/${t.ano}`):`___/${t.ano}`}
- const p=plOf(t),pre=k==='med'?(C.prefMed||'MC'):(C.prefixo||'NC'),nx=k==='med'?(p?C.proxMedP:C.proxMed):(p?C.proxNumP:C.proxNum);return p?`${pre} ${String(t.numAuto||nx).padStart(2,'0')}-P/${t.ano}`:`${pre} ${String(t.numAuto||nx).padStart(3,'0')}/${t.ano}`};
+ const p=plOf(t),pre=k==='med'?(C.prefMed||'MC'):(C.prefixo||'NC'),nx=k==='med'?(p?C.proxMedP:C.proxMed):(p?C.proxNumP:C.proxNum);const sf=(pre||'').trim()?'-'+pre.trim():'';return p?`${String(t.numAuto||nx).padStart(2,'0')}/${t.ano}${sf}-P`:`${String(t.numAuto||nx).padStart(3,'0')}/${t.ano}${sf}`};
 const finalize=(t,k)=>{if(t.modo!=='manual'&&!t.numAuto){const p=PL();t.pl=p;if(k==='med')t.numAuto=p?C.proxMedP++:C.proxMed++;else t.numAuto=p?C.proxNumP++:C.proxNum++;saveCfg()}t.status='finalizada'};
 const saveCfg=()=>put('ns.cfg',C);
 
@@ -1375,23 +1375,23 @@ function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(
  <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(S.recusa?'':(S.recNome||(S.sigN?D.nome:'')),11)} &nbsp;<span style="white-space:nowrap"><b>CPF:</b> ${u(S.recusa?'':S.recDoc,7)}</span></p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',7)} &nbsp;${S.recusa&&S.testemunha?`<b>Testemunha:</b> ${esc(S.testemunha)}`:`<span style="white-space:nowrap"><b>Contato:</b> ${u(S.recContato,7)}</span>`}</p></div>
  <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
-function sigHTML2(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
+function sigHTML2(quem,num){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
- return `<div class="tsec"><i>6</i>Assinaturas</div><div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>Agente autuante</small></div>
- <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>Autuado ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')}</p><p style="white-space:nowrap"><span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
+ return `${num?`<div class="tsec"><i>${num}</i>Assinaturas</div>`:`<p class="dt" style="margin:10px 0 4px">Gravataí/RS, ${esc(dataExt().replace(/^Gravataí,\s*/,''))}</p>`}<div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>${quem==='AUTUADO'?'Agente autuante':'Agente fiscal'}</small></div>
+ <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>${quem==='AUTUADO'?'Autuado':'Notificado'} ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')}</p><p style="white-space:nowrap"><span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
  <p class="ci2"><b>Ciência por:</b> ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' &nbsp;')}</p>`}
 const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft"><b>${esc(r[0]||'')}</b><br>${esc(r.slice(1).join(' '))}</div>`};
 function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
- return `${headHTML()}<p class="dt">${esc(dataExt())}</p>
- <div class="lb"><p class="ntit">NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}${D.processo?`<p style="margin-top:6px"><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
+ return `${headHTML()}
+ <div class="lb"><p class="ntit">NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${esc(numOf(n,'not'))}</p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}${D.processo?`<p style="margin-top:2px"><b>Processo Administrativo Nº:</b> ${esc(D.processo)}</p>`:''}<p><b>Notificado:</b> ${esc(notif)}</p></div>
  <p>${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
  <p class="in1"><b>${esc(C.t.fechamento)}</b></p>
  <div class="cb" style="${qi?'':'grid-template-columns:1fr'}"><div class="box">${rh(C.t.cumprimento)}</div>${qi?`<img class="qr" src="${qi}" alt="QR code">`:''}</div>
  ${C.obsDocOn?`<p class="nd ndbox">${esc(C.t.obsDoc)}</p>`:''}
- ${sigHTML('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
+ ${sigHTML2('NOTIFICADO')}${footHTML(C.t.rodape,numOf(n,'not'))}`}
 function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  const sec=t=>`<div class="tsec"><i>${++sn}</i>${esc(t)}</div>`;
  const cell=(l,v,span)=>`<div style="grid-column:span ${span||1}"><small>${esc(l)}</small>${v?esc(v):'—'}</div>`;
@@ -1408,7 +1408,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  ${m.descricao?`<div class="tlbl">Objeto da medida</div><p>${rh(m.descricao)}</p>`:''}${infs.length?`<div class="tlbl">Dispositivo(s) infringido(s)</div><p>${esc(infs.map(f=>`${f.ref} do ${f.norma}`).join('; '))}</p>`:''}${m.motivos&&m.motivos.trim()?`<div class="tlbl">Motivos</div><p>${rh(m.motivos)}</p>`:''}
  ${geoOk(g)?`${sec('Croqui de localização')}<div class="croqui">${m.mapImg?`<img src="${m.mapImg}" alt="Croqui">`:'<div class="empty">O croqui é gerado com a imagem de satélite ao abrir esta tela com internet.</div>'}</div>${g.modo==='area'?`<p class="vx">Vértices (SIRGAS 2000): ${esc(g.pts.slice(0,30).map((p,i)=>`P${i+1} ${dmsPair(p)}`).join('; '))}</p>`:''}`:''}
  ${sec('Defesa e advertências')}<div class="tinf"><b>INSTRUÇÕES PARA DEFESA</b><div>${rh(C.tm.defesa)}</div><strong style="display:block;margin-top:3px">${esc(prazoDef())}</strong></div><div class="tinf g"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
- ${sigHTML2('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
+ ${sigHTML2('AUTUADO',6)}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
 const loadPdfjs=async()=>{if(window.pdfjsLib)return window.pdfjsLib;const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';window.pdfjsLib=lib;return lib};
@@ -1474,10 +1474,10 @@ function buildPDF(kinds){
    const cx=M+CW*.78;fit(S.sigN,cx,y0+20,50,13);doc.setLineWidth(.3);doc.line(cx-26,y0+21,cx+26,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
   {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
    CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
- const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();need(60);sec('Assinaturas');const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
+ const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();if(sec){need(60);sec('Assinaturas')}else{need(60);draw(`Gravataí/RS, ${dataExt().replace(/^Gravataí,\s*/,'')}`,{al:'right',gap:2,sz:11});y+=2}const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
   fit(S.sigF,xL+cw/2,ly-1,60,15);fit(S.sigN,xR+cw/2,ly-1,60,15);doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(xL+4,ly,xL+cw-4,ly);doc.line(xR+4,ly,xR+cw-4,ly);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(f.nome),xL+cw/2,ly+4.2,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);
-  doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),xL+cw/2,ly+8,{align:'center'});doc.text(clean('Agente autuante'),xL+cw/2,ly+11.6,{align:'center'});doc.setTextColor(0);
+  doc.text(clean(f.cargo+(f.mat?' · Matrícula '+f.mat:'')),xL+cw/2,ly+8,{align:'center'});doc.text(clean(quem==='AUTUADO'?'Agente autuante':'Agente fiscal'),xL+cw/2,ly+11.6,{align:'center'});doc.setTextColor(0);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(clean(quem==='AUTUADO'?'Autuado ou representante':'Notificado ou representante'),xR+cw/2,ly+4.2,{align:'center'});
   const cd=parseD(S.cienData),recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
   const fld=(lab,v,x,yy,w)=>{doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(90);doc.text(clean(lab),x,yy);doc.setTextColor(0);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){doc.setFontSize(8.6);doc.text(clean(v),x2,yy)}else{doc.setDrawColor(150);doc.setLineWidth(.15);doc.line(x2,yy+.5,x+w,yy+.5);doc.setDrawColor(0)}};
@@ -1486,9 +1486,8 @@ function buildPDF(kinds){
   const bh=3+rows*4.4;doc.rect(M,y,CW,bh,'F');let x=M+3,yy=y+4.6;doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('Ciência por:',x,yy);x=M+22;doc.setFont('helvetica','normal');
   CIOPT.forEach(([k,t])=>{const s2=clean(t(S)),w=4.2+doc.getTextWidth(s2)+4;if(x+w>W-M-2){x=M+22;yy+=4.4}doc.setDrawColor(60);doc.setLineWidth(.25);doc.rect(x,yy-2.5,2.8,2.8);if(k===sel){doc.setFont('helvetica','bold');doc.text('x',x+1.4,yy-.2,{align:'center'});doc.setFont('helvetica','normal')}doc.text(s2,x+4.2,yy);x+=w});doc.setDrawColor(0);y+=bh+2};
  const renderNot=()=>{const n=D.not;
-  draw(dataExt(),{al:'right',gap:7});
   const notif=(D.nome||'__________').toUpperCase()+(D.denuncia?' – Denúncia nº '+D.denuncia:'');
-  draw(`**NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${numOf(n,'not')}**`,{al:'left',sz:14,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));y+=2.5;
+  y+=1;draw(`**NOTIFICAÇÃO DE FISCALIZAÇÃO Nº ${numOf(n,'not')}**`,{al:'left',sz:14,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));y+=.3;
   if(D.processo)draw(`**Processo Administrativo Nº:** ${D.processo}`,{al:'left',gap:0});
   draw(`**Notificado:** ${notif}`,{al:'left',gap:5});
   draw(C.t.saudacao,{al:'left',gap:2});draw(introTxt(n),{first:IND});
@@ -1496,12 +1495,12 @@ function buildPDF(kinds){
   if(n.obs)draw(n.obs,{first:IND});
   draw(`**${C.t.fechamento}**`,{first:IND,gap:4});
   const qs=17,bw=qi?CW-qs-4:CW,ctxt=C.t.cumprimento,csz=10,cnl=layout(ctxt,bw-6,0,csz,false).reduce((a,p)=>a+p.lines.length,0),cl=lhOf(csz),ch=Math.max(cnl*cl+3.6,qi?qs:0);
-  const onl=C.obsDocOn?layout(C.t.obsDoc,CW-6,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+6:0,instrH=ch+2.5+oh,SIG=80;
+  const onl=C.obsDocOn?layout(C.t.obsDoc,CW-6,0,9.5,true).reduce((a,p)=>a+p.lines.length,0):0,oh=C.obsDocOn?onl*lhOf(9.5)+6:0,instrH=ch+2.5+oh,SIG=60;
   const instr=()=>{need(ch+2);const y0=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y0,bw,ch);if(qi){try{doc.addImage(qi,'PNG',W-M-qs,y0+(ch-qs)/2,qs,qs)}catch(e){}}
    y=y0+(ch-cnl*cl)/2;draw(ctxt,{x:M+3,w:bw-6,sz:csz,al:'left',gap:0});y=y0+ch+2.5;if(C.obsDocOn){const bh=onl*lhOf(9.5)+3.6;need(bh+2);const y1=y;doc.setDrawColor(0);doc.setLineWidth(.3);doc.rect(M,y1,CW,bh);y=y1+1.8;draw(C.t.obsDoc,{x:M+3,w:CW-6,sz:9.5,it:true,al:'left',gap:0});y=y1+bh+3}};
   const rest=BOT-y;
-  if(rest>=instrH+SIG||rest<SIG){instr();sigBlock('NOTIFICADO')}
-  else{sigBlock('NOTIFICADO');y+=4;instr()}};
+  if(rest>=instrH+SIG||rest<SIG){instr();sigSide('NOTIFICADO')}
+  else{sigSide('NOTIFICADO');y+=4;instr()}};
  const renderMed=()=>{FAM='helvetica';const m=D.med,pj=D.tipo==='pj',g=m.geo,NV=[110,110,110];let sn=0;
   const sec=t=>{need(14);y+=2;sn++;doc.setFillColor(...NV);doc.rect(M,y,5,5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(String(sn),M+2.5,y+3.7,{align:'center'});
    doc.setTextColor(...NV);doc.setFontSize(9);const tt=clean(t.toUpperCase());doc.text(tt,M+7,y+3.8);doc.setDrawColor(160);doc.setLineWidth(.3);doc.line(M+7+doc.getTextWidth(tt)+3,y+2.5,W-M,y+2.5);doc.setTextColor(0);doc.setDrawColor(0);y+=7};
