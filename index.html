@@ -1363,7 +1363,7 @@ function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
  return `<div class="fs"><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
  <p class="dt2">${esc(dataCurta())}</p>
- <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:`<p style="white-space:nowrap"><b>Contato:</b> ${u(S.recContato,9)}</p>`}</div>
+ <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(S.recusa?'':(S.recNome||(S.sigN?D.nome:'')),11)} &nbsp;<span style="white-space:nowrap"><b>CPF:</b> ${u(S.recusa?'':S.recDoc,7)}</span></p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',7)} &nbsp;${S.recusa&&S.testemunha?`<b>Testemunha:</b> ${esc(S.testemunha)}`:`<span style="white-space:nowrap"><b>Contato:</b> ${u(S.recContato,7)}</span>`}</p></div>
  <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
 function sigHTML2(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
@@ -1450,9 +1450,11 @@ function buildPDF(kinds){
   need(40);{const h=29,y0=y,cd=parseD(S.cienData);doc.setLineWidth(.35);doc.rect(M,y0,CW,h);font(9.5,true);doc.text(clean('CIÊNCIA DO '+quem),M+3,y0+5.5);
    const val=(lab,v,x,yy,lw)=>{font(9.5,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){font(9.5);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw)+4};
    const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
-   const nm0=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));val('Nome:',nm0,M+3,y0+11,62);val('CPF:',S.recusa?'':S.recDoc,M+3,y0+16,30);val('Data:',cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',M+3,y0+21,30);
-   if(S.recusa&&S.testemunha)val('Testemunha:',S.testemunha,M+3,y0+26,40);else val('Contato:',S.recusa?'':S.recContato,M+3,y0+26,40);
-   const cx=M+CW*.75;fit(S.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
+   const nm0=S.recusa?'':(S.recNome||(S.sigN?D.nome:'')),RX=M+CW*.78-28,vfit=(lab,v,x,yy,lw)=>{let f=9.5;font(f,true);const lw0=doc.getTextWidth(clean(lab))+1.5;if(v){font(f);while(f>7.2&&x+lw0+doc.getTextWidth(clean(v))>RX-2){f-=.3;font(f)}}const r=val(lab,v,x,yy,lw);font(9.5);return r};
+   const xc=vfit('Nome:',nm0,M+3,y0+13,46);vfit('CPF:',S.recusa?'':S.recDoc,Math.max(xc,M+3+(nm0?0:60)),y0+13,26);
+   const xd=vfit('Data:',cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'',M+3,y0+20,24);
+   if(S.recusa&&S.testemunha)vfit('Testemunha:',S.testemunha,M+3,y0+26,40);else vfit('Contato:',S.recusa?'':S.recContato,xd,y0+20,26);
+   const cx=M+CW*.78;fit(S.sigN,cx,y0+20,50,13);doc.setLineWidth(.3);doc.line(cx-26,y0+21,cx+26,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
   {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
    CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
  const sigSide=(quem,sec)=>{const S=D.sig,f=fiscal();need(60);sec('Assinaturas');const y0=y,gw=10,cw=(CW-gw)/2,xL=M,xR=M+cw+gw,ly=y0+17;
