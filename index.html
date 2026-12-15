@@ -1387,7 +1387,7 @@ function docNot(){const n=D.not,qi=qrImg();
  const notif=(D.nome||'__________').toUpperCase()+((D.denuncia||'').trim()?' – Denúncia nº '+D.denuncia.trim():'');
  return `${headHTML()}
  <div class="lb"><p>Notificação de Fiscalização nº <b>${esc(numOf(n,'not'))}</b></p>${n.modo!=='manual'?markHTML(markTxt(n,'not')):''}<p>${esc(dataExt())}</p>
- <p style="margin-top:14px">Ao(À)</p><p><b>${esc((D.nome||'__________').toUpperCase())}</b></p>${(D.endNot||D.endFisc||'').trim()?`<p><b>${esc((D.endNot||D.endFisc).trim())}</b></p>`:''}</div>
+ <p style="margin-top:14px">À</p><p><b>${esc((D.nome||'__________').toUpperCase())}</b></p>${(D.endNot||D.endFisc||'').trim()?`<p><b>${esc((D.endNot||D.endFisc).trim())}</b></p>`:''}</div>
  <p class="in1">${esc(C.t.saudacao)}</p><p class="in1">${rh(introTxt(n))}</p>
  <ol>${docItems(n).map((t,i)=>`<li><b>${i+1})</b><span>${rh(t)}</span></li>`).join('')||'<li><b></b><span>Nenhum item adicionado.</span></li>'}</ol>
  ${n.obs?`<p class="in1">${rh(n.obs)}</p>`:''}
@@ -1492,7 +1492,7 @@ function buildPDF(kinds){
  const renderNot=()=>{const n=D.not;FAM='helvetica';BSZ=10.5;LHF=1.62;
   y+=5;draw(`Notificação de Fiscalização nº **${numOf(n,'not')}**`,{al:'left',sz:11,gap:0});if(n.modo!=='manual')mark(markTxt(n,'not'));
   draw(dataExt(),{al:'left',gap:5});
-  draw('Ao(À)',{al:'left',gap:3});draw(`**${(D.nome||'__________').toUpperCase()}**`,{al:'left',gap:0});
+  draw('À',{al:'left',gap:1});draw(`**${(D.nome||'__________').toUpperCase()}**`,{al:'left',gap:0});
   {const ad=(D.endNot||D.endFisc||'').trim();if(ad)draw(`**${ad}**`,{al:'left',gap:0})}y+=6;
   draw(C.t.saudacao,{first:IND,al:'left',gap:3});draw(introTxt(n),{first:IND});
   docItems(n).forEach((t,i)=>draw(t,{x:M+IND+6,w:CW-IND-6,it:true,lead:`${i+1})`,gap:1.6}));y+=1.5;
