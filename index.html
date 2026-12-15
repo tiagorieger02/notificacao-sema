@@ -316,7 +316,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  <div class="card"><div class="numbox" data-kind="med"></div></div>
  <div class="card">
   <h2>Medidas aplicadas</h2>
-  <p class="hint" style="margin:-8px 0 6px">Art. 101 do Decreto Federal nº 6.514/2008</p>
+  <p class="hint" style="margin:-8px 0 6px">Art. 3º do Decreto Federal nº 6.514/2008</p>
   <div class="mlist" id="mlist"></div>
   <label class="f" style="margin-top:14px"><span>Outra medida (opcional)</span><input class="in" data-t="outra"></label>
  </div>
@@ -754,15 +754,15 @@ const INF0=[
 ];
 /* Medidas administrativas cautelares – art. 101 do Decreto 6.514/2008 */
 const MEDS=[
- {id:'apreensao',inc:'I',nome:'Apreensão',art:'arts. 101, I, e 102 a 107',sug:'Ficam apreendidos os seguintes bens, produtos, subprodutos ou instrumentos utilizados na infração: [descrever], que ficarão sob a guarda de [SEMA / fiel depositário].'},
- {id:'embargo',inc:'II',nome:'Embargo de obra ou atividade e suas respectivas áreas',art:'arts. 101, II, e 108',sug:'Fica embargada a [obra/atividade] na área delimitada no croqui deste termo{area}, devendo o responsável cessar imediatamente qualquer intervenção no local.'},
- {id:'suspvenda',inc:'III',nome:'Suspensão de venda ou fabricação de produto',art:'arts. 101, III, e 109',sug:'Fica suspensa a venda e a fabricação de [produto], até deliberação da autoridade ambiental competente.'},
- {id:'suspativ',inc:'IV',nome:'Suspensão parcial ou total de atividades',art:'arts. 101, IV, e 110',sug:'Fica suspensa, [total/parcialmente], a atividade de [descrever], até a regularização junto ao órgão ambiental competente.'},
- {id:'destr',inc:'V',nome:'Destruição ou inutilização dos produtos, subprodutos e instrumentos da infração',art:'arts. 101, V, e 111',sug:'Foram [destruídos/inutilizados] os seguintes produtos ou instrumentos: [descrever], em razão de [inviabilidade de transporte e guarda / risco ao meio ambiente ou à segurança].'},
- {id:'demol',inc:'VI',nome:'Demolição',art:'arts. 101, VI, e 112',sug:'Fica determinada a demolição de [obra/construção não habitada], localizada na área indicada no croqui, em razão de iminente risco de agravamento do dano ambiental.'}
+ {id:'apreensao',inc:'IV',nome:'Apreensão',art:'art. 3º, IV, e arts. 102 a 107',sug:'Ficam apreendidos os seguintes bens, produtos, subprodutos ou instrumentos utilizados na infração: [descrever], que ficarão sob a guarda de [SEMA / fiel depositário].'},
+ {id:'embargo',inc:'VII',nome:'Embargo de obra ou atividade e suas respectivas áreas',art:'art. 3º, VII, e art. 108',sug:'Fica embargada a [obra/atividade] na área delimitada no croqui deste termo{area}, devendo o responsável cessar imediatamente qualquer intervenção no local.'},
+ {id:'suspvenda',inc:'VI',nome:'Suspensão de venda ou fabricação de produto',art:'art. 3º, VI, e art. 109',sug:'Fica suspensa a venda e a fabricação de [produto], até deliberação da autoridade ambiental competente.'},
+ {id:'suspativ',inc:'IX',nome:'Suspensão parcial ou total de atividades',art:'art. 3º, IX, e art. 110',sug:'Fica suspensa, [total/parcialmente], a atividade de [descrever], até a regularização junto ao órgão ambiental competente.'},
+ {id:'destr',inc:'V',nome:'Destruição ou inutilização dos produtos, subprodutos e instrumentos da infração',art:'art. 3º, V, e art. 111',sug:'Foram [destruídos/inutilizados] os seguintes produtos ou instrumentos: [descrever], em razão de [inviabilidade de transporte e guarda / risco ao meio ambiente ou à segurança].'},
+ {id:'demol',inc:'VIII',nome:'Demolição',art:'art. 3º, VIII, e art. 112',sug:'Fica determinada a demolição de [obra/construção não habitada], localizada na área indicada no croqui, em razão de iminente risco de agravamento do dano ambiental.'}
 ];
 const TM0=()=>({
- intro:'Para prevenir a ocorrência de novas infrações, resguardar a recuperação ambiental e garantir o resultado prático do processo administrativo (art. 101, § 1º, do Decreto Federal nº 6.514/2008), fica aplicada a seguinte medida administrativa de caráter cautelar:',
+ intro:'Para prevenir a ocorrência de novas infrações, resguardar a recuperação ambiental e garantir o resultado prático do processo administrativo (art. 3º do Decreto Federal nº 6.514/2008), fica aplicada a seguinte medida administrativa de caráter cautelar:',
  embargo:'O embargo restringe-se aos locais onde efetivamente se caracterizou a infração ambiental, não alcançando as demais atividades realizadas em áreas não embargadas da propriedade ou posse (arts. 15-A e 101, § 4º), e tem por objetivo impedir a continuidade do dano ambiental, propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada (art. 108). O responsável deverá cessar imediatamente qualquer intervenção na área embargada até deliberação da autoridade ambiental competente.',
  advert:'O descumprimento total ou parcial desta medida sujeita o infrator à multa de R$ 10.000,00 a R$ 10.000.000,00 (art. 79 do Decreto Federal nº 6.514/2008), sem prejuízo das sanções do art. 18. A cessação do embargo ou da suspensão depende de decisão da autoridade ambiental, após a regularização da obra ou atividade (art. 15-B).',
  defesa:'A defesa ou impugnação deve ser enviada para o e-mail sema.protocolo@gravatai.rs.gov.br, informando o número deste termo e do processo administrativo, o nome e o CPF/CNPJ do autuado, com cópia do documento de identificação e, se houver representante, procuração simples.',
@@ -927,7 +927,7 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden
 /* ---------- Configuração ---------- */
 C.prefMed??='MC';C.proxMed??=1;C.tm??=TM0();C.tm.defesa??=TM0().defesa;if(/sem prejuízo da suspensão da atividade e do cancelamento/.test(C.tm.advert))C.tm.advert=TM0().advert;if(/^(A defesa ou impugnação contra o Auto|Defesa ou impugnação pelo e-mail)/.test(C.tm.defesa)||/procuração simples\. Prazo: 20/.test(C.tm.defesa))C.tm.defesa=TM0().defesa;
 if(C.anoMed!==new Date().getFullYear()){if(C.anoMed)C.proxMed=1;C.anoMed=new Date().getFullYear()}
-C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
+C.fiscais.forEach(f=>{if(f.cargo==='Fiscal Ambiental / Eng. Sanitarista e Ambiental')f.cargo='Fiscal Ambiental'});if(C.tm&&C.tm.intro&&C.tm.intro.includes('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)'))C.tm.intro=C.tm.intro.replace('(art. 101, § 1º, do Decreto Federal nº 6.514/2008)','(art. 3º do Decreto Federal nº 6.514/2008)');C.proxNumP??=1;C.proxMedP??=1;if(C.anoP!==new Date().getFullYear()){C.proxNumP=1;C.proxMedP=1;C.anoP=new Date().getFullYear()}
 put('ns.cfg',C);
 
 /* ---------- Dados: denúncias ---------- */
@@ -1257,7 +1257,7 @@ $('#bIntroReset').onclick=()=>{T.intro=null;$('#intro').value=introAuto();save()
 /* ---------- Termo: medidas e infrações ---------- */
 function rMedidas(){const m=T;rNum('med');
  if(m.motivos===null){m.motivos='';save()}
- $('#mlist').innerHTML=MEDS.map(x=>`<label><input type="checkbox" value="${x.id}" ${m.medidas.includes(x.id)?'checked':''}><span><b>${esc(x.nome)}</b><small>Art. 101, ${x.inc}</small></span></label>`).join('');
+ $('#mlist').innerHTML=MEDS.map(x=>`<label><input type="checkbox" value="${x.id}" ${m.medidas.includes(x.id)?'checked':''}><span><b>${esc(x.nome)}</b><small>Art. 3º, ${x.inc}</small></span></label>`).join('');
  $$('#mlist input').forEach(i=>i.onchange=()=>{m.medidas=MEDS.filter(x=>$(`#mlist input[value=${x.id}]`).checked).map(x=>x.id);save();$('#sub').textContent=subTxt()});
  $('#infSel').innerHTML=m.infr.length?m.infr.map(id=>{const f=INF0.find(x=>x.id===id);return f?`<div class="inf"><div><b>${esc(f.ref)} – ${esc(f.norma)}</b><small>${esc(f.resumo)}</small></div><button class="mini" data-rm="${esc(id)}" aria-label="Remover" style="width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer">✕</button></div>`:''}).join(''):'<p class="hint" style="margin:0 0 10px">Nenhum artigo escolhido.</p>';
  $$('#infSel [data-rm]').forEach(b=>b.onclick=()=>{m.infr=m.infr.filter(x=>x!==b.dataset.rm);save();rMedidas()});
@@ -1397,10 +1397,10 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  const cell=(l,v,span)=>`<div style="grid-column:span ${span||1}"><small>${esc(l)}</small>${v?esc(v):'—'}</div>`;
  const grid=(cols,cells)=>`<div class="tgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells.join('')}</div>`;
  const infs=m.infr.map(id=>INF0.find(x=>x.id===id)).filter(Boolean);
- const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];const ar=appRow();
+ const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 3º, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];const ar=appRow();
  return `${headHTML()}
  <div class="tband"><b>TERMO DE MEDIDA ADMINISTRATIVA<br>DE CARÁTER CAUTELAR</b><div class="nb"><small>NÚMERO</small><strong>${esc(numOf(m,'med'))}</strong></div></div>
- <div class="tsub"><span>Art. 101 do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML(markTxt(m,'med')):''}</div>
+ <div class="tsub"><span>Art. 3º do Decreto Federal nº 6.514/2008</span>${m.modo!=='manual'?markHTML(markTxt(m,'med')):''}</div>
  ${grid(4,[cell('Data',br(parseD(D.data))),cell('Hora',D.hora),cell('Denúncia nº',D.denuncia),cell('Processo adm. nº',D.processo)])}
  ${sec('Identificação do autuado')}${grid(4,[cell(pj?'Razão social':'Nome',(D.nome||'').toUpperCase(),3),cell(pj?'CNPJ':'CPF',D.doc),cell('Endereço para notificações',D.endNot||D.endFisc,pj?4:3),...(pj?[]:[cell('RG',D.rg)]),...(D.fone||D.email?[cell('Telefone',D.fone,2),cell('E-mail',D.email,2)]:[])])}
  ${sec('Local da medida')}${grid(4,[cell('Endereço da ocorrência',D.endFisc,4),...(D.ref?[cell('Ponto de referência',D.ref,4)]:[]),cell('Coordenadas (SIRGAS 2000)',coordMed(),geoOk(g)&&g.modo==='area'?2:4),...(geoOk(g)&&g.modo==='area'?[cell('Área / perímetro',`${fmtArea(areaM2(g.pts))} · ${fmtN(perim(g.pts))} m`,2)]:[]),...(ar?[cell(`APP (faixa de ${m.app.m} m)`,ar[1],2),cell('Área embargada em APP',ar[2],2)]:[])])}
@@ -1516,7 +1516,7 @@ function buildPDF(kinds){
   need(18);{const y0=y;doc.setFillColor(...NV);doc.rect(M,y0,CW,12,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
    doc.text(clean('TERMO DE MEDIDA ADMINISTRATIVA'),M+3.5,y0+5.2);doc.text(clean('DE CARÁTER CAUTELAR'),M+3.5,y0+9.6);
    doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.text(clean('NÚMERO'),W-M-3.5,y0+4.2,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(clean(numOf(m,'med')),W-M-3.5,y0+9.4,{align:'right'});doc.setTextColor(0);y=y0+13.2}
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100);doc.text(clean('Art. 101 do Decreto Federal nº 6.514/2008'),M,y+3);doc.setTextColor(0);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100);doc.text(clean('Art. 3º do Decreto Federal nº 6.514/2008'),M,y+3);doc.setTextColor(0);
   if(m.modo!=='manual'){const yy=y;y=y+.4;mark(markTxt(m,'med'),W-M-15);y=yy}y+=5;
   grid([[{l:'Data',v:br(parseD(D.data))},{l:'Hora',v:D.hora},{l:'Denúncia nº',v:D.denuncia},{l:'Processo adm. nº',v:D.processo}]]);
   sec('Identificação do autuado');
@@ -1524,7 +1524,7 @@ function buildPDF(kinds){
   sec('Local da medida');
   {const ar=appRow();grid([[{l:'Endereço da ocorrência',v:D.endFisc}],...(D.ref?[[{l:'Ponto de referência',v:D.ref}]]:[]),[{l:'Coordenadas (SIRGAS 2000)',v:coordMed(),s:2},geoOk(g)&&g.modo==='area'?{l:'Área / perímetro',v:`${fmtArea(areaM2(g.pts))} · ${fmtN(perim(g.pts))} m`,s:2}:null],...(ar?[[{l:`APP (faixa de ${m.app.m} m)`,v:ar[1]},{l:'Área embargada em APP',v:ar[2]}]]:[])])}
   sec('Medida aplicada');
-  {const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 101, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
+  {const sel=[...MEDS.filter(x=>m.medidas.includes(x.id)).map(x=>`${x.nome.toUpperCase()} (art. 3º, ${x.inc})`),...(m.outra?[m.outra.toUpperCase()]:[])];
    doc.setFont('helvetica','bold');doc.setFontSize(9.2);const ls=sel.length?sel.flatMap(t=>doc.splitTextToSize(clean(t),CW-8)):['Nenhuma medida marcada.'];const h=3+ls.length*4+2;need(h);
    doc.setFillColor(240);doc.rect(M,y,CW,h,'F');doc.setFillColor(...NV);doc.rect(M,y,1.3,h,'F');doc.setTextColor(0);doc.text(ls,M+4,y+4.8,{lineHeightFactor:1.25});y+=h+2.5}
   if(m.descricao)lbl('Objeto da medida',m.descricao);
