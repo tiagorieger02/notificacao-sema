@@ -245,6 +245,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
 </section>
 
 <section id="vDen" class="view" hidden>
+ <div class="lknote" id="denLock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Há documento gerado para esta denúncia. Os dados não podem mais ser alterados.</span></div>
  <nav class="subnav" id="subnav" aria-label="Seções da denúncia"><button data-u="0">Registro</button><button data-u="1">Pessoa</button><button data-u="2">Local</button></nav>
  <div class="card" data-u="0">
   <div class="grid g2">
@@ -374,6 +375,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
  </div>
 </section>
 <section id="sDoc" class="view" hidden>
+ <div class="lknote" id="docLock" hidden></div>
  <p class="hint" style="margin:0 0 10px">Prévia do documento. O PDF sai em folha A4 com este conteúdo.</p>
  <div class="paperwrap"><div class="paper" id="paper"></div></div>
  <div class="card" style="margin-top:14px" id="guiaCard">
@@ -493,6 +495,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--mint)}
    <div class="row2" style="flex-wrap:nowrap;gap:8px"><button class="btn sm" id="allPdf" style="flex:1">PDF</button><button class="btn sm g" id="allWa" style="flex:1">WhatsApp</button><button class="btn sm p" id="allMail" style="flex:1">E-mail</button></div>
    <button class="btn sm" id="allLink" style="width:100%;margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3-1 5-3 7-6M14 4l6 6-9 9H5v-6z"/></svg>Enviar link para o responsável assinar</button>
   </div>
+  <div class="sendbox" id="impRow" hidden><div class="sbt">Recebeu o PDF assinado?</div><p class="hint" style="margin:0 0 8px;font-size:13.5px">Anexe o arquivo que voltou pelo WhatsApp ou e-mail. Ele passa a ser o documento oficial desta denúncia.</p>
+   <label class="btn sm" style="width:100%">Anexar PDF assinado<input type="file" id="impPdf" accept="application/pdf,.pdf" hidden></label></div>
   <div class="row2 lnks"><button id="bEditDen">Editar dados da denúncia</button><button id="bDelDen" class="red">Excluir denúncia</button></div>
  </div></div></div>
 <div class="pad" id="pickPad" hidden style="background:var(--bg);color:var(--ink)">
@@ -823,8 +827,9 @@ const shorten=long=>new Promise(res=>{const cb='isgd'+Date.now().toString(36),sc
 async function sendLink(kinds){
  if(kinds.some(k=>!D[k]))return;
  if(!D.sig.sigF&&!await ask('Sem a sua assinatura','Você ainda não assinou como fiscal. Enviar o link assim mesmo?','Enviar'))return;
+ if(kinds.some(k=>!isLk(D[k]))&&!await ask('Enviar para assinatura','Depois de enviado, o documento não pode mais ser editado. Continuar?','Continuar'))return;
  if(D.sig.sigN&&!await ask('Já assinado','Este documento já tem a assinatura do notificado. Enviar o link mesmo assim?','Enviar'))return;
- kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
+ kinds.forEach(k=>{if(D[k].status!=='assinada')finalize(D[k],k)});save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
  const f=fiscal(),keepImg=v=>(!v||v==='none'||v==='padrao')?v:'';
  const med=kinds.includes('med')?{...D.med,mapImg:null,app:D.med.app?{...D.med.app,geom:D.med.app.geom?{...D.med.app.geom,coordinates:rnd(D.med.app.geom.coordinates)}:null}:null}:null;
  const {id,criado,relatorio,auto,gps,sig,not,med:_m,fiscalId,...rest}=D;
@@ -875,9 +880,10 @@ async function sgConclude(){const nome=$('#sgNome').value.trim();if(nome.split(/
  $('#mSg').hidden=true;
  if(SG.map){toast('Preparando o documento…');await SG.map}
  sgRender();
- try{SG.files=SG.k.map(k=>{const doc=buildPDF([k]);const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}_assinado.pdf`,blob=doc.output('blob');return{name,blob,file:new File([blob],name,{type:'application/pdf'})}})}catch(e){console.error(e);toast('Erro ao gerar o PDF.')}
+ try{SG.files=SG.k.map(k=>{const doc=buildPDF([k]);const S2=D.sig,mt={k,n:numOf(D[k],k),den:D.denuncia||'',sig:{sigN:S2.sigN,recNome:S2.recNome,recDoc:S2.recDoc,recContato:S2.recContato,cienTipo:S2.cienTipo,cienCargo:S2.cienCargo,cienData:S2.cienData,cienHora:S2.cienHora,recusa:false}};doc.setProperties({title:sgName(k)+' – assinado',subject:'SEMA Gravataí',keywords:'SEMASIG:'+b64u(new TextEncoder().encode(JSON.stringify(mt)))});
+ const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}_assinado.pdf`,blob=doc.output('blob');return{name,blob,file:new File([blob],name,{type:'application/pdf'})}})}catch(e){console.error(e);toast('Erro ao gerar o PDF.')}
  $('#sgWhen').textContent=`Assinado por ${nome} em ${br(parseD(S.cienData))} às ${S.cienHora.slice(0,5)}.`;
- scrollTo({top:0,behavior:'smooth'})}
+ $('#toast').hidden=true;$('#vSign').scrollTo({top:0,behavior:'smooth'});scrollTo(0,0)}
 const sgMsg=()=>`${SG.k.map(sgName).join(' e ')} — assinado${SG.k.length>1?'s':''} por ${D.sig.recNome}${D.denuncia?' (Denúncia nº '+D.denuncia+')':''}.`;
 const sgCanFiles=()=>{try{return !!(SG.files&&navigator.canShare&&navigator.canShare({files:SG.files.map(f=>f.file)}))}catch(e){return false}};
 const sgDl=async()=>{for(const f of SG.files){dl(f.blob,f.name);await new Promise(r=>setTimeout(r,700))}};
@@ -1078,13 +1084,16 @@ C.layVis??={lim:true,hid:true,mas:true,app:true};
 const EDIT={not:['#sItens','#sTexto','#sSig','#sDoc'],med:['#sMedidas','#sArea','#sSig','#sDoc']};
 const STEPN={not:['Itens','Texto','Assinaturas','Documento'],med:['Medidas','Área','Assinaturas','Documento']};
 const ed=()=>view==='not'||view==='med';
+const isLk=t=>!!t&&(t.status==='finalizada'||t.status==='assinada');const denLk=d=>!!d&&(isLk(d.not)||isLk(d.med));
+const LKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const updPill=()=>{const e=document.getElementById('pp');if(e)e.innerHTML=view==='home'?pill(PL()):''};
 const subTxt=()=>view==='home'?`SEMA · ${DB.length} denúncia${DB.length===1?'':'s'} no aparelho`:view==='den'?(D.nome||'Sem notificado'):ed()?`${view==='not'?'Notificação':'Termo'} ${numOf(T,view)}${D.denuncia?' · Den. '+D.denuncia:''}`:'Fiscalização SEMA';
 function show(){
- $$('.view').forEach(v=>v.hidden=true);
+ $$('.view').forEach(v=>v.hidden=true);if(ed()&&isLk(D[view]))step=3;
  if(ed())$(EDIT[view][step]).hidden=false;else $({home:'#vHome',den:'#vDen',cfg:'#vCfg'}[view]).hidden=false;
  const st=$('#steps');st.hidden=!ed();
- if(ed()){st.innerHTML=STEPN[view].map((n,i)=>`<button data-s="${i}" aria-current="${i===step}" class="${i<step?'done':''}"><b>${i+1}</b>${n}</button>`).join('')}
+ if(ed()&&isLk(D[view]))st.hidden=true;
+ if(ed()&&!isLk(D[view])){st.innerHTML=STEPN[view].map((n,i)=>`<button data-s="${i}" aria-current="${i===step}" class="${i<step?'done':''}"><b>${i+1}</b>${n}</button>`).join('')}
  $('#bBack').hidden=view==='home';$('#bNew').hidden=view!=='home';
  $('#ttl').firstChild.nodeValue=view==='home'?'Denúncias':view==='den'?(D.denuncia?'Denúncia '+D.denuncia:'Nova denúncia'):view==='cfg'?'Ajustes':STEPN[view][step];
  $('#sub').textContent=subTxt();updPill();
@@ -1113,7 +1122,7 @@ const bindTo=(root,attr,obj,after)=>root.querySelectorAll(`[data-${attr}]`).forE
 /* ---------- Lista de denúncias ---------- */
 const chip=(t,k,n)=>t?`<span class="chip ${t.status==='finalizada'?'ok':'rs'}">${n} ${esc(t.modo==='manual'||t.numAuto?numOf(t,k):'· rascunho')}</span>`:'';
 function rHome(){const q=$('#q').value.toLowerCase();const it=DB.filter(d=>[d.denuncia,d.nome,d.endFisc,d.not&&numOf(d.not,'not'),d.med&&numOf(d.med,'med')].join(' ').toLowerCase().includes(q));
- const chipB=(t,k,n)=>t?`<button class="chip ${t.status==='finalizada'?'ok':'rs'}" data-doc="${k}" aria-label="Editar ${n}">${n} ${esc(t.modo==='manual'||t.numAuto?numOf(t,k):'· rascunho')}<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`:'';
+ const chipB=(t,k,n)=>t?`<button class="chip ${isLk(t)?'ok':'rs'}" data-doc="${k}" aria-label="${isLk(t)?'Ver':'Editar'} ${n}">${n} ${esc(t.modo==='manual'||t.numAuto?numOf(t,k):'· rascunho')}${t.status==='assinada'?' ✓':''}${isLk(t)?LKI.replace('<svg','<svg class="pi"'):'<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'}</button>`:'';
  $('#denList').innerHTML=`<div class="th"><span>Denúncia</span><span>Notificado / local</span><span>Documentos</span><span></span></div>`+(it.length?it.map(d=>`<div class="tr" data-o="${esc(d.id)}">
   <div class="c1"><b>${esc(d.denuncia||'s/ nº')}</b><small>${esc(br(parseD(d.data)))}</small></div>
   <div class="c2">${esc(d.nome||'Sem notificado')}${d.endFisc?`<small>${esc(d.endFisc)}</small>`:''}</div>
@@ -1127,20 +1136,35 @@ $('#denList').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;D=DB
 
 /* ---------- Denúncia ---------- */
 function openMenu(){$('#mdT').textContent=D.denuncia?'Denúncia '+D.denuncia:'Denúncia sem número';$('#mdS').textContent=[D.nome,D.endFisc].filter(Boolean).join(' · ')||'Sem notificado';rDocs();$('#mDen').hidden=false}
-function rDocs(){const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='finalizada'?'gerado':'rascunho'}${n?' · '+n:''}`:'Ainda não criado.';
+function rDocs(){const st=(t,k,n)=>t?`${numOf(t,k)} · ${t.status==='assinada'?'assinado ✓':t.status==='finalizada'?'gerado':'rascunho'}${n?' · '+n:''}`:'Ainda não criado.';
  $('#stNot').textContent=st(D.not,'not',D.not?`${D.not.itens.length+(D.not.compOn?1:0)} item(ns)`:'');
  $('#stMed').textContent=st(D.med,'med',D.med?(D.med.medidas.map(id=>MEDS.find(m=>m.id===id).nome.split(' ')[0]).join(', ')||'nenhuma medida marcada'):'');
- const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';[['#bOpenNot',D.not],['#bOpenMed',D.med]].forEach(([id,t])=>{const b=$(id);b.innerHTML=t?pen:'Incluir';b.classList.toggle('pen',!!t);b.setAttribute('aria-label',t?'Editar':'Incluir')});
+ const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';[['#bOpenNot',D.not],['#bOpenMed',D.med]].forEach(([id,t])=>{const b=$(id);b.innerHTML=t?(isLk(t)?LKI:pen):'Incluir';b.classList.toggle('pen',!!t);b.setAttribute('aria-label',t?(isLk(t)?'Ver':'Editar'):'Incluir')});
+ $('#impRow').hidden=!(isLk(D.not)||isLk(D.med));
  $('#allCard').hidden=!(D.not||D.med);
  $('#bDelNot').style.visibility=D.not?'visible':'hidden';$('#bDelMed').style.visibility=D.med?'visible':'hidden';$('#selNot').closest('label').hidden=!D.not;$('#selMed').closest('label').hidden=!D.med;$('#selNotN').textContent=D.not?numOf(D.not,'not'):'';$('#selMedN').textContent=D.med?numOf(D.med,'med'):''}
 $('#mDen [data-close]').addEventListener('click',()=>{if(view==='home')rHome()});
 $('#bEditDen').onclick=()=>{$('#mDen').hidden=true;view='den';sub0=0;show()};
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('ns-pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const pdfPut=async(key,blob)=>{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,key);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const pdfGet=async key=>{const db=await idb();return new Promise(res=>{const r=db.transaction('f').objectStore('f').get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})};
+$('#impPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const txt=await f.arrayBuffer().then(b=>new TextDecoder('latin1').decode(b)).catch(()=>'');if(!/^%PDF/.test(txt))return toast('Este arquivo não é um PDF.');
+ let meta=null;const m=txt.match(/SEMASIG:([A-Za-z0-9_-]+)/);if(m){try{meta=JSON.parse(new TextDecoder().decode(u8b(m[1])))}catch(err){}}
+ let k=meta&&meta.k;if(!k||!D[k]){const opts=['not','med'].filter(x=>isLk(D[x]));if(opts.length===1)k=opts[0];else k=await ask('Qual documento?','Este PDF é a notificação ou o termo?','Notificação','Termo')?'not':'med'}
+ if(!D[k])return toast('Documento não encontrado nesta denúncia.');
+ if(meta&&meta.n&&meta.n!==numOf(D[k],k)&&!await ask('Número diferente',`O PDF é do ${meta.n}, mas o documento desta denúncia é ${numOf(D[k],k)}. Anexar assim mesmo?`,'Anexar'))return;
+ if(!meta&&!await ask('PDF sem dados de assinatura','Este PDF não veio do link de assinatura do app. Anexar mesmo assim como documento assinado?','Anexar'))return;
+ try{await pdfPut(D.id+':'+k,f)}catch(err){return toast('Não foi possível guardar o PDF neste aparelho.')}
+ if(meta&&meta.sig)Object.assign(D.sig,meta.sig);D[k].status='assinada';D[k].signed={name:f.name,size:f.size,at:Date.now()};save();rDocs();rHome();
+ toast(`${k==='not'?'Notificação':'Termo'} assinado anexado${meta?' (assinatura de '+(meta.sig.recNome||'responsável')+')':''}.`)};
 function rDen(){
  $$('#subnav button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.u===sub0);b.onclick=()=>{sub0=+b.dataset.u;rDen();renderFoot()}});
  $$('#vDen [data-u]').forEach(c=>{if(c.tagName!=='BUTTON')c.hidden=+c.dataset.u!==sub0});
  $('#selFiscal').innerHTML=C.fiscais.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
  bindTo($('#vDen'),'k',D,k=>{if(k==='denuncia')$('#ttl').firstChild.nodeValue=D.denuncia?'Denúncia '+D.denuncia:'Nova denúncia';if(k==='nome')$('#sub').textContent=subTxt()});
  $$('#segTipo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===D.tipo);b.onclick=()=>{D.tipo=b.dataset.v;save();rDen()}});
+ const lk=denLk(D);$('#denLock').hidden=!lk;$$('#vDen input,#vDen textarea,#vDen select,#vDen .card button,#vDen .seg button').forEach(el=>el.disabled=lk);
  const pj=D.tipo==='pj';$('#lbNome').textContent=pj?'Razão social':'Nome completo';$('#lbDoc').textContent=pj?'CNPJ':'CPF';$('#rgBox').hidden=pj;$('#vinc').placeholder=vincDef();
 }
 $('#bOpenNot').onclick=()=>{$('#mDen').hidden=true;if(!D.not){D.not=newNot();save()}T=D.not;view='not';step=0;show()};
@@ -1339,13 +1363,13 @@ function sigHTML(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(
  const u=(v,w)=>v?esc(v):`<span style="display:inline-block;width:${w}em;border-bottom:1px solid #111"></span>`;const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
  return `<div class="fs"><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small></div>
  <p class="dt2">${esc(dataCurta())}</p>
- <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)} <b>Contato:</b> ${u(S.recusa?'':S.recContato,7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:''}</div>
+ <div class="ci"><b>CIÊNCIA DO ${quem}</b><div class="cig"><div><p><b>Nome:</b> ${u(recNome,15)}</p><p><b>Data:</b> ${u(cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',7)}</p>${S.recusa&&S.testemunha?`<p><b>Testemunha:</b> ${esc(S.testemunha)}</p>`:`<p style="white-space:nowrap"><b>Contato:</b> ${u(S.recContato,9)}</p>`}</div>
  <div class="cis"><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><small>Assinatura do ${quem.toLowerCase()}</small></div></div></div>
  <p class="fn">* Ciência: ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' ')}</p>`}
 function sigHTML2(quem){const f=fiscal(),S=D.sig,cd=parseD(S.cienData),sel=ciSel(S);
  const u=v=>v?esc(v):'<span class="ul"></span>';const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
  return `<div class="tsec"><i>6</i>Assinaturas</div><div class="sg2"><div><div class="im">${S.sigF?`<img src="${S.sigF.src}" alt="">`:''}</div><div class="ln"></div><b>${esc(f.nome)}</b><small>${esc(f.cargo)}${f.mat?' · Matrícula '+esc(f.mat):''}</small><small>Agente autuante</small></div>
- <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>Autuado ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')} &nbsp;<span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
+ <div><div class="im">${S.sigN?`<img src="${S.sigN.src}" alt="">`:''}</div><div class="ln"></div><b>Autuado ou representante</b><p>${S.recusa&&S.testemunha?'<span>Testemunha:</span> '+esc(S.testemunha):'<span>Nome:</span> '+u(recNome)}</p><p><span>Data/hora:</span> ${u(cd?br(cd)+(S.cienHora?' '+S.cienHora:''):'')}</p><p style="white-space:nowrap"><span>Contato:</span> ${u(S.recusa?'':S.recContato)}</p></div></div>
  <p class="ci2"><b>Ciência por:</b> ${CIOPT.map(([k,t])=>`${k===sel?'☒':'☐'} ${esc(t(S))}`).join(' &nbsp;')}</p>`}
 const footHTML=(rod,num)=>{const r=rod.replace('{numero}',num).split('\n');return `<div class="ft"><b>${esc(r[0]||'')}</b><br>${esc(r.slice(1).join(' '))}</div>`};
 function docNot(){const n=D.not,qi=qrImg();
@@ -1377,7 +1401,7 @@ function docMed(){const m=D.med,pj=D.tipo==='pj',g=m.geo;let sn=0;
  ${sec('Defesa e advertências')}<div class="tinf"><b>INSTRUÇÕES PARA DEFESA</b><div>${rh(C.tm.defesa)}</div><strong style="display:block;margin-top:3px">${esc(prazoDef())}</strong></div><div class="tinf g"><b>ATENÇÃO</b><div>${rh(C.tm.advert)}</div></div>
  ${sigHTML2('AUTUADO')}${footHTML(C.tm.rodape,numOf(m,'med'))}`}
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
-async function rDoc(){if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
+async function rDoc(){const t=D[view],dl0=$('#docLock');dl0.hidden=!isLk(t);if(isLk(t))dl0.innerHTML=LKI+`<span>${t.status==='assinada'?'<b>Assinado</b> — PDF assinado anexado'+(t.signed&&t.signed.at?' em '+new Date(t.signed.at).toLocaleDateString('pt-BR'):'')+'. ':'<b>Documento gerado.</b> '}Não pode mais ser editado.</span>`;if(view==='med'&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}$('#paper').classList.toggle('med',view==='med');$('#paper').innerHTML=view==='not'?docNot():docMed();fitPaper();$('#guiaCard').hidden=view!=='not';if(view==='not')rGuias();
  const S=D.sig,miss=[];if(!D.nome)miss.push('nome do notificado');if(view==='not'&&!D.not.itens.length&&!D.not.compOn)miss.push('itens');if(view==='med'&&!D.med.medidas.length&&!D.med.outra)miss.push('medida aplicada');if(!S.sigF)miss.push('assinatura do fiscal');if(!S.sigN&&!S.recusa)miss.push('ciência');
  $('#sendHint').innerHTML=(miss.length?`<b style="color:var(--warn)">Falta: ${esc(miss.join(', '))}.</b><br>`:'')+(canShare()?'WhatsApp e E-mail abrem o menu de compartilhar do aparelho com o PDF já anexado.':'Neste navegador o PDF é baixado e o WhatsApp ou o e-mail abrem com a mensagem pronta; anexe o arquivo baixado.');
  if(view==='med'&&geoOk(D.med.geo)&&!D.med.mapImg){const m=D.med,img=await mapSnap(m.geo);if(img&&D&&D.med===m){m.mapImg=img;save();if(view==='med'&&step===3)$('#paper').innerHTML=docMed()}}}
@@ -1426,8 +1450,8 @@ function buildPDF(kinds){
   need(40);{const h=29,y0=y,cd=parseD(S.cienData);doc.setLineWidth(.35);doc.rect(M,y0,CW,h);font(9.5,true);doc.text(clean('CIÊNCIA DO '+quem),M+3,y0+5.5);
    const val=(lab,v,x,yy,lw)=>{font(9.5,true);doc.text(clean(lab),x,yy);const x2=x+doc.getTextWidth(clean(lab))+1.5;if(v){font(9.5);doc.text(clean(v),x2,yy)}else{doc.setLineWidth(.2);doc.line(x2,yy+.6,x2+lw,yy+.6)}return x2+(v?doc.getTextWidth(clean(v)):lw)+4};
    const recNome=S.recusa?'':((S.recNome||(S.sigN?D.nome:''))+(S.recDoc&&(S.recNome||S.sigN)?' – CPF '+S.recDoc:''));
-   val('Nome:',recNome,M+3,y0+12,62);const x3=val('Data:',cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',M+3,y0+18,22);val('Contato:',S.recusa?'':S.recContato,x3,y0+18,22);
-   if(S.recusa&&S.testemunha)val('Testemunha:',S.testemunha,M+3,y0+24,40);
+   const nm0=S.recusa?'':(S.recNome||(S.sigN?D.nome:''));val('Nome:',nm0,M+3,y0+11,62);val('CPF:',S.recusa?'':S.recDoc,M+3,y0+16,30);val('Data:',cd?br(cd)+(S.cienHora?' às '+S.cienHora:''):'',M+3,y0+21,30);
+   if(S.recusa&&S.testemunha)val('Testemunha:',S.testemunha,M+3,y0+26,40);else val('Contato:',S.recusa?'':S.recContato,M+3,y0+26,40);
    const cx=M+CW*.75;fit(S.sigN,cx,y0+20,52,13);doc.setLineWidth(.3);doc.line(cx-30,y0+21,cx+30,y0+21);font(8.5);doc.text(clean('Assinatura do '+quem.toLowerCase()),cx,y0+25,{align:'center'});y=y0+h+4}
   {const sel=ciSel(S);let x=M,yy=y+3;font(8.5,false,true);doc.text('* Ciência:',x,yy);x+=doc.getTextWidth('* Ciência: ')+.5;
    CIOPT.forEach(([k,t])=>{const s=clean(t(S)),w=2.6+1.2+doc.getTextWidth(s)+3;if(x+w>W-M){x=M;yy+=4}doc.setLineWidth(.2);doc.rect(x,yy-2.3,2.6,2.6);if(k===sel){doc.line(x,yy-2.3,x+2.6,yy+.3);doc.line(x+2.6,yy-2.3,x,yy+.3)}doc.text(s,x+3.8,yy);x+=w});y=yy+3}};
@@ -1512,12 +1536,14 @@ const docName=k=>k==='not'?`Notificação de Fiscalização nº ${numOf(D.not,'n
 async function out(kinds,kind){
  if(!window.jspdf)return toast('Gerador de PDF ainda carregando. Tente de novo em instantes.');
  if(kinds.some(k=>!D[k]))return;
- const S=D.sig;if(!S.sigN&&!S.recusa&&!await ask('Sem ciência','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?','Gerar'))return;
+ const S=D.sig;if(!S.sigN&&!S.recusa&&!kinds.every(k=>D[k].status==='assinada')&&!await ask('Sem ciência','O notificado ainda não assinou nem foi marcada a recusa. Gerar o PDF assim mesmo?','Gerar'))return;
+ if(kinds.some(k=>!isLk(D[k]))&&!await ask('Gerar o documento','Depois de gerado, o documento não pode mais ser editado. Continuar?','Gerar'))return;
  if(kinds.includes('med')&&D.med.app&&window.turf){const T0=T;T=D.med;D.med.app.inter=appInter();T=T0}
  if(kinds.includes('med')&&geoOk(D.med.geo)&&!D.med.mapImg){toast('Preparando o croqui…');D.med.mapImg=await mapSnap(D.med.geo);save()}
- let docs;try{docs=kinds.map(k=>({k,doc:buildPDF([k])}))}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
- kinds.forEach(k=>finalize(D[k],k));save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
- const files=docs.map(({k,doc})=>{const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}${D.nome?'_'+slug(D.nome):''}.pdf`,blob=doc.output('blob');return {name,blob,file:new File([blob],name,{type:'application/pdf'})}});
+ const stored={};for(const k of kinds)if(D[k].status==='assinada'){const b=await pdfGet(D.id+':'+k).catch(()=>null);if(b)stored[k]=b}
+ let docs;try{docs=kinds.map(k=>({k,doc:stored[k]?null:buildPDF([k])}))}catch(e){console.error(e);return toast('Erro ao gerar o PDF.')}
+ kinds.forEach(k=>{if(D[k].status!=='assinada')finalize(D[k],k)});save();$('#sub').textContent=subTxt();if(view==='home'){rHome();if(!$('#mDen').hidden)rDocs()}
+ const files=docs.map(({k,doc})=>{const name=`${k==='not'?'Notificacao':'Termo_Medida_Cautelar'}_${slug(numOf(D[k],k))}${D.nome?'_'+slug(D.nome):''}${stored[k]?'_assinado':''}.pdf`,blob=stored[k]||doc.output('blob');return {name,blob,file:new File([blob],name,{type:'application/pdf'})}});
  const msg=`${C.t.orgao}\n${kinds.map(docName).join('\n')}${D.denuncia?'\nDenúncia nº '+D.denuncia:''}\nSegue${files.length>1?'m':''} em PDF. Atenciosamente, ${fiscal().nome}.`;
  const gm=kinds.includes('not')?guiaMsg():'',plain=gm.replace(/\*/g,'');
  const canFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:files.map(f=>f.file)}))}catch(e){return false}};
@@ -1651,6 +1677,8 @@ body.signing{overflow:hidden}
 .sgdone{text-align:center}.sgdone .ok{width:56px;height:56px;border-radius:50%;background:var(--band);color:var(--bink);display:grid;place-items:center;font-size:30px;margin:0 auto 8px}
 .sgdone a{color:var(--ink);font-weight:600}
 #mSg{z-index:65}
+.lknote{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}.lknote svg{width:20px;height:20px;flex:none}
+#vDen input:disabled,#vDen textarea:disabled,#vDen select:disabled{background:var(--fill);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
 </style>
 </body>
 </html>
